@@ -9,7 +9,7 @@ Satu situs GitHub Pages berisi banyak game iseng. **Tiap game berdiri sendiri di
 - `jaga.js` = laporan error otomatis dan pendaftaran `sw.js` (main tanpa internet). `sosial.js` = level, lencana, teman, undangan, rekor. `profil.js` + `muka.js` = tampilannya, hanya di halaman depan. Lihat bagian Profil dan teman, dan bagian Laporan error dan tanpa internet.
 - `tools/pratinjau.js` = gambar dan tag pratinjau link WhatsApp untuk semua halaman.
 - `layar.js` = tombol layar penuh untuk semua halaman, `manifest.webmanifest` dan `ikon-*.png` = pasang ke layar utama HP. Lihat bagian Layar penuh.
-- `penalti/` = adu penalti 3D. `catur/` = Catur Nyolot. `tembus-tembok/` = duel sniper 3D. `archery-duel/` = duel panah 2D dan `pool/` = 8-ball pool, keduanya online lewat Firebase (yang lain PeerJS). `layangan/` = Adu Layangan, strategi pilih barengan. `ular-tangga/` = Ular Tangga Nyolot, 2 sampai 4 pemain dengan kartu jahil.
+- `penalti/` = adu penalti 3D. `catur/` = Catur Nyolot. `tembus-tembok/` = duel sniper 3D. `archery-duel/` = duel panah 2D dan `pool/` = 8-ball pool, keduanya online lewat Firebase (yang lain PeerJS). `layangan/` = Adu Layangan, strategi pilih barengan. `ular-tangga/` = Ular Tangga Nyolot, 2 sampai 4 pemain dengan kartu jahil. `kabel-nyolot/` = Kabel Nyolot, duel kabel waktu nyata dari atas (WebGL2, jalur gerak khusus supaya ping rendah).
 
 ## Menambah game
 1. Folder baru yang berdiri sendiri: semua path relatif, tanpa build, HTML/CSS/JS biasa, gratis penuh.

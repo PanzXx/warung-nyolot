@@ -23,7 +23,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%237b1f4e'/%3E%3Crect x='6' y='6' width='20' height='20' rx='5' fill='%23fff' stroke='%232a1610' stroke-width='2.500'/%3E%3Cg fill='%23dc2038'%3E%3Ccircle cx='11.500' cy='11.500' r='2.400'/%3E%3Ccircle cx='20.500' cy='20.500' r='2.400'/%3E%3Ccircle cx='16' cy='16' r='2.400'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -60,14 +60,14 @@
 <canvas id="papan" aria-label="Papan ular tangga"></canvas>
 
 <div id="hud" hidden>
-  <div id="kiri"><div id="daftar"></div></div>
+  <div id="kiri"><div id="daftar"></div><div id="riwayat" aria-label="Kejadian terakhir"></div></div>
   <div id="kanan"><div class="alat"><button class="btn krem bulat" id="btn-chat" type="button" aria-label="Chat dan emote"><svg class="ik"><use href="#i-chat"/></svg></button><button class="btn krem bulat" id="btn-menu" type="button" aria-label="Jeda"><svg class="ik"><use href="#i-jeda"/></svg></button></div>
     <div id="tangan" aria-label="Kartu jahilmu"></div>
     <div id="kabar" role="status"><b></b><small></small></div>
     <button id="dadu" type="button" disabled><span class="gelas"><span class="kubus"></span><span class="kubus" hidden></span></span><b>Lempar!</b></button></div>
 </div>
-<div id="acara" role="status" hidden><b></b><small></small></div>
-<div id="kilat" hidden><div class="kartu"></div><p></p></div>
+<div id="acara" role="status" hidden><i></i><div><b></b><small></small></div></div>
+<div id="kilat" role="status" hidden><p></p><div class="kartu"></div><small></small></div>
 <div id="lembar" hidden><div class="kartu"></div><div class="isi"><b></b><p></p><div class="aksi"></div></div><button class="tutup" type="button" aria-label="Tutup"><svg class="ik"><use href="#i-tutup"/></svg></button></div>
 <div class="balon" hidden></div><div class="balon" hidden></div><div class="balon" hidden></div><div class="balon" hidden></div>
 <div id="tip" role="status" hidden></div>
@@ -91,7 +91,7 @@
   <section id="s-undang" hidden><div class="papan tengah"><h2>Kamu ditantang!</h2><p>Papannya sudah digelar, tinggal kamu.</p><label for="nama2">Nama kamu</label><input class="nama" id="nama2" maxlength="14" autocomplete="nickname" spellcheck="false"><button class="btn hijau" id="terima" type="button">Terima tantangan</button><button class="btn krem" data-ke="utama" type="button">Nanti aja</button></div></section>
   <section id="s-room" hidden><div class="papan tengah lebar"><div id="room-atas"><h2 id="room-judul"></h2><output id="room-kode"></output></div><div id="room-siap" hidden><div id="kursi"></div><div class="baris undang"><button class="btn hijau kecil" id="bagi" data-ajak="btn kuning kecil" type="button"><svg class="ik"><use href="#i-kirim"/></svg>Kirim link</button><button class="btn biru kecil" id="salin" type="button"><svg class="ik"><use href="#i-salin"/></svg>Salin link</button><button class="btn krem kecil" id="room-bot" type="button"><svg class="ik"><use href="#i-bot"/></svg><span>Tambah bot</span></button></div></div><p id="room-pesan" role="status"></p><div class="baris"><button class="btn krem" id="room-batal" type="button">Batal</button><button class="btn hijau" id="room-mulai" type="button">Mulai main</button></div></div></section>
   <section id="s-profil" hidden><header><button class="btn krem bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Gaya kamu</h2></header><div class="duo"><div class="papan"><label for="nama1">Nama</label><input class="nama" id="nama1" maxlength="14" autocomplete="nickname" spellcheck="false"><div id="tokoh"></div></div><div class="papan"><h3>Catatan</h3><dl id="catatan"></dl></div></div></section>
-  <section id="s-set" hidden><header><button class="btn krem bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div class="papan tengah lebar"><label class="geser"><svg class="ik"><use href="#i-musik"/></svg><span>Musik</span><input type="range" id="v-mus" min="0" max="100" step="5"></label><label class="geser"><svg class="ik"><use href="#i-suara"/></svg><span>Efek</span><input type="range" id="v-sfx" min="0" max="100" step="5"></label><div class="geser"><svg class="ik"><use href="#i-jam"/></svg><span>Waktu online</span><div class="tab" id="detik"></div></div><div class="baris"><button class="btn biru" id="bisu" type="button"></button><button class="btn krem" id="ulang-tutor" type="button">Ulangi petunjuk</button></div></div></section>
+  <section id="s-set" hidden><header><button class="btn krem bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div class="papan tengah lebar"><label class="geser"><svg class="ik"><use href="#i-musik"/></svg><span>Musik</span><input type="range" id="v-mus" min="0" max="100" step="5"></label><label class="geser"><svg class="ik"><use href="#i-suara"/></svg><span>Efek</span><input type="range" id="v-sfx" min="0" max="100" step="5"></label><div class="geser"><svg class="ik"><use href="#i-jam"/></svg><span>Waktu online</span><div class="tab" id="detik"></div></div><div class="geser"><svg class="ik"><use href="#i-bot"/></svg><span>Tempo bot</span><div class="tab" id="tempo"></div></div><div class="baris"><button class="btn biru" id="bisu" type="button"></button><button class="btn krem" id="ulang-tutor" type="button">Ulangi petunjuk</button></div></div></section>
   <section id="s-cara" hidden><header><button class="btn krem bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="papan"><h3>Jalannya</h3><ul><li><b>Duluan sampai petak 64, menang.</b> Lewat 1 atau 2 petak masih sah, lebih dari itu mantul balik.</li><li><b>Tangga</b> bikin naik. <b>Kepala ular</b> bikin turun, plus benjol.</li><li><b>Dapat 6</b> boleh lempar lagi, paling banyak dua kali.</li><li><b>Mendarat di petak orang</b> bikin dia kesenggol mundur 2 petak.</li><li><b>Petak ungu bertanda ?</b> memberi kartu jahil.</li></ul></div>
     <div class="papan"><h3>Kartu jahil</h3><p>Satu kartu tiap giliran, dipakai sebelum melempar. Simpan paling banyak 4.</p><dl id="arti"></dl></div></div></section>
 </main>
@@ -100,16 +100,16 @@
 <script src="../jaga.js?v=1" data-dir="ular-tangga" defer></script>
 <script src="../ejek.js?v=1" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<script src="js/aturan.js?v=1" defer></script>
-<script src="js/bot.js?v=1" defer></script>
-<script src="js/kata.js?v=1" defer></script>
-<script src="js/muka.js?v=1" defer></script>
-<script src="js/papan.js?v=1" defer></script>
-<script src="js/sfx.js?v=1" defer></script>
-<script src="js/net.js?v=1" defer></script>
-<script src="js/main.js?v=1" defer></script>
-<script src="js/menu.js?v=1" defer></script>
-<script src="js/extra.js?v=1" defer></script>
+<script src="js/aturan.js?v=2" defer></script>
+<script src="js/bot.js?v=2" defer></script>
+<script src="js/kata.js?v=2" defer></script>
+<script src="js/muka.js?v=2" defer></script>
+<script src="js/papan.js?v=2" defer></script>
+<script src="js/sfx.js?v=2" defer></script>
+<script src="js/net.js?v=2" defer></script>
+<script src="js/main.js?v=2" defer></script>
+<script src="js/menu.js?v=2" defer></script>
+<script src="js/extra.js?v=2" defer></script>
 <script src="../layar.js?v=2" data-putar defer></script>
 <script src="../akun.js?v=6" data-game="ular-nyolot" defer></script>
 <script src="../sosial.js?v=1" data-dir="ular-tangga" defer></script>

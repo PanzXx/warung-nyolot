@@ -8,14 +8,15 @@ const { execFileSync } = require('child_process'), fs = require('fs'), os = requ
 const AKAR = path.join(__dirname, '..'), CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', GAMES = new Function(fs.readFileSync(path.join(AKAR, 'games.js'), 'utf8') + ';return GAMES')();
 // [judul di chat, kalimat di bawahnya, 'bawah' kalau label "Kamu ditantang!" di pojok atas menutupi muka]
 const KATA = {
-  depan: ['Warung Nyolot: game buat ngeselin teman', 'Tujuh game gratis di browser. Kirim linknya, lalu bikin temanmu kesal.'],
+  depan: ['Warung Nyolot: game buat ngeselin teman', 'Delapan game gratis di browser. Kirim linknya, lalu bikin temanmu kesal.'],
   'archery-duel': ['Archery Duel: bisa main gak lu?', 'Temanmu sudah narik busur. Buka link ini untuk duel panah.'],
   penalti: ['Penalti Nyolot: berani adu penalti?', 'Temanmu nunggu di titik putih. Buka link ini untuk adu penalti.'],
   catur: ['Catur Nyolot: menterimu aman gak?', 'Temanmu sudah menata bidaknya. Buka link ini kalau berani.'],
   'tembus-tembok': ['Tembus Tembok: berani 1 lawan 1?', 'Sembunyi di balik tembok, tapi pelurunya tembus. Buka link ini untuk duel.'],
   pool: ['8-Ball Pool: berani satu meja?', 'Temanmu sudah megang stik. Buka link ini untuk bilyar online.', 'bawah'],
   layangan: ['Adu Layangan: benangmu setipis apa?', 'Temanmu sudah di atas genteng. Buka link ini untuk adu layangan.'],
-  'ular-tangga': ['Ular Tangga Nyolot: awas ditelan', 'Temanmu sudah nyiapin ular buat kamu. Buka link ini untuk main.', 'bawah']
+  'ular-tangga': ['Ular Tangga Nyolot: awas ditelan', 'Temanmu sudah nyiapin ular buat kamu. Buka link ini untuk main.', 'bawah'],
+  'kabel-nyolot': ['Kabel Nyolot: berani duel kabel?', 'Temanmu sudah nyantolin kabel ke tiang. Buka link ini untuk duel.']
 };
 const GAYA = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f6deb0;font-family:"Lilita One";color:#24140f}
 .tenda{position:absolute;inset:0 0 auto;height:128px;background:repeating-linear-gradient(90deg,#dc2038 0 60px,#fff6e2 60px 120px);border-bottom:7px solid #24140f}.besar{position:absolute;left:0;top:0;width:1200px;height:675px}

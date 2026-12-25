@@ -7,4 +7,5 @@ const GAMES = [
   { dir: 'pool', save: 'pool-nyolot', name: '8-Ball Pool', line: 'Bola yang benar masuk, bola sendiri malah ditelan. Koin dikumpulkan, stik dipamerkan.', info: 'Lawan bot empat tingkat atau teman lewat room online' },
   { dir: 'layangan', save: 'layangan-nyolot', name: 'Adu Layangan', line: 'Lawan tinggal sehelai benang, eh punyamu yang terbang duluan. Ketemunya di atas kepala kebo.', info: 'Lawan bot tiga gaya atau teman lewat link, tanpa akun' },
   { dir: 'ular-tangga', save: 'ular-nyolot', name: 'Ular Tangga Nyolot', line: 'Tinggal selangkah lagi menang, eh temanmu kirim ular. Keluarnya lewat ekor, bonus benjol.', info: 'Lawan bot atau teman, 2 sampai 4 pemain' },
+  { dir: 'kabel-nyolot', save: 'kabel-nyolot', name: 'Kabel Nyolot', line: 'Tembak kabel ke tiang, terbang lewat warung, temanmu yang kena gesek. Kadang ditabrak angkot duluan.', info: 'Lawan bot tiga tingkat atau teman langsung dari HP ke HP' },
 ];

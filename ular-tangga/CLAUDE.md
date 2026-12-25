@@ -29,16 +29,20 @@ Ular tangga 2 sampai 4 pemain dengan kartu jahil, satu folder berdiri sendiri (p
 - **`aturan.js` harus menghasilkan hal yang sama di semua HP.** Jangan memakai `Math.random` atau waktu di situ. Angka dadu ikut di langkahnya: `{ t: 'dadu', n: [4] }` atau `{ t: 'kartu', k: 'dorong', ke: 2 }`.
 - `Aturan.jalan(S, langkah)` mengubah `S` dan mengembalikan daftar kejadian. **`M.S` langsung maju, gambarnya menyusul lewat antrean** (`M.antri`); yang ditampilkan HUD adalah `M.lihat`.
 - Semua jeda di `adegan` harus lewat `Papan.jeda` / `gerak`, bukan `setTimeout`. `Papan.pasang` membuang adegan lama supaya tidak menggerakkan pion pertandingan baru, dan jedanya tetap habis waktu halaman tersembunyi.
+- Kejadian baru di `adegan` wajib punya `berita(judul, akibat)` (lamanya dihitung `baca` dari panjang teks) dan `catat` (riwayat di bawah daftar pemain). Jangan memakai `toast` untuk kejadian permainan, karena tidak menahan giliran.
+- Semua lama gerakan dikali `Papan.laju` (CSS: `--laju`). Online selalu 1, supaya layar pemain tidak saling tertinggal. Tulis angkanya untuk tempo santai.
+- Selama adegan, tangan dan daftar pemain memakai `M.lihat`, bukan `M.S`, supaya kartu baru tidak bocor sebelum dadunya berhenti.
 - `Hub` (di `net.js`) = pembuat room, `Net` = tamu. Catatan langkah milik pembuat room yang benar. Langkah yang nomornya tidak cocok dibalas `sync`, lalu `samakan` memainkan sisanya atau menyusun ulang.
 - Pesan online: `hello lobi start sync aksi minta say pergi bye brb full ping`. Selalu periksa isinya (`okAksi`, `okOrang`).
 - Kalau aturan, format pesan, atau urutan `SAYS` / `EMOTE` / `MEMES` berubah, naikkan `PREFIX` di `js/net.js`. Tambah kalimat di belakang saja.
 - Waktu mikir (10, 15, 25 detik) hanya berlaku online. Lawan bot berhenti selama layar tegak atau jeda.
 - `--sisi` = lebar ruang di samping papan, dihitung `papan.js` (`ukur`). Panel kiri dan kanan tidak boleh lebih lebar dari itu.
-- Setelah mengubah JS/CSS, naikkan semua `?v=` di `index.html` (sekarang 1). Kalau audio berubah, naikkan `VER` di `js/sfx.js`. Kalau sampul berubah, naikkan `cover.svg?v=` di `index.html` halaman depan.
+- Setelah mengubah JS/CSS, naikkan semua `?v=` di `index.html` (sekarang 2). Kalau audio berubah, naikkan `VER` di `js/sfx.js`. Kalau sampul berubah, naikkan `cover.svg?v=` di `index.html` halaman depan.
 
 ## Keputusan pemilik
 - Game ini harus bikin saling jahil dan saling ejek. Momen utamanya: ditelan ular, pionnya kelihatan menggelinding di badan ular, lalu dimuntahkan dari ekor dengan benjol.
-- Ejekan besar hanya waktu aku terlibat atau jatuhnya parah. Sisanya balon kecil, supaya main berempat tidak lambat (sekitar 2,6 detik per langkah).
+- Ejekan besar hanya waktu aku terlibat atau jatuhnya parah. Sisanya balon kecil.
+- **Tempo harus santai: tiap kejadian sempat dibaca** (keluhan pemilik: notifikasi dan dadu terlalu cepat). Dadu berputar 1,25 detik lalu hasilnya ditahan 0,85 detik; kartu yang baru didapat dipamerkan 3 detik lengkap dengan gunanya. Sekitar 5 detik per langkah. Yang mau buru-buru memakai Setelan → Tempo bot → Cepat.
 - Wajib mendatar. Tawa dan tangis memakai `frog.mp3`.
 
 ## Cara mengetes

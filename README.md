@@ -11,11 +11,12 @@ Kumpulan game browser gratis buat main bareng teman, lewat link atau lawan bot. 
 | 8-Ball Pool | `pool/` | `.../pool/` |
 | Adu Layangan | `layangan/` | `.../layangan/` |
 | Ular Tangga Nyolot | `ular-tangga/` | `.../ular-tangga/` |
+| Kabel Nyolot | `kabel-nyolot/` | `.../kabel-nyolot/` |
 
 ## Deploy ke GitHub Pages
 
 1. Buat repository baru di <https://github.com/new>. Pilih **Public** (Pages gratis hanya untuk repo publik).
-2. Di repo itu pilih **uploading an existing file**, lalu seret `index.html`, `games.js`, `akun.js`, `ejek.js`, `layar.js`, `jaga.js`, `sw.js`, `sosial.js`, `profil.js`, `muka.js`, `pratinjau.jpg`, `manifest.webmanifest`, `ikon-180.png`, `ikon-192.png`, `ikon-512.png`, `firebase-rules.json`, `README.md`, `CLAUDE.md`, folder `archery-duel`, folder `penalti`, folder `catur`, folder `tembus-tembok`, folder `pool`, folder `layangan`, folder `ular-tangga`, dan folder `tools`. Klik **Commit changes**.
+2. Di repo itu pilih **uploading an existing file**, lalu seret `index.html`, `games.js`, `akun.js`, `ejek.js`, `layar.js`, `jaga.js`, `sw.js`, `sosial.js`, `profil.js`, `muka.js`, `pratinjau.jpg`, `manifest.webmanifest`, `ikon-180.png`, `ikon-192.png`, `ikon-512.png`, `firebase-rules.json`, `README.md`, `CLAUDE.md`, folder `archery-duel`, folder `penalti`, folder `catur`, folder `tembus-tembok`, folder `pool`, folder `layangan`, folder `ular-tangga`, folder `kabel-nyolot`, dan folder `tools`. Klik **Commit changes**.
 3. Buka **Settings → Pages**. Pada *Source* pilih **Deploy from a branch**, pilih branch `main` dan folder `/ (root)`, lalu **Save**.
 4. Tunggu sebentar, lalu buka `https://USERNAME.github.io/NAMA-REPO/`.
 
