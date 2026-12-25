@@ -26,6 +26,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Tiga arena kecil (3200 x 1500): Gang Malam (angkot), Stasiun Tua (kereta), Sawah Sore (kebo). Jalan di tengahnya (y 660 sampai 840) harus kosong. Satu arena luas (7200 x 7200): Alas Subuh (odong-odong). Tiap arena ditulis separuh, separuhnya hasil putaran 180 derajat supaya adil.
 - **Alas Subuh** meniru tata letak dan perbandingan ukuran Land of Dawn (permintaan pemilik), gambarnya buatan sendiri: markas di kiri bawah dan kanan atas, tiga jalur, sungai menyilang, 9 menara dan 1 inti tiap sisi, hutan berisi tebing dan semak. Menara dan inti hanya tempat kabel menancap, tidak menembak. Tebingnya kapsul (`x, y, x2, y2, r`), dibuat `rangkai()`.
 - Ukuran arena berubah-ubah: pakai `Aturan.L` dan `Aturan.T` (atau `L`, `T` yang disegarkan di `Panggung.siapkan`), jangan menulis 3200 atau 1500. Di shader ukurannya `layar.zw`. `luas` = arena besar: ada peta kecil, kabut pengganti mati lampu, dan hanya benda di sekitar layar yang digambar.
+- Jangkauan (`K.kabel`), laju kabel, bantuan bidik, dan `K.naik` ikut arena: Alas Subuh punya angkanya sendiri di `PETA` (1250, kameranya juga lebih jauh lewat `jauh`), karena dengan 800 sepertiga tembakannya tidak kena apa-apa. Sekarang sekitar 92% kena.
 - `Aturan.pakai(i)` mengganti isi `BENDA`, `TEH`, dan `ANGKOT` di tempat. Pindah arena selalu lewat `Panggung.peta(i)` supaya gambarnya ikut.
 - Yang lewat di jalan tetap bernama `angkot` di kode dan paket; bunyi, kalimat, dan lukanya mengikuti `ANGKOT.jenis`.
 - **Gaya hanya beda rupa, kuatnya sama.** `save.gaya` = `{ kostum, pedang, kabel, efek }`, dikirim di `hello`, selalu disaring `Gaya.sah`. Terbukanya dihitung dari `save.stat`, jadi tidak ada daftar milik yang disimpan. Gaya baru: satu baris di `Gaya.DAFTAR` dan gambarnya; kalau atlas penuh, gamenya melempar error waktu arena dilukis, jadi coba keempat arena.
@@ -33,7 +34,8 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sedikit di atas 1 detik.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
 - **Jumlah kabel tanpa batas selama terbang.** Kabel yang sudah dilewati, sampai, atau berlawanan arah dengan kabel baru jadi `kendur` (tidak menarik, digambar tipis); semuanya hilang waktu mendarat (kejadian `darat`: tidak ada kabel yang menarik dan laju di bawah `K.terbang`, atau tertahan benda selama `K.macet`). Pakai `Aturan.menarik(k)`, jangan `k.kait`, untuk menanyakan kabel yang masih menarik.
-- **Tarikan selalu garis lurus, tidak pernah mengayun.** Yang menarik (`k.tarik`) paling banyak dua kabel terbaru: satu kabel = lurus ke kaitnya, dua kabel = lurus ke titik tengah keduanya, lalu lepas dan meluncur terus. Waktu garisnya ganti (`h.garis`), lajunya langsung dibelokkan. Kabel lama yang masih di depan menunggu giliran. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
+- **Arah terbang berbelok halus ke garis tarikan, bukan dipatahkan** (`K.lentur`; keluhan pemilik: kaku). Makin dekat ke kaitnya makin tegas, jadi tidak pernah mengitari kaitnya seperti bandul. Laju terbawa ke kabel berikutnya, naik pelan selama terus ditarik (`naik`), dan lebih tinggi kalau dua kabelnya rapat. Lewat di antara dua kabel = meluncur lepas sejauh jarak datangnya (`h.luncur`).
+- **Tarikan menuju garis lurus, tidak pernah mengayun.** Yang menarik (`k.tarik`) paling banyak dua kabel terbaru: satu kabel = lurus ke kaitnya, dua kabel = lurus ke titik tengah keduanya, lalu lepas dan meluncur terus. Kabel lama yang masih di depan menunggu giliran. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
@@ -44,7 +46,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v5) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v6) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.

@@ -1,18 +1,18 @@
 // Semua kalimat. {a} = yang nebas, {b} = yang tumbang. Dipilih dari seed dan urutan kematian, jadi kedua pemain membaca kalimat yang sama.
 const Kata = (() => {
   const T = {
-    gesek: ['{b} DIPARUT KAYAK KEJU', 'GUA KASIH PAHAM, {b}', 'SUREND DEK, {b}', '{b} KENA GESEK. KARTUNYA NGGAK ADA SALDO', 'APA COBA, {b}? BERDIRI DOANG', 'SA TAMPUNG KO, {b}'],
-    ulti: ['{b} DIPANEN {a}', 'AMBATUKAMM, {b}!', 'BAWAK LATAK, {b}', 'KO SEMUA SA TAMPUNG, TERMASUK {b}', '{b} DIPOTONG RAPI. MODEL MANGKOK'],
-    tebas: ['{b} KALAH SAMA PUKULAN BIASA', 'PAKAI JURUS AJA NGGAK PERLU, {b}', '{b} TUMBANG KENA SISAAN'],
-    putar: ['{b} MASUK BLENDER', '{b} KENA KIPAS ANGIN {a}', 'LOCO! {b} NYAMPERIN KIPAS'],
-    angkot: ['{b} DITABRAK ANGKOT. SALAH JURUSAN', '{b} NAIK ANGKOT DARI DEPAN', 'ANGKOTNYA LECET, {b}. GANTI RUGI'],
-    kereta: ['{b} KETINGGALAN KERETA. EH, KETABRAK', '{b} DIJEMPUT KERETA KENANGAN', 'PALANGNYA SUDAH TURUN, {b}'],
-    kebo: ['{b} DISERUDUK KEBO', '{b} KALAH PINTAR SAMA KEBO', 'KEBONYA MINTA MAAF, {b} JUGA HARUS'],
-    odong: ['{b} DILINDES ODONG-ODONG', '{b} KALAH SAMA MAINAN BOCAH', 'ODONG-ODONGNYA TETAP NYANYI, {b}'],
-    akhir: ['SEMUANYA KACUNG {a}', 'BISA MAIN GAK LU, {b}?', 'SA TAMPUNG DEMII', '{b}, MAIN LAYANGAN AJA SANA', 'HOKI KOK BANGGA? BIARIN'],
-    kabur: ['{b} KABUR. KABELNYA DITINGGAL', '{b} DIPANGGIL EMAK, KATANYA'],
+    gesek: ['{b} DIPARUT KAYAK KEJU', 'GUA KASIH PAHAM, {b}', 'SUREND DEK, {b}', '{b} KENA GESEK. KARTUNYA NGGAK ADA SALDO', 'APA COBA, {b}? BERDIRI DOANG', 'SA TAMPUNG KO, {b}', 'WOILAH, {b}! BARU JUGA BANGUN', 'KUDA-KUDANYA GAK BERES, {b}'],
+    ulti: ['{b} DIPANEN {a}', 'AMBATUKAMM, {b}!', 'BAWAK LATAK, {b}', 'KO SEMUA SA TAMPUNG, TERMASUK {b}', '{b} DIPOTONG RAPI. MODEL MANGKOK', '{a} UNJUK KEBOLEHAN, {b} JADI PROPERTI', '{b} MENDARAT DI NGAWI SELATAN'],
+    tebas: ['{b} KALAH SAMA PUKULAN BIASA', 'PAKAI JURUS AJA NGGAK PERLU, {b}', '{b} TUMBANG KENA SISAAN', 'LUCU BANGET LOH YA, {b}. PUKULAN BIASA ITU'],
+    putar: ['{b} MASUK BLENDER', '{b} KENA KIPAS ANGIN {a}', 'LOCO! {b} NYAMPERIN KIPAS', 'KABELNYA MENDUT-MENDUT, {b} YANG MENTAL'],
+    angkot: ['{b} DITABRAK ANGKOT. SALAH JURUSAN', '{b} NAIK ANGKOT DARI DEPAN', 'ANGKOTNYA LECET, {b}. GANTI RUGI', 'ANGKOT JURUSAN NGAWI, {b} IKUT SEBENTAR'],
+    kereta: ['{b} KETINGGALAN KERETA. EH, KETABRAK', '{b} DIJEMPUT KERETA KENANGAN', 'PALANGNYA SUDAH TURUN, {b}', 'WELADALAH, {b} NYEGAT KERETA PAKAI BADAN'],
+    kebo: ['{b} DISERUDUK KEBO', '{b} KALAH PINTAR SAMA KEBO', 'KEBONYA MINTA MAAF, {b} JUGA HARUS', 'WOILAH! KEBO SEGEDE ITU NGGAK KELIHATAN, {b}?'],
+    odong: ['{b} DILINDES ODONG-ODONG', '{b} KALAH SAMA MAINAN BOCAH', 'ODONG-ODONGNYA TETAP NYANYI, {b}', 'HAMBA PENAT, {b}. ITU ODONG-ODONG LHO'],
+    akhir: ['SEMUANYA KACUNG {a}', 'BISA MAIN GAK LU, {b}?', 'SA TAMPUNG DEMII', '{b}, MAIN LAYANGAN AJA SANA', 'HOKI KOK BANGGA? BIARIN', 'HAMBA PENAT LAWAN {b}', '{b} HANYA BISA TERSENYUM', 'GILA KAMU, {a}! {b}: KAMU YANG GILA!'],
+    kabur: ['{b} KABUR. KABELNYA DITINGGAL', '{b} DIPANGGIL EMAK, KATANYA', '{b} PINDAH KE NGAWI, KATANYA'],
     // celetukan di balon
-    ngejek: ['Hoki doang itu', 'Rasain!', 'Kasihan amat', 'Kacung!', 'Gitu doang?', 'Tidur, bang?'], nabrak: ['Itu tembok, bang', 'Rem dong!', 'Aduh, siapa naruh ini?'], sakit: ['Woy!', 'Aduh duh', 'Curang!', 'Awas ya'], lurus: ['Lurus, kayak nasibku', 'Minggir!', 'Numpang lewat'], minum: ['Seger!', 'Es tehnya punyaku', 'Haus, bos'], sekarat: ['Bentar, bentar!', 'Gencatan senjata dulu', 'Emaaak!']
+    ngejek: ['Hoki doang itu', 'Rasain!', 'Kasihan amat', 'Kacung!', 'Gitu doang?', 'Tidur, bang?', 'Lucu banget loh ya', 'Gak beres, cik'], nabrak: ['Itu tembok, bang', 'Rem dong!', 'Aduh, siapa naruh ini?', 'Weladalah, tembok!'], sakit: ['Woy!', 'Aduh duh', 'Curang!', 'Awas ya', 'Woilah!'], lurus: ['Lurus, kayak nasibku', 'Minggir!', 'Numpang lewat', 'Amboy, lurusnya!'], minum: ['Seger!', 'Es tehnya punyaku', 'Haus, bos', 'Amboy, seger!'], sekarat: ['Bentar, bentar!', 'Gencatan senjata dulu', 'Emaaak!', 'Hamba penat']
   };
   const GAG = { gesek: ['boom', 'bruh', 'scratch'], ulti: ['braam', 'airhorn', 'dundun'], tebas: ['tss', 'bruh'], putar: ['boom', 'scratch'], angkot: ['wilhelm', 'salah', 'tss'], kereta: ['wilhelm', 'braam'], kebo: ['wilhelm', 'salah', 'tss'], odong: ['wilhelm', 'salah'], akhir: ['airhorn', 'braam', 'boom'], kabur: ['tss'] };
   const isi = (t, o = {}) => { const kecil = /[a-z]/.test(t.replace(/\{.\}/g, '')); return t.replace(/\{([ab])\}/g, (_, k) => { const v = String(o[k] ?? ''); return kecil ? v : v.toUpperCase(); }); };

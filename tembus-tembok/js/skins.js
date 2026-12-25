@@ -12,10 +12,10 @@ const skinById = id => id === 'badut' ? CLOWN : SKINS.find(s => s.id === id) || 
 
 // Selebrasi tiap +1 poin. Urutan harus sama di kedua pemain.
 const CELES = [
-  { e: '🕺', name: 'Joget', t: ['GAMPANG BANGET!', 'MAKASIH POINNYA!', 'LAGI DONG!', 'SA TAMPUNG KO, {b}!', 'KACUNG LU, {b}!'] },
-  { e: '😎', name: 'Dab', t: ['DUDUK MANIS, DEK', 'SKILL ISSUE!', 'BELAJAR DULU YA', 'GUA KASIH PAHAM, {b}', 'HOKI? INI SKILL, KROCO'] },
-  { e: '🤣', name: 'Ngakak', t: ['NGAKAK SAMPE GULING!', 'KOK DIEM AJA?', 'LAWAK BANGET MATINYA', 'BISA MAIN GAK LU, {b}?', 'AMBATUKAMM!'] },
-  { e: '😭', name: 'Nangis', t: ['CUP CUP, NANGIS YA?', 'HUHU KASIHAN', 'MAU TISU?', 'SUREND DEK, {b}'] },
-  { e: '🚁', name: 'Heli', t: ['TERBANG DULU BOS!', 'LEVEL KITA BEDA', 'DADAH DARI ATAS', 'SA TAMPUNG DEMII!'] },
-  { e: '👋', name: 'Dadah', t: ['DADAH BEBAN!', 'PULANG SANA', 'SAMPAI KETEMU DI TANAH', 'BAWAK LATAK, {b}!', 'KROCO PULANG SANA'] },
+  { e: '🕺', name: 'Joget', t: ['GAMPANG BANGET!', 'MAKASIH POINNYA!', 'LAGI DONG!', 'SA TAMPUNG KO, {b}!', 'KACUNG LU, {b}!', 'UNJUK KEBOLEHAN DULU!'] },
+  { e: '😎', name: 'Dab', t: ['DUDUK MANIS, DEK', 'SKILL ISSUE!', 'BELAJAR DULU YA', 'GUA KASIH PAHAM, {b}', 'HOKI? INI SKILL, KROCO', 'LAWANNYA GAK BERES'] },
+  { e: '🤣', name: 'Ngakak', t: ['NGAKAK SAMPE GULING!', 'KOK DIEM AJA?', 'LAWAK BANGET MATINYA', 'BISA MAIN GAK LU, {b}?', 'AMBATUKAMM!', 'LUCU BANGET LOH YA!'] },
+  { e: '😭', name: 'Nangis', t: ['CUP CUP, NANGIS YA?', 'HUHU KASIHAN', 'MAU TISU?', 'SUREND DEK, {b}', '{b} HANYA BISA TERSENYUM'] },
+  { e: '🚁', name: 'Heli', t: ['TERBANG DULU BOS!', 'LEVEL KITA BEDA', 'DADAH DARI ATAS', 'SA TAMPUNG DEMII!', 'NGAWI KELIHATAN DARI SINI'] },
+  { e: '👋', name: 'Dadah', t: ['DADAH BEBAN!', 'PULANG SANA', 'SAMPAI KETEMU DI TANAH', 'BAWAK LATAK, {b}!', 'KROCO PULANG SANA', 'HAMBA PENAT. PULANG SANA'] },
 ];

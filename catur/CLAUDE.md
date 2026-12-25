@@ -75,7 +75,7 @@ Kode terpisah dari mode 2 pemain. Yang dipakai bersama hanya menu, suara, ejekan
 - **Online:** tiap pemain memegang jamnya sendiri dan mengirim sisa waktu di pesan `move`. Kedua layar memilih ejekan yang sama dari `M.seed` + nomor langkah, jadi tidak ada pesan khusus ejekan.
   Pesan: `hello start move sync draw agree nope resign flag claim say again bye full ping`. Selalu periksa isi pesan dari lawan.
 - **Sambung ulang:** tamu menelepon ulang, lalu `sync` membawa daftar langkah dan yang lebih panjang menang (`merge()`).
-- Kalau format pesan, `TXT`, `SAYS`, atau `EMOS` berubah, naikkan `PREFIX` di `net.js` (sekarang `catur-nyolot-v3-`).
+- Kalau format pesan, `TXT`, `SAYS`, atau `EMOS` berubah, naikkan `PREFIX` di `net.js` (sekarang `catur-nyolot-v4-`).
 - **Chat:** nomor 0+ = `SAYS`, 100+ = `EMOS`, 200+ = `Sfx.MEMES`. Tambah kalimat atau suara di **belakang** daftar, karena nomornya yang dikirim ke lawan. `{b}` = nama lawan. `Sfx.meme(nama, volume, jeda)` hanya membunyikan satu suara pada satu waktu dan tidak menimpa kodok.
 - Mode 3 dan 4 pemain mengganti kalimat yang menyebut nama dengan versi ramai (`CROWD` di `js/many/game.js`), misalnya "Ko semua sa tampung".
 - **Setiap selesai mengubah JS/CSS**, naikkan semua `?v=` di `index.html` (sekarang 17). Kalau audio berubah, naikkan `VER` di `sfx.js`.

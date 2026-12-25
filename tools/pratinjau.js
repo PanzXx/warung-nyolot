@@ -16,7 +16,8 @@ const KATA = {
   pool: ['8-Ball Pool: berani satu meja?', 'Temanmu sudah megang stik. Buka link ini untuk bilyar online.', 'bawah'],
   layangan: ['Adu Layangan: benangmu setipis apa?', 'Temanmu sudah di atas genteng. Buka link ini untuk adu layangan.'],
   'ular-tangga': ['Ular Tangga Nyolot: awas ditelan', 'Temanmu sudah nyiapin ular buat kamu. Buka link ini untuk main.', 'bawah'],
-  'kabel-nyolot': ['Kabel Nyolot: berani duel kabel?', 'Temanmu sudah nyantolin kabel ke tiang. Buka link ini untuk duel.']
+  'kabel-nyolot': ['Kabel Nyolot: berani duel kabel?', 'Temanmu sudah nyantolin kabel ke tiang. Buka link ini untuk duel.'],
+  'balap-nyolot': ['Balap Nyolot: berani seribu km/jam?', 'Temanmu sudah manasin mesin. Buka link ini kalau SIM-mu masih berlaku.']
 };
 const GAYA = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f6deb0;font-family:"Lilita One";color:#24140f}
 .tenda{position:absolute;inset:0 0 auto;height:128px;background:repeating-linear-gradient(90deg,#dc2038 0 60px,#fff6e2 60px 120px);border-bottom:7px solid #24140f}.besar{position:absolute;left:0;top:0;width:1200px;height:675px}

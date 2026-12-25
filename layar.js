@@ -1,11 +1,12 @@
-// Layar penuh, dipakai halaman depan dan semua game. Pasang: <script src="../layar.js?v=3" defer></script> sebelum akun.js.
+// Layar penuh, dipakai halaman depan dan semua game. Pasang: <script src="../layar.js?v=4" defer></script> sebelum akun.js.
 // Tambahkan data-putar untuk game yang wajib dimainkan mendatar. Di HP gamenya diputar oleh datar.js; di laptop yang jendelanya lebih tinggi daripada lebar, gamenya tertutup dan <html> berkelas `tegak`.
 // Di dalam bingkai datar.js, layar penuh dan kunci arah diminta ke halaman luar (W).
 // Browser selalu keluar dari layar penuh saat pindah halaman, jadi di sini masuk lagi pada sentuhan pertama.
 // Di HP otomatis (kecuali pernah dimatikan), di laptop hanya kalau tombolnya pernah ditekan.
-// iPhone tidak mengizinkan layar penuh lewat tombol. Gantinya "Tambah ke Layar Utama", yang memakai manifest.webmanifest.
+// Game wajib mendatar di HP: layar penuh dan kunci arahnya selalu dicoba lagi pada sentuhan berikutnya, supaya HP-nya (bilah notifikasi, baterai) ikut mendatar, kecuali pemain menekan "Layar biasa".
+// iPhone tidak mengizinkan layar penuh lewat tombol, dan tidak mengizinkan situs mengunci arah layar sama sekali. Gantinya "Tambah ke Layar Utama", yang memakai manifest.webmanifest.
 const Layar = (() => {
-  const doc = document, land = 'putar' in doc.currentScript.dataset, W = window.Datar && Datar.luar ? parent : window, D = W.document, root = D.documentElement, KEY = 'warung-layar', ask = root.requestFullscreen || root.webkitRequestFullscreen, bye = D.exitFullscreen || D.webkitExitFullscreen;
+  const doc = document, land = 'putar' in doc.currentScript.dataset, W = window.Datar && Datar.luar ? parent : window, D = W.document, root = D.documentElement, jari = matchMedia('(pointer: coarse)').matches, KEY = land && jari ? 'warung-layar-datar' : 'warung-layar', ask = root.requestFullscreen || root.webkitRequestFullscreen, bye = D.exitFullscreen || D.webkitExitFullscreen;
   const can = !!ask && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled), full = () => !!(D.fullscreenElement || D.webkitFullscreenElement), mm = q => W.matchMedia(q).matches;
   const app = W.navigator.standalone === true || mm('(display-mode: standalone)') || !full() && mm('(display-mode: fullscreen)') && mm('(pointer: coarse)'), iphone = !can && /iPhone|iPod/.test(navigator.userAgent), home = !doc.querySelector('a.more');
   let pref = null; try { pref = localStorage.getItem(KEY); } catch { /* mode privat */ }
@@ -19,9 +20,13 @@ const Layar = (() => {
   // Kunci mendatar. Hanya bisa di Android dan hanya saat layar penuh; browser lain menolak, jadi pemain memutar HP-nya sendiri
   async function flat() { try { await W.screen.orientation.lock('landscape'); return true; } catch { return false; } }
   function toggle() { if (!can) { tips(); return; } if (full()) { keep('0'); was = false; bye.call(D); } else { keep('1'); fails = 0; enter(); } }
-  function changed() { draw(); if (full()) { was = true; return; } if (!was) return; was = false; if (performance.now() - asked < 1500) return; setTimeout(() => { if (!leaving && !doc.hidden && !full()) keep('0'); }, 600); }
+  function changed() { draw(); if (full()) { was = true; return; } if (!was) return; was = false; if (land && jari || performance.now() - asked < 1500) return; setTimeout(() => { if (!leaving && !doc.hidden && !full()) keep('0'); }, 600); }
   for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, changed);
-  if (can && !app) for (const e of ['pointerup', 'keydown']) addEventListener(e, x => { const t = x.target; if (full() || !want() || fails > 2 || !(t instanceof Element) || t.closest('a[href],input,select,textarea,[data-layar],#putar') || x.key === 'Escape' || x.type === 'pointerup' && x.pointerType === 'mouse' && x.button) return; enter(); }, true);
+  if (can && !app) for (const e of ['pointerup', 'keydown']) addEventListener(e, x => { const t = x.target; if (full() || !want() || fails > 2 || !(t instanceof Element) || t.closest('a[href],input,select,textarea,button[data-layar],#putar') || x.key === 'Escape' || x.type === 'pointerup' && x.pointerType === 'mouse' && x.button) return; enter(); }, true);
+
+  // Sudah layar penuh (atau dibuka dari Layar Utama) tapi HP-nya masih tegak: minta dikunci lagi
+  const tegak = () => W.matchMedia('(orientation:portrait)').matches; let sibuk = false;
+  if (land && jari && can) addEventListener('pointerup', async () => { if (sibuk || !tegak() || !(app || full()) || pref === '0') return; sibuk = true; if (!await flat() && app && !full() && fails < 3) await enter(); setTimeout(() => { sibuk = false; }, 1500); }, true);
 
   // ---------- tombol ----------
   const ICON = ['M4 9.500V4h5.500M14.500 4H20v5.500M20 14.500V20h-5.500M9.500 20H4v-5.500', 'M9.500 4v5.500H4M20 9.500h-5.500V4M14.500 20v-5.500H20M4 14.500h5.500V20'], btn = doc.createElement('button');
@@ -43,6 +48,9 @@ const Layar = (() => {
     css.textContent += `#putar{position:fixed;inset:0;z-index:90;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;background:#ffc526;color:#24140f;text-align:center;font:700 18px/1.4 Nunito,system-ui,sans-serif;touch-action:none}#putar[hidden]{display:none}#putar svg{width:min(46vw,190px);overflow:visible}#putar g{transform-origin:60px 60px;animation:putarhp 2.4s infinite cubic-bezier(.6,0,.3,1)}#putar h2{margin:0;font:400 clamp(30px,9vw,46px)/1.05 "Lilita One","Arial Black",sans-serif;color:#24140f;text-shadow:none;-webkit-text-stroke:0}#putar p{margin:0;max-width:21em;color:#24140f;text-shadow:none}#putar button{min-height:56px;padding:0 30px;border:4px solid #24140f;border-radius:16px;background:#dc2038;color:#fff;font:400 24px "Lilita One","Arial Black",sans-serif;box-shadow:0 5px 0 #24140f;cursor:pointer}#putar button[hidden]{display:none}#putar button:active{translate:0 4px;box-shadow:0 1px 0 #24140f}#putar a{display:grid;place-items:center;min-height:44px;padding:0 14px;color:#24140f}@keyframes putarhp{0%,18%{transform:rotate(0)}48%,82%{transform:rotate(-90deg)}100%{transform:rotate(0)}}@media (prefers-reduced-motion:reduce){#putar g{animation:none;transform:rotate(-90deg)}}`;
     doc.body.append(gate); check(); if (app) flat();
   }
+
+  // iPhone: hanya pemiliknya yang bisa memutar layarnya. Diberi tahu sekali saja
+  if (land && iphone && tegak()) { let sudah = true; try { sudah = localStorage.getItem('warung-miring'); localStorage.setItem('warung-miring', '1'); } catch { /* mode privat */ } if (!sudah) { const n = doc.createElement('button'); n.type = 'button'; n.id = 'miring'; n.textContent = 'Mau HP-nya ikut landscape? Matikan kunci rotasi di Pusat Kontrol, lalu miringkan HP.'; css.textContent += '#miring{position:fixed;z-index:80;left:50%;bottom:calc(10px + var(--tepi-bawah,0px));transform:translateX(-50%);max-width:min(560px,calc(100vw - 24px));min-height:44px;padding:9px 16px;border:3px solid #24140f;border-radius:14px;background:#fff6e2;color:#24140f;font:700 15px/1.35 system-ui,sans-serif;text-align:center}'; doc.body.append(n); n.onclick = () => n.remove(); setTimeout(() => n.remove(), 9000); } }
 
   // ---------- petunjuk untuk iPhone ----------
   let box = null; function tips() {

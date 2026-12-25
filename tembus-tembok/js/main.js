@@ -7,8 +7,8 @@ const EMOS = ['😂', '🤡', '🥱', '😭', '👋', '💀', '🫵', '🕺'];
 const SAYS = ['Kok nggak kena? 😂', 'Buta map ya?', 'Aku di sini woy!', 'Latihan dulu sana', 'Hoki doang itu', 'Nembak apa itu?', 'Tembok salah apa?', 'Sinyalku lag!', 'Ampun bang 🙏', 'Gampang banget', 'Bisa main gak lu, {b}?', 'Kacung lu, {b}!', '{b} bot', 'Kroco minggir', 'Sa tampung ko, {b}', 'Sa tampung demii', 'Loco', 'Hoki kok bangga', 'Gua kasih paham', 'Bawak latak', 'Surend dek', 'Apa coba', 'Ambatukamm'];
 const BOT_SAYS = { hit: [9, 3, 1, 10, 11, 14, 18], miss: [4, 7, 17], dodged: [0, 5, 6, 1, 13, 16, 21] };
 const PART_TEXT = {
-  head: ['KEPALA COPOT!', 'KEPALANYA MANA?!', 'BOLA MENGGELINDING!', 'GUA KASIH PAHAM!', 'AMBATUKAMM!'], body: ['TERBANG BOSKU!', 'LEPAS LANDAS!', 'KE BULAN!', 'SA TAMPUNG KO!', 'KACUNG TERBANG!'],
-  arm: ['TANGAN LEPAS!', 'TANGANKUUU!', 'TANGAN KABUR!', 'LOCO!'], leg: ['KAKI KABUR!', 'TINGGAL SEBELAH!', 'KAKI CUTI!', 'BAWAK LATAK!'],
+  head: ['KEPALA COPOT!', 'KEPALANYA MANA?!', 'BOLA MENGGELINDING!', 'GUA KASIH PAHAM!', 'AMBATUKAMM!', 'WOILAH, KEPALANYA!'], body: ['TERBANG BOSKU!', 'LEPAS LANDAS!', 'KE BULAN!', 'SA TAMPUNG KO!', 'KACUNG TERBANG!', 'TERBANG SAMPAI NGAWI!'],
+  arm: ['TANGAN LEPAS!', 'TANGANKUUU!', 'TANGAN KABUR!', 'LOCO!', 'WELADALAH, TANGANNYA!'], leg: ['KAKI KABUR!', 'TINGGAL SEBELAH!', 'KAKI CUTI!', 'BAWAK LATAK!', 'JALANNYA GAK BERES!'],
 };
 
 // ---------- simpanan ----------

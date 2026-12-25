@@ -2,23 +2,23 @@
 // jadi korban membaca persis yang "diucapkan" lawannya. Kalimat selalu ditujukan ke yang rugi.
 const Taunt = (() => {
   const TXT = {
-    p: ['Pion aja nggak dijagain', 'Hap! Cemilan', 'Nyicil dulu ya', 'Satu-satu, santai', 'Pionmu ngekos di mana?', 'Kecil-kecil, aku makan', 'Makasih recehnya', 'Itu pion apa sedekah?', 'Sa tampung ko, {b}', 'Kroco kemakan', 'Apa coba, maju sendirian?'],
-    n: ['Kudanya ketangkep satpam', 'Kuda lumping tumbang', 'Kudanya aku jadiin odong-odong', 'Lompat dong, kok diem?', 'Kudamu kurang vitamin', 'Kuda kok nggak bisa kabur', 'Bisa main gak lu, {b}?', 'Loco! Kudanya ngapain?'],
-    b: ['Gajah segede itu nggak kelihatan?', 'Gajahnya pulang ke Lampung', 'Gajahmu jalannya miring, jatuh deh', 'Gajah di pelupuk mata, hilang juga', 'Gajahnya aku parkir di luar ya', 'Gua kasih paham, {b}', 'Bawak latak, {b}'],
-    r: ['BENTENG APA GUBUK?', 'BENTENGNYA DIGUSUR!', 'BENTENG RATA SAMA TANAH', 'KONTRAKAN HABIS, BENTENG KELUAR', 'BENTENG KOK DARI TRIPLEK', 'IZIN BANGUNANNYA MANA?', 'GUA KASIH PAHAM, {b}', 'BAWAK LATAK, {b}', 'KACUNG LU, {b}!'],
-    q: ['RESHUFFLE KABINET!', 'MENTERI HILANG, NEGARA BUBAR', 'MENTERINYA KETINGGALAN, KAK', 'MENTERI KOK DIJADIIN TUMBAL', 'TANPA MENTERI BISA APA?', 'MENTERIMU RESIGN HARI INI', 'ITU MENTERI APA PION?', 'AMBATUKAMM! MENTERINYA GUGUR', 'BISA MAIN GAK LU, {b}?', 'KACUNG LU, {b}!', 'SA TAMPUNG MENTERIMU, {b}'],
-    free: ['GRATISAN! MAKASIH YA', 'NGGAK DIJAGA? YA AKU MAKAN', 'PROMO SPESIAL: BIDAK GRATIS', 'KAMU LUPA ATAU IKHLAS?', 'INI JEBAKAN APA KELALAIAN?', 'DITINGGAL SENDIRI, KASIHAN', 'APA COBA, {b}?', 'LANGKAH BOT', 'LOCO! GRATISAN'],
+    p: ['Pion aja nggak dijagain', 'Hap! Cemilan', 'Nyicil dulu ya', 'Satu-satu, santai', 'Pionmu ngekos di mana?', 'Kecil-kecil, aku makan', 'Makasih recehnya', 'Itu pion apa sedekah?', 'Sa tampung ko, {b}', 'Kroco kemakan', 'Apa coba, maju sendirian?', 'Woilah, dilepas gitu aja?', 'Amboy, cemilan lagi'],
+    n: ['Kudanya ketangkep satpam', 'Kuda lumping tumbang', 'Kudanya aku jadiin odong-odong', 'Lompat dong, kok diem?', 'Kudamu kurang vitamin', 'Kuda kok nggak bisa kabur', 'Bisa main gak lu, {b}?', 'Loco! Kudanya ngapain?', 'Kudanya kabur ke Ngawi'],
+    b: ['Gajah segede itu nggak kelihatan?', 'Gajahnya pulang ke Lampung', 'Gajahmu jalannya miring, jatuh deh', 'Gajah di pelupuk mata, hilang juga', 'Gajahnya aku parkir di luar ya', 'Gua kasih paham, {b}', 'Bawak latak, {b}', 'Gajahnya gak beres, nyungsep'],
+    r: ['BENTENG APA GUBUK?', 'BENTENGNYA DIGUSUR!', 'BENTENG RATA SAMA TANAH', 'KONTRAKAN HABIS, BENTENG KELUAR', 'BENTENG KOK DARI TRIPLEK', 'IZIN BANGUNANNYA MANA?', 'GUA KASIH PAHAM, {b}', 'BAWAK LATAK, {b}', 'KACUNG LU, {b}!', 'WELADALAH! BENTENGNYA ROBOH'],
+    q: ['RESHUFFLE KABINET!', 'MENTERI HILANG, NEGARA BUBAR', 'MENTERINYA KETINGGALAN, KAK', 'MENTERI KOK DIJADIIN TUMBAL', 'TANPA MENTERI BISA APA?', 'MENTERIMU RESIGN HARI INI', 'ITU MENTERI APA PION?', 'AMBATUKAMM! MENTERINYA GUGUR', 'BISA MAIN GAK LU, {b}?', 'KACUNG LU, {b}!', 'SA TAMPUNG MENTERIMU, {b}', 'MENTERINYA PINDAH TUGAS KE NGAWI', '{b} HANYA BISA TERSENYUM'],
+    free: ['GRATISAN! MAKASIH YA', 'NGGAK DIJAGA? YA AKU MAKAN', 'PROMO SPESIAL: BIDAK GRATIS', 'KAMU LUPA ATAU IKHLAS?', 'INI JEBAKAN APA KELALAIAN?', 'DITINGGAL SENDIRI, KASIHAN', 'APA COBA, {b}?', 'LANGKAH BOT', 'LOCO! GRATISAN', 'LUCU BANGET LOH YA, DITINGGAL'],
     ep: ['EN PASSANT! NGGAK TAU ADA ATURAN INI?', 'EN PASSANT. COBA GOOGLING DULU'],
-    promo: ['PION NAIK PANGKAT!', 'DARI PION JADI BOS', 'PIONKU LEBIH SUKSES DARI KAMU', 'NIH, MENTERI BARU. KAMU PUNYA?', 'KROCO NAIK JADI BOS'],
-    chk: ['Skak! Lari sana', 'Rajanya keringetan tuh', 'Skak. Deg-degan ya?', 'Awas kepala!', 'Skak dulu biar panik', 'Rajamu gemeteran', 'Surend dek, {b}', 'Skak, kacung', 'Apa coba, {b}?'],
+    promo: ['PION NAIK PANGKAT!', 'DARI PION JADI BOS', 'PIONKU LEBIH SUKSES DARI KAMU', 'NIH, MENTERI BARU. KAMU PUNYA?', 'KROCO NAIK JADI BOS', 'PIONKU UNJUK KEBOLEHAN'],
+    chk: ['Skak! Lari sana', 'Rajanya keringetan tuh', 'Skak. Deg-degan ya?', 'Awas kepala!', 'Skak dulu biar panik', 'Rajamu gemeteran', 'Surend dek, {b}', 'Skak, kacung', 'Apa coba, {b}?', 'Weladalah, skak!', 'Rajamu gak beres tuh'],
     castle: ['Ngumpet dulu biar kamu capek', 'Rumah baru, pagar tinggi'],
-    slow: ['Mikir apa tidur?', 'Kopinya keburu dingin nih', 'Keburu lebaran, woy', 'Nunggu wangsit ya?', 'Loading berapa persen?', 'Aku tinggal mandi dulu ya', 'Apa coba, mikir mulu', 'Buruan, kroco'],
-    mate: ['SKAKMAT! PULANG SANA', 'TAMAT. BELAJAR LAGI YA', 'SKAKMAT! CATURNYA DIJUAL AJA', 'RAJANYA TIDUR, KAMU JUGA SANA', 'GG. GAMPANG GITU LHO', 'SKAKMAT! MAU DIAJARIN?', 'SA TAMPUNG KO, {b}', '{b} RESMI JADI KACUNG', 'SA TAMPUNG DEMII', 'GUA KASIH PAHAM, {b}', 'AMBATUKAMM! SKAKMAT!'],
-    time: ['WAKTU HABIS! KELAMAAN MIKIR', 'JAMNYA AJA CAPEK NUNGGUIN KAMU', 'BOT AJA LEBIH CEPAT'], resign: ['BENDERA PUTIH BERKIBAR!', 'NYERAH? PILIHAN BIJAK', 'KACUNG NYERAH JUGA'],
-    draw: ['REMIS. SAMA-SAMA BINGUNG', 'REMIS? NGGAK SERU AH'],
+    slow: ['Mikir apa tidur?', 'Kopinya keburu dingin nih', 'Keburu lebaran, woy', 'Nunggu wangsit ya?', 'Loading berapa persen?', 'Aku tinggal mandi dulu ya', 'Apa coba, mikir mulu', 'Buruan, kroco', 'Hamba penat nungguin', 'Woilah, lama amat'],
+    mate: ['SKAKMAT! PULANG SANA', 'TAMAT. BELAJAR LAGI YA', 'SKAKMAT! CATURNYA DIJUAL AJA', 'RAJANYA TIDUR, KAMU JUGA SANA', 'GG. GAMPANG GITU LHO', 'SKAKMAT! MAU DIAJARIN?', 'SA TAMPUNG KO, {b}', '{b} RESMI JADI KACUNG', 'SA TAMPUNG DEMII', 'GUA KASIH PAHAM, {b}', 'AMBATUKAMM! SKAKMAT!', 'GILA KAMU! {b}: KAMU YANG GILA!', 'SKAKMAT! RAJANYA TELAT KABUR KE NGAWI'],
+    time: ['WAKTU HABIS! KELAMAAN MIKIR', 'JAMNYA AJA CAPEK NUNGGUIN KAMU', 'BOT AJA LEBIH CEPAT', 'HAMBA PENAT. JAMNYA JUGA'], resign: ['BENDERA PUTIH BERKIBAR!', 'NYERAH? PILIHAN BIJAK', 'KACUNG NYERAH JUGA', 'WELADALAH, NYERAH DIA'],
+    draw: ['REMIS. SAMA-SAMA BINGUNG', 'REMIS? NGGAK SERU AH', 'REMIS. DUA-DUANYA GAK BERES'],
     // Khusus 3-4 pemain
-    king: ['RAJANYA DICAPLOK!', 'RAJA KOK DITINGGAL?', 'RAJA GRATIS! MAKASIH YA', 'KIRAIN PION, TERNYATA RAJA', 'SA TAMPUNG RAJAMU, {b}', 'RAJA KROCO TUMBANG'],
-    fork: ['SKAK BORONGAN!', 'BELI SATU DAPAT DUA', 'SEMUA KENA, ADIL KAN?', 'SKAK RAMAI-RAMAI!', 'KO SEMUA SA TAMPUNG!', 'KO SEMUA SA TAMPUNG, LOCO!'],
+    king: ['RAJANYA DICAPLOK!', 'RAJA KOK DITINGGAL?', 'RAJA GRATIS! MAKASIH YA', 'KIRAIN PION, TERNYATA RAJA', 'SA TAMPUNG RAJAMU, {b}', 'RAJA KROCO TUMBANG', 'WOILAH! RAJANYA KETINGGALAN'],
+    fork: ['SKAK BORONGAN!', 'BELI SATU DAPAT DUA', 'SEMUA KENA, ADIL KAN?', 'SKAK RAMAI-RAMAI!', 'KO SEMUA SA TAMPUNG!', 'KO SEMUA SA TAMPUNG, LOCO!', 'AMBOY! SEKALI SKAK, RAME KORBANNYA'],
     stale: ['BUNTU! MALAH DAPAT POIN', 'NGGAK BISA GERAK, KAYAK JAKARTA'],
   };
   const hash = (a, b) => { let h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 1, 0xC2B2AE35); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); return (h ^ (h >>> 13)) >>> 0; };

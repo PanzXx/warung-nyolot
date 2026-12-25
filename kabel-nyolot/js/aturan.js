@@ -5,10 +5,11 @@ const Aturan = (() => {
   const K = {
     hp: 2600, jalan: 300, langkah: 1 / 120,
     // Kabel: tanpa mana, tanpa cooldown, tanpa batas jumlah. Yang sudah dilewati mengendur (kendur) dan baru hilang waktu mendarat.
-    // umur = paling lama satu kabel menarik, balik = waktu untuk memutar arah sebelum kabel di belakang mengendur, macet = tertahan benda selama ini dianggap mendarat, belok = bagian laju yang terbawa waktu ganti arah.
+    // umur = paling lama satu kabel menarik, balik = waktu untuk memutar arah sebelum kabel di belakang mengendur, macet = tertahan benda selama ini dianggap mendarat, belok = bagian laju yang tersisa kalau berbalik arah penuh.
+    // lentur = secepat apa arah terbang mengikuti garis baru, naik = tambahan laju tiap detik selama terus ditarik, luncur = paling jauh meluncur lepas sesudah lewat di antara dua kabel
     // Tarikannya selalu garis lurus, tidak pernah mengayun: satu kabel = lurus ke kaitnya, dua kabel terbaru = lurus ke tengah-tengah keduanya.
     // jeda = jarak antar tembakan jari, bukan cooldown
-    kabel: 800, laju: 2300, jeda: .11, maks: 1340, sampai: 56, umur: 4, balik: .25, macet: .35, belok: .75, jendela: 2, bantu: .14,
+    kabel: 800, laju: 2300, lentur: 8, naik: 520, naikMaks: 420, luncur: 640, jeda: .11, maks: 1340, sampai: 56, umur: 4, balik: .25, macet: .35, belok: .75, jendela: 2, bantu: .14,
     // Kabel pertama sengaja pelan supaya sempat membidik kabel kedua. Urutan: kabel ke-1, ke-2, ke-3 dan seterusnya
     tarik: [1540, 4400, 5950], hentak: [66, 220, 310], cepat: [530, 900, 1070], sambung: 88, // sambung = tambahan laju tiap kabel sesudah yang ke-3
     terbang: 470, // di atas laju ini tubuhnya dihitung terbang, jadi pedangnya menggesek
@@ -37,7 +38,7 @@ const Aturan = (() => {
       ...baris(610, 420, 930, 1520, 2180, 2660)] },
     // Arena besar tiga jalur. Letak jalur, sungai, gardu, dan batunya mengikuti denah MOBA tiga jalur, pemain 1 dari pojok kiri bawah. Angkanya hasil ukur, jangan digeser asal.
     // jalur = garis tengah tiga jalur, air = sungai dan rawa [x, y, jari-jari]..., semak = rumput tinggi [x, y, setengah lebar, setengah tinggi]: ketiganya cuma gambar
-    { id: 'alas', nama: 'Alas Subuh', ket: '3 jalur, luas', luas: [7200, 7200], mini: true, pajang: [2560, 4680], teh: [4875, 5188], lahir: [400, 6800], latih: [1150, 6030, 480, 420], lewat: { w: 620, h: 104, laju: 900, tiap: 24, awal: 12, luka: 300, jenis: 'odong', y: [6700, 500], dari: 1500, sampai: 6350 },
+    { id: 'alas', nama: 'Alas Subuh', ket: '3 jalur, luas', luas: [7200, 7200], kabel: 1250, laju: 3200, bantu: .18, naik: 950, jauh: .84, mini: true, pajang: [2560, 4680], teh: [4875, 5188], lahir: [400, 6800], latih: [1150, 6030, 480, 420], lewat: { w: 620, h: 104, laju: 900, tiap: 24, awal: 12, luka: 300, jenis: 'odong', y: [6700, 500], dari: 1500, sampai: 6350 },
       jalur: [[[620, 6560], [480, 5155], [400, 3357], [370, 1842], [470, 1130], [1010, 520], [1868, 290], [3885, 302], [5212, 354], [6580, 640]], [[620, 6560], [1528, 5714], [2100, 4919], [2824, 4126], [3600, 3600]]],
       air: [[[2325, 2012, 620], [2700, 2520, 330], [3180, 3130, 330], [3600, 3600, 360]], [[2050, 2350, 430], [1860, 3000, 330], [1800, 3640, 480]]],
       semak: [[4568, 7020, 210, 60], [6960, 4650, 60, 200], [6260, 6980, 330, 90], [6960, 6200, 90, 330], [5480, 5900, 190, 90], [4830, 5960, 150, 100], [3500, 6120, 230, 90], [2760, 5400, 100, 140], [3900, 5110, 110, 90], [4390, 4790, 120, 80], [4330, 4350, 260, 80], [5690, 4960, 130, 90], [5890, 4040, 170, 110], [4860, 4120, 130, 80]],
@@ -54,7 +55,7 @@ const Aturan = (() => {
   const putar180 = b => b.x2 !== undefined ? { ...b, x: L - b.x, y: T - b.y, x2: L - b.x2, y2: T - b.y2 } : b.r ? { ...b, x: L - b.x, y: T - b.y } : { ...b, x: L - b.x - b.w, y: T - b.y - b.h };
   // Isinya diganti di tempat waktu pindah peta, jadi berkas lain boleh menyimpan rujukannya
   const BENDA = [], TEH = [{}, {}], ANGKOT = {}, LAHIR = [{ x: 190, y: 560 }, { x: L - 190, y: T - 560 }], TEPI = 26; let peta = 0;
-  function pakai(i) { peta = PETA[i] ? i : 0; const P = PETA[peta]; BENDA.length = 0; [L, T] = P.luas || [3200, 1500]; const [lx, ly] = P.lahir || [190, 560]; Object.assign(LAHIR[0], { x: lx, y: ly }); Object.assign(LAHIR[1], { x: L - lx, y: T - ly });
+  function pakai(i) { peta = PETA[i] ? i : 0; const P = PETA[peta]; BENDA.length = 0; [L, T] = P.luas || [3200, 1500]; K.kabel = P.kabel || 800; K.laju = P.laju || 2300; K.bantu = P.bantu || .14; K.naik = P.naik || 520; const [lx, ly] = P.lahir || [190, 560]; Object.assign(LAHIR[0], { x: lx, y: ly }); Object.assign(LAHIR[1], { x: L - lx, y: T - ly });
     // qx, qy, qr = lingkaran yang memuat bendanya, untuk melewati benda yang jelas terlalu jauh
     [...P.separuh, ...P.separuh.map(putar180)].forEach((b, k) => BENDA.push({ ...b, i: k, ...(b.x2 !== undefined ? { qx: (b.x + b.x2) / 2, qy: (b.y + b.y2) / 2, qr: Math.hypot(b.x2 - b.x, b.y2 - b.y) / 2 + b.r } : b.r ? { qx: b.x, qy: b.y, qr: b.r } : { qx: b.x + b.w / 2, qy: b.y + b.h / 2, qr: Math.hypot(b.w, b.h) / 2 }) })); TEH[0].x = P.teh[0]; TEH[0].y = P.teh[1]; TEH[1].x = L - P.teh[0]; TEH[1].y = T - P.teh[1]; ANGKOT.y = ANGKOT.dari = ANGKOT.sampai = null; Object.assign(ANGKOT, P.lewat); return P; } pakai(0);
 
@@ -82,7 +83,7 @@ const Aturan = (() => {
   const tembus = (x, y, x2, y2) => { const dx = x2 - x, dy = y2 - y, d = Math.hypot(dx, dy) || 1, h = sinar(x, y, dx / d, dy / d, d, null); return !h; };
 
   // ---------- pemain ----------
-  const baru = i => ({ i, x: LAHIR[i].x, y: LAHIR[i].y, vx: 0, vy: 0, hadap: i ? Math.PI : 0, hp: K.hp, kabel: [], nomor: 0, sambung: 0, sejak: 9, jeda: 0, gesek: 0, izin: 0, cdPutar: 0, cdTebas: 0, cdUlti: 0, putar: 0, tebas: 0, ulti: null, kebal: K.kebal, mati: 0, tanda: 0, umurTanda: 0, lurus: 0, benjol: 0, kenaAngkot: -1 });
+  const baru = i => ({ i, x: LAHIR[i].x, y: LAHIR[i].y, vx: 0, vy: 0, hadap: i ? Math.PI : 0, hp: K.hp, kabel: [], nomor: 0, sambung: 0, sejak: 9, jeda: 0, gesek: 0, izin: 0, cdPutar: 0, cdTebas: 0, cdUlti: 0, putar: 0, tebas: 0, ulti: null, kebal: K.kebal, mati: 0, tanda: 0, umurTanda: 0, lurus: 0, luncur: 0, benjol: 0, kenaAngkot: -1 });
   const laju = h => Math.hypot(h.vx, h.vy), tahap = h => jepit(h.sambung - 1, 0, 2), menarik = k => k.kait && !k.kendur, terbang = h => !h.mati && (h.kabel.some(menarik) || laju(h) > K.terbang);
   // a = arah (radian). Kembalian: kabelnya, atau null kalau belum boleh. Kabel yang tidak kena apa-apa tetap keluar lalu ditarik lagi.
   function tembak(h, a, t, ang) {
@@ -122,21 +123,26 @@ const Aturan = (() => {
     let v = laju(h), ux = 0, uy = 0; h.macet = G.length && v < 130 ? (h.macet || 0) + dt : 0; if (h.macet > K.macet) G = [];
     if (G.length) {
       const dx = G.reduce((p, k) => p + k.x, 0) / G.length - h.x, dy = G.reduce((p, k) => p + k.y, 0) / G.length - h.y, d = Math.hypot(dx, dy) || 1, kunci = G.map(k => k.n & 255).join(); ux = dx / d; uy = dy / d;
-      // Garisnya ganti (kabel baru atau ganti giliran): lajunya langsung dibelokkan ke garis baru, jadi tidak ada sisa ayunan
-      if (kunci !== h.garis) { h.garis = kunci; v = Math.min(K.maks * 1.12, Math.max(h.vx * ux + h.vy * uy, v * K.belok) + dorongan); h.vx = ux * v; h.vy = uy * v; }
-      else if (G.length > 1 && d < 30 || h.vx * ux + h.vy * uy < -60) { for (const k of G) k.kendur = true; G = []; } // lewat tengah: kabelnya lepas, badannya meluncur terus lurus
+      // Garisnya ganti (kabel baru atau ganti giliran): lajunya terbawa, cuma berkurang kalau berbalik arah. Beloknya sendiri di bawah, sedikit demi sedikit
+      if (kunci !== h.garis) { h.garis = kunci; h.awal = d; h.luncur = 0; if (v < 120) { h.vx = ux * (v + dorongan); h.vy = uy * (v + dorongan); } else { const c = (h.vx * ux + h.vy * uy) / v, w = Math.min(K.maks * 1.12, v * (1 - (1 - K.belok) * (1 - c) / 2) + dorongan) / v; h.vx *= w; h.vy *= w; } }
+      // Lewat di antara dua kabel: kabelnya lepas, badannya meluncur terus sejauh jarak datangnya (sudut kedua kabel kembali seperti semula)
+      else if (G.length > 1 && d < 34 || h.vx * ux + h.vy * uy < -60 && G.every(k => k.u - k.mulai > .4)) { h.luncur = G.length > 1 ? Math.min(K.luncur, h.awal || 300) : 0; for (const k of G) k.kendur = true; G = []; }
     } else h.garis = '';
     // Mendarat: semua kabel yang sudah menancap hilang
     if (!G.length && v <= K.terbang && h.kabel.some(k => k.kait) && (h.macet > K.macet || !h.kabel.some(menarik))) { for (let i = h.kabel.length - 1; i >= 0; i--) if (h.kabel[i].kait) h.kabel.splice(i, 1); catat('darat'); }
     if (G.length) {
-      const sisa = Math.exp(-16 * dt), tarik = K.tarik[tahap(h)], lur = h.vx * ux + h.vy * uy, px = h.vx - ux * lur, py = h.vy - uy * lur; h.vx = ux * (lur + tarik * dt) + px * sisa; h.vy = uy * (lur + tarik * dt) + py * sisa;
-      const batas = Math.min(K.maks, K.cepat[tahap(h)] + K.sambung * Math.max(0, h.sambung - 3)) * (h.lurus > 0 ? 1.1 : 1); v = laju(h); if (v > batas) { const m = Math.max(batas, v - (tarik + 3200) * dt) / v; h.vx *= m; h.vy *= m; }
+      // Arah terbang diputar ke garis tarikan, bukan dipatahkan: melengkung sebentar lalu lurus. Makin dekat makin tegas, jadi tidak pernah mengitari kaitnya
+      const jauh = Math.hypot(G.reduce((p, k) => p + k.x, 0) / G.length - h.x, G.reduce((p, k) => p + k.y, 0) / G.length - h.y) || 1, tarik = K.tarik[tahap(h)]; v = laju(h); if (v > 1) { const s = Math.atan2(h.vx * uy - h.vy * ux, h.vx * ux + h.vy * uy) * (1 - Math.exp(-Math.max(K.lentur, 2.4 * v / jauh) * dt)), c = Math.cos(s), n = Math.sin(s), x = h.vx; h.vx = x * c - h.vy * n; h.vy = x * n + h.vy * c; }
+      const maju = v > 1 ? Math.max(.15, (h.vx * ux + h.vy * uy) / v) : 1, q = laju(h); if (q > 1) { const w = (q + tarik * maju * dt) / q; h.vx *= w; h.vy *= w; } else { h.vx = ux * tarik * dt; h.vy = uy * tarik * dt; }
+      // Makin lama ditarik makin laju, dan makin rapat sudut dua kabel makin laju
+      const lama = Math.min(...G.map(k => k.u - k.mulai)), rapat = G.length > 1 ? .9 + .1 * Math.hypot(...['x', 'y'].map(s => G.reduce((p, k) => p + (k[s] - h[s]) / (Math.hypot(k.x - h.x, k.y - h.y) || 1), 0))) : 1;
+      const batas = Math.min(K.maks, K.cepat[tahap(h)] + K.sambung * Math.max(0, h.sambung - 3) + jepit((lama - .52) * K.naik, 0, K.naikMaks)) * (h.lurus > 0 ? 1.1 : rapat); v = laju(h); if (v > batas) { const m = Math.max(batas, v - (tarik + 3200) * dt) / v; h.vx *= m; h.vy *= m; }
       if (v > 200) h.hadap = Math.atan2(h.vy, h.vx);
     } else {
-      const gx = g.x * K.jalan, gy = g.y * K.jalan, jalan = Math.hypot(g.x, g.y) > .1; if (v > K.jalan * 1.15) { const m = Math.exp(-3.4 * dt); h.vx = h.vx * m + gx * (1 - m) * .8; h.vy = h.vy * m + gy * (1 - m) * .8; } else { const m = Math.exp(-14 * dt); h.vx = gx + (h.vx - gx) * m; h.vy = gy + (h.vy - gy) * m; }
+      const gx = g.x * K.jalan, gy = g.y * K.jalan, jalan = Math.hypot(g.x, g.y) > .1; if (h.luncur > 0 && v > K.terbang) { h.luncur -= v * dt; const m = Math.exp(-.3 * dt); h.vx *= m; h.vy *= m; if (v > 200) h.hadap = Math.atan2(h.vy, h.vx); } else if (v > K.jalan * 1.15) { const m = Math.exp(-2.8 * dt); h.vx = h.vx * m + gx * (1 - m) * .8; h.vy = h.vy * m + gy * (1 - m) * .8; } else { const m = Math.exp(-14 * dt); h.vx = gx + (h.vx - gx) * m; h.vy = gy + (h.vy - gy) * m; }
       if (jalan && v < K.terbang) h.hadap = Math.atan2(g.y, g.x);
     }
-    h.x += h.vx * dt; h.y += h.vy * dt; const keras = tabrak(h, ang); if (keras > 420) catat('bentur', keras);
+    h.x += h.vx * dt; h.y += h.vy * dt; const keras = tabrak(h, ang); if (keras > 420) { h.luncur = 0; catat('bentur', keras); }
     if (ang && ang.k !== h.kenaAngkot && !h.kebal && !h.kabel.some(k => k.b === -2 && !k.kendur) && Math.sign(h.x - ang.x - ang.w / 2) === ang.arah && Math.abs(h.y - ang.y - ang.h / 2) < ang.h / 2 + R * .8 && Math.abs(h.x - ang.x - ang.w / 2) < ang.w / 2 + R + 14) { h.kenaAngkot = ang.k; h.kabel.length = 0; h.vx = ang.arah * 900; h.vy = (h.y < ang.y + ang.h / 2 ? -1 : 1) * 640; catat('angkot', ang); }
   }
   // ---------- serangan. Yang menyerang yang menghitung, supaya di layarnya terasa langsung kena ----------

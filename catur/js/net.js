@@ -1,7 +1,7 @@
 // Koneksi langsung antar pemain (WebRTC) lewat PeerJS. Server publik PeerJS hanya mempertemukan kedua browser.
 // Kalau putus di tengah pertandingan, tamu menelepon ulang dan main.js menyamakan papan lewat pesan 'sync'.
 const Net = (() => {
-  const PREFIX = 'catur-nyolot-v3-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const PREFIX = 'catur-nyolot-v4-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let peer = null, conn = null, timer = 0, beat = 0, still = 0, prev = 0, friend = '', redial = null;
   // Huruf pertama tidak pernah angka: awalan 3 dan 4 dipakai room 3-4 pemain (many/hub.js)
   const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (b, i) => ABC[b % (i ? ABC.length : 24)]).join('');
