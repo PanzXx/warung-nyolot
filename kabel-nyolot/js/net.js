@@ -3,7 +3,7 @@
 //   gerak = paket kecil 60 kali per detik, yang telat atau hilang dibuang. Inilah yang membuat musuh tidak terasa telat.
 // Relay PeerJS sudah tidak ada, jadi kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung.
 const Net = (() => {
-  const PREFIX = 'kabel-nyolot-v2-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+  const PREFIX = 'kabel-nyolot-v3-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
   let peer = null, conn = null, jalur = null, timer = 0, beat = 0, still = 0, prev = 0, friend = '', redial = null, C = null;
   let rtt = 0, selisih = 0, contoh = [], pasti = false, nomor = 0; // selisih = jam lawan dikurangi jamku (ms)
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname); // delay buatan, hanya untuk pengetesan di laptop
@@ -19,13 +19,13 @@ const Net = (() => {
   }
 
   // ---------- paket gerak ----------
-  // [jenis u8][ack u8][urut u16][jam u32][x y vx vy i16][gx gy i8][hadap i16][hp u16][bendera u8][sambung u8][nyawa u8][jumlah kabel u8] + 8 bait tiap kabel
-  const buf = new DataView(new ArrayBuffer(64)), i16 = (v, s) => Math.max(-32767, Math.min(32767, Math.round(v * s)));
+  // [jenis u8][ack u8][urut u16][jam u32][x y vx vy i16][gx gy i8][hadap i16][hp u16][bendera u8][sambung u8][nyawa u8][jumlah kabel u8] + 8 bait tiap kabel. Jumlah kabelnya tanpa batas, yang dikirim MUAT terbaru
+  const MUAT = 16, buf = new DataView(new ArrayBuffer(26 + MUAT * 8)), i16 = (v, s) => Math.max(-32767, Math.min(32767, Math.round(v * s)));
   function bungkus(h, g, t, ack, nyawa) {
     const d = buf; d.setUint8(0, 1); d.setUint8(1, ack & 255); d.setUint16(2, nomor = nomor + 1 & 65535); d.setUint32(4, Math.max(0, Math.round(t * 1000))); d.setInt16(8, i16(h.x, 8)); d.setInt16(10, i16(h.y, 8)); d.setInt16(12, i16(h.vx, 10)); d.setInt16(14, i16(h.vy, 10)); d.setInt8(16, Math.round(g.x * 100)); d.setInt8(17, Math.round(g.y * 100)); d.setInt16(18, i16(Math.atan2(Math.sin(h.hadap), Math.cos(h.hadap)), 10000)); d.setUint16(20, Math.max(0, Math.round(h.hp)));
-    d.setUint8(22, (h.mati ? 1 : 0) | (h.kebal > 0 ? 2 : 0) | (h.ulti ? 4 : 0) | (h.lurus > 0 ? 8 : 0)); d.setUint8(23, h.sambung & 255); d.setUint8(24, nyawa & 255); const K = h.kabel.slice(-3); d.setUint8(25, K.length); let o = 26; for (const k of K) { d.setUint8(o, k.n & 255); d.setInt8(o + 1, k.b === null ? -128 : k.b); d.setInt16(o + 2, i16(k.x, 8)); d.setInt16(o + 4, i16(k.y, 8)); d.setUint8(o + 6, k.kait ? 1 : 0); d.setUint8(o + 7, Math.min(255, Math.round((k.kait ? k.u - k.mulai : k.u) * 60))); o += 8; } return d.buffer.slice(0, o);
+    d.setUint8(22, (h.mati ? 1 : 0) | (h.kebal > 0 ? 2 : 0) | (h.ulti ? 4 : 0) | (h.lurus > 0 ? 8 : 0)); d.setUint8(23, h.sambung & 255); d.setUint8(24, nyawa & 255); const K = h.kabel.slice(-MUAT); d.setUint8(25, K.length); let o = 26; for (const k of K) { d.setUint8(o, k.n & 255); d.setInt8(o + 1, k.b === null ? -128 : k.b); d.setInt16(o + 2, i16(k.x, 8)); d.setInt16(o + 4, i16(k.y, 8)); d.setUint8(o + 6, (k.kait ? 1 : 0) | (k.kendur ? 2 : 0)); d.setUint8(o + 7, Math.min(255, Math.round((k.kait ? k.u - k.mulai : k.u) * 60))); o += 8; } return d.buffer.slice(0, o);
   }
-  function buka(b) { const d = new DataView(b); if (b.byteLength < 26) return null; const k = [], n = Math.min(3, d.getUint8(25)); for (let i = 0, o = 26; i < n && o + 8 <= b.byteLength; i++, o += 8) { const z = d.getInt8(o + 1), kait = !!d.getUint8(o + 6), u = d.getUint8(o + 7) / 60; k.push({ n: d.getUint8(o), b: z === -128 ? null : z, x: d.getInt16(o + 2) / 8, y: d.getInt16(o + 4) / 8, kait, u, mulai: 0, d: 0, dx: 0 }); } const f = d.getUint8(22); return { ack: d.getUint8(1), urut: d.getUint16(2), t: d.getUint32(4) / 1000, x: d.getInt16(8) / 8, y: d.getInt16(10) / 8, vx: d.getInt16(12) / 10, vy: d.getInt16(14) / 10, g: { x: d.getInt8(16) / 100, y: d.getInt8(17) / 100 }, hadap: d.getInt16(18) / 10000, hp: d.getUint16(20), mati: f & 1, kebal: !!(f & 2), ulti: !!(f & 4), lurus: !!(f & 8), sambung: d.getUint8(23), nyawa: d.getUint8(24), kabel: k }; }
+  function buka(b) { const d = new DataView(b); if (b.byteLength < 26) return null; const k = [], n = Math.min(MUAT, d.getUint8(25)); for (let i = 0, o = 26; i < n && o + 8 <= b.byteLength; i++, o += 8) { const z = d.getInt8(o + 1), f = d.getUint8(o + 6), kait = !!(f & 1), u = d.getUint8(o + 7) / 60; k.push({ n: d.getUint8(o), b: z === -128 ? null : z, x: d.getInt16(o + 2) / 8, y: d.getInt16(o + 4) / 8, kait, kendur: !!(f & 2), u, mulai: 0, d: 0, dx: 0 }); } const f = d.getUint8(22); return { ack: d.getUint8(1), urut: d.getUint16(2), t: d.getUint32(4) / 1000, x: d.getInt16(8) / 8, y: d.getInt16(10) / 8, vx: d.getInt16(12) / 10, vy: d.getInt16(14) / 10, g: { x: d.getInt8(16) / 100, y: d.getInt8(17) / 100 }, hadap: d.getInt16(18) / 10000, hp: d.getUint16(20), mati: f & 1, kebal: !!(f & 2), ulti: !!(f & 4), lurus: !!(f & 8), sambung: d.getUint8(23), nyawa: d.getUint8(24), kabel: k }; }
   const nantikan = f => { if (!bolehUji || !(uji.jeda || uji.hilang)) return f(); setTimeout(f, uji.jeda + Math.random() * uji.goyang); };
   function kirimGerak(b) { if (jalur && jalur.readyState === 'open') { if (bolehUji && Math.random() < uji.hilang) return true; if (jalur.bufferedAmount > 4096) return false; nantikan(() => { try { jalur && jalur.readyState === 'open' && jalur.send(b); } catch { /* sedang putus */ } }); return true; } return false; }
   // Mengukur bolak-balik dan selisih jam. Contoh tercepat yang dipakai, karena itu yang paling tidak terganggu antrean
@@ -36,7 +36,7 @@ const Net = (() => {
 
   function wire(c, cb) {
     const old = conn; conn = c; C = cb; still = 0; if (old && old !== c) old.close(); jalurCepat(c); contoh = []; pasti = false;
-    c.on('data', m => { if (conn !== c) return; still = 0; if (!m || typeof m !== 'object' || typeof m.t !== 'string') return; if (m.t === 'ping') { send({ t: 'pong', a: m.a, b: kini() }); return; } if (m.t === 'pong') { pong(+m.a, +m.b); return; } if (m.t === 'gerak') { if (Array.isArray(m.b)) terima(new Uint8Array(m.b.slice(0, 64)).buffer); return; } cb.onMsg(m); });
+    c.on('data', m => { if (conn !== c) return; still = 0; if (!m || typeof m !== 'object' || typeof m.t !== 'string') return; if (m.t === 'ping') { send({ t: 'pong', a: m.a, b: kini() }); return; } if (m.t === 'pong') { pong(+m.a, +m.b); return; } if (m.t === 'gerak') { if (Array.isArray(m.b)) terima(new Uint8Array(m.b.slice(0, buf.byteLength)).buffer); return; } cb.onMsg(m); });
     c.on('close', () => { if (conn === c) { conn = null; jalur = null; if (redial) redial(800); } });
     // Hening dihitung hanya saat halaman ini benar-benar berjalan, jadi HP yang baru dibuka kuncinya tidak langsung menuduh temannya putus
     clearInterval(beat); prev = Date.now(); for (let i = 0; i < 5; i++) setTimeout(() => { if (conn === c) ping(); }, i * 60);

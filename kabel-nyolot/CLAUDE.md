@@ -25,23 +25,26 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`.
 - `Aturan.pakai(i)` mengganti isi `BENDA`, `TEH`, dan `ANGKOT` di tempat. Pindah arena selalu lewat `Panggung.peta(i)` supaya gambarnya ikut. Kalau ukuran arena berubah, ganti juga angka `3200.,1500.` di `js/gl.js`.
 - Yang lewat di jalan tetap bernama `angkot` di kode dan paket; bunyi, kalimat, dan lukanya mengikuti `ANGKOT.jenis`.
 - `save.peta` = pilihan terakhir, -1 = acak. Online: pembuat room yang memilih, dikirim di pesan `start` (`peta`). Gambar pilihannya di `gambar/peta-*.webp`.
-- **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sekitar 1 detik.
+- **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sedikit di atas 1 detik.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
-- Arah tarikan = jumlah semua kabel. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
+- **Jumlah kabel tanpa batas selama terbang.** Kabel yang sudah dilewati, sampai, atau berlawanan arah dengan kabel baru jadi `kendur` (tidak menarik, digambar tipis); semuanya hilang waktu mendarat (kejadian `darat`: tidak ada kabel yang menarik dan laju di bawah `K.terbang`, atau tertahan benda selama `K.macet`). Pakai `Aturan.menarik(k)`, jangan `k.kait`, untuk menanyakan kabel yang masih menarik.
+- Arah tarikan = jumlah kabel yang menarik; dua yang terbaru penuh, yang lebih lama makin lemah. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
 ## Online
-- PeerJS hanya mempertemukan. Jalur `pesan` (pasti sampai): luka, mati, teh, chat. Jalur `gerak` (`negotiated`, id 40, tanpa kirim ulang): paket 26 sampai 50 bait, 60 kali per detik.
+- PeerJS hanya mempertemukan. Jalur `pesan` (pasti sampai): luka, mati, teh, chat. Jalur `gerak` (`negotiated`, id 40, tanpa kirim ulang): paket 26 sampai 154 bait (paling banyak 16 kabel terbaru yang dikirim), 60 kali per detik.
 - Pemain sendiri bergerak saat itu juga. Lawan dihitung maju selama paketnya di jalan, lalu selisihnya dihaluskan.
 - **Yang menyerang yang menentukan kena, yang kena yang menentukan darah dan kematiannya**, pembuat room yang menentukan pemenang (`habis`).
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v2) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v3) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
+- Tarikan semua kabel sudah dua kali diminta dipelankan; jangan dinaikkan lagi tanpa diminta.
+- Kabel tidak dibatasi dua; hilangnya waktu menyentuh tanah.
 - Tanpa mana, kabel tanpa cooldown. Putar 3,5 detik, ulti 14 detik.
 - Grafiknya harus paling HD dan beda dari game lain. Delay harus serendah mungkin dan angkanya kelihatan.
 - Ejekan memakai panggung `Ejek`: besar waktu aku tumbang (selama 3 detik menunggu bangun), kecil waktu aku yang menebas supaya bisa terus main.

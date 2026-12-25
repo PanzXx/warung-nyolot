@@ -69,6 +69,7 @@ function keluar() { kaburKah(); if (M.mode === 'net') { Net.send({ t: 'bye' }); 
 function kejadian(i, j, k) {
   const h = M.V[i], w = warnaku(i), akuKah = i === M.aku;
   if (j === 'kait') { Sfx.kait(keras(i), h.sambung); Panggung.percik(k.x, k.y, 26, 9, w, .7); Panggung.kilat(k.x, k.y, 26, 90, w, .1); Panggung.debu(h.x, h.y, 3, 1.2); const b = k.b >= 0 && Aturan.BENDA[k.b]; if (b && b.j === 'pohon') Panggung.daun(b.x, b.y, 8); if (akuKah) { Kontrol.getar(9); Panggung.goyang(.16); tutorSelesai(1); if (h.sambung >= 3) tutorSelesai(2); } }
+  else if (j === 'darat') Panggung.debu(h.x, h.y + 20, 5, 1.1);
   else if (j === 'lurus') { Panggung.tulis(h.x, h.y, 0, w, .9); Sfx.lurus(keras(i)); if (akuKah) { M.catat.lurus++; tutorSelesai(3); } }
   else if (j === 'bentur') { Panggung.debu(h.x, h.y, 5, 1.3); Sfx.bentur(keras(i) * jepit(k / 1200, .3, 1)); if (akuKah) { Panggung.goyang(jepit(k / 2400, .1, .5)); if (k > 900 && Math.random() < .25) balon(i, Kata.asal('nabrak'), 1.6); } }
   else if (j === 'angkot') { Panggung.tulis(h.x, h.y, 4, [1, .8, .3]); Sfx.tabrak(keras(i)); kena(i, Aturan.ANGKOT.luka, 'angkot'); }
@@ -84,7 +85,7 @@ function gerakLawan(s) {
   if (h.ulti && h.ulti.u < K.lamaUlti) return; const lama = { x: v.x, y: v.y }; Object.assign(h, { x: s.x, y: s.y, vx: s.vx, vy: s.vy, hadap: s.hadap, sambung: s.sambung, kebal: s.kebal ? Math.max(h.kebal, .12) : 0, kabel: s.kabel }); for (const k of h.kabel) if (k.b === -2 && ang) k.dx = k.x - ang.x; h.hp = Math.max(s.mati ? 0 : 1, s.hp - M.tunda.reduce((p, x) => p + x.d, 0)); M.gLawan = s.g; h.sejak = 0; if (s.lurus && !(h.lurus > 0)) { h.lurus = .5; }
   if (h.mati && !lahirBaru) { h.hp = 0; h.kabel = []; } if (lahirBaru) { h.mati = 0; h.tanda = 0; h.putar = h.tebas = 0; M.tunda.length = 0; } const n = Math.ceil(maju * 90); for (let q = 0; q < n; q++) Aturan.maju(h, M.gLawan, maju / n, M.t, ang);
   // Bunyi dan percikan kabel lawan dilihat dari paketnya
-  for (const k of s.kabel) { const p = M.kabelL.get(k.n); if (p === undefined) Sfx.kabel(keras(i), k.b === null); if (k.kait && p !== 2) kejadian(i, 'kait', k); M.kabelL.set(k.n, k.kait ? 2 : 1); } if (M.kabelL.size > 24) M.kabelL.delete(M.kabelL.keys().next().value);
+  for (const k of s.kabel) { const p = M.kabelL.get(k.n); if (p === undefined) Sfx.kabel(keras(i), k.b === null); if (k.kait && p !== 2) kejadian(i, 'kait', k); M.kabelL.set(k.n, k.kait ? 2 : 1); } if (M.kabelL.size > 40) M.kabelL.delete(M.kabelL.keys().next().value);
   M.geser = { x: lama.x - h.x, y: lama.y - h.y }; if (lahirBaru || Math.hypot(M.geser.x, M.geser.y) > 320) M.geser = { x: 0, y: 0 }; if (lahirBaru) { Object.assign(v, h); efekLahir(i); }
 }
 function lawanMaju(dt, ang) { const i = lawanku(), h = M.H[i], v = M.V[i]; if (!putus()) { const n = Math.max(1, Math.ceil(dt * 120)); for (let q = 0; q < n; q++) Aturan.maju(h, M.gLawan, dt / n, M.t, ang); } const e = Math.exp(-13 * dt); M.geser.x *= e; M.geser.y *= e; const { x, y } = M.geser; Object.assign(v, h); v.x = h.x + x; v.y = h.y + y; }

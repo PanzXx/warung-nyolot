@@ -24,7 +24,7 @@ const Kata = (() => {
   const TUTOR = [
     ['Geser jempol kiri buat jalan', 'Jalan pakai W A S D'],
     ['Tahan tombol <b>Kabel</b>, arahkan ke tiang atau tembok, lepas', 'Arahkan mouse ke tiang atau tembok, tekan <b>klik kanan</b>'],
-    ['Kabel nggak ada cooldown dan nggak pakai mana. <b>Sambung 3 kabel</b> tanpa mendarat', 'Kabel nggak ada cooldown dan nggak pakai mana. <b>Sambung 3 kabel</b> tanpa mendarat'],
+    ['Kabelnya <b>tanpa batas</b> selama kamu terbang, hilang waktu mendarat. <b>Sambung 3 kabel</b>', 'Kabelnya <b>tanpa batas</b> selama kamu terbang, hilang waktu mendarat. <b>Sambung 3 kabel</b>'],
     ['<b>Straight cable:</b> kabel ke benda yang jauh, langsung susul kabel ke benda dekat di arah yang mirip', '<b>Straight cable:</b> kabel ke benda yang jauh, langsung susul kabel ke benda dekat di arah yang mirip'],
     ['Sekarang terbang nabrak orang-orangan itu. <b>Pedangnya muter sendiri</b>', 'Sekarang terbang nabrak orang-orangan itu. <b>Pedangnya muter sendiri</b>'],
     ['Tanda silang merah bikin ulti makin sakit. Deketin, pencet <b>Ulti</b>', 'Tanda silang merah bikin ulti makin sakit. Deketin, tekan <b>R</b>']
