@@ -19,10 +19,17 @@
   box.innerHTML = '<header><b>Mod menu</b><button aria-label="Kecilkan">–</button><button aria-label="Tutup">×</button></header><div></div>'; document.head.append(css); document.body.append(box, mini);
   const isi = box.lastChild, [kecil, tutup] = box.querySelectorAll('header button');
   const saklar = (teks, baca, tulis) => { const b = document.createElement('button'); b.className = 'r'; b.innerHTML = '<span></span><i></i>'; b.firstChild.textContent = teks; b.setAttribute('role', 'switch'); const lihat = () => b.setAttribute('aria-checked', !!baca()); lihat(); b.onclick = () => { tulis(!baca()); lihat(); }; isi.append(b); };
-  const mod = { semua: false, koin: false, gratis: false, waktu: false, nalar: false, licin: false }, saklarKu = (t, k, f) => saklar(t, () => mod[k], v => { mod[k] = v; if (f) f(v); Menu.segar(); if (!$('#s-toko').hidden) Menu.toko(); });
-  const bacaan = document.createElement('div'); bacaan.style.cssText = 'padding:9px 12px;border-top:1px solid #ffffff1f;line-height:1.35'; saklarKu('Buka semua barang', 'semua'); saklarKu('Koin tak terbatas', 'koin'); saklarKu('Beli gratis', 'gratis'); saklarKu('Waktu berhenti', 'waktu'); saklarKu('Kacamata peluang', 'nalar'); saklarKu('Bot mendadak bego', 'licin'); isi.append(bacaan);
-  Kait.semua = () => mod.semua; Kait.koin = () => mod.koin ? 999999 : save.cash; Kait.gratis = () => mod.gratis; Kait.waktu = () => mod.waktu && M.mode === 'bot'; Kait.bot = p => mod.licin ? { g: p.g, t: 100 } : p;
+  const mod = { semua: false, koin: false, gratis: false, waktu: false, nalar: false, licin: false, auto: false }, saklarKu = (t, k, f) => saklar(t, () => mod[k], v => { mod[k] = v; if (f) f(v); Menu.segar(); if (!$('#s-toko').hidden) Menu.toko(); });
+  const bacaan = document.createElement('div'); bacaan.style.cssText = 'padding:9px 12px;border-top:1px solid #ffffff1f;line-height:1.35'; saklarKu('Buka semua barang', 'semua'); saklarKu('Koin tak terbatas', 'koin'); saklarKu('Beli gratis', 'gratis'); saklarKu('Waktu berhenti', 'waktu'); saklarKu('Kacamata peluang', 'nalar'); saklarKu('Bot mendadak bego', 'licin'); saklarKu('Auto play', 'auto'); isi.append(bacaan);
+  Kait.semua = () => mod.semua; Kait.koin = () => mod.koin ? 999999 : save.cash; Kait.gratis = () => mod.gratis; Kait.waktu = () => mod.waktu && M.mode === 'bot' || mod.auto && (M.mode === 'bot' || !M.its && M.sisa <= .3 && ++sabar < 60); let sabar = 0; /* online: menunggu pilihan lawan paling lama 6 detik lewat waktunya */ Kait.bot = p => mod.licin ? { g: p.g, t: 100 } : p;
   setInterval(() => { bacaan.hidden = !mod.nalar || !M.on || M.fase !== 'pilih' || !M.L; if (bacaan.hidden || box.hidden) return; const p = M.L.pem[0], q = M.L.pem[1], duga = Bot.tebak({ ...M.S, pem: M.L.pem }, 1, []); bacaan.textContent = ''; for (const g of Aturan.GERAK) { const t = Aturan.batas(p, M.w.angin, g); let v = 0; for (const [k, b] of Object.entries(duga)) v += b * Aturan.serang(p, q, { g, t }, { g: k === 'sabet' ? 'kanan' : k, t: 55 }, M.w.angin); const d = document.createElement('p'); d.textContent = `${Aturan.NAMA[g]}: aman ${t}%, rata-rata ${Math.round(v)}`; bacaan.append(d); } }, 300);
+
+  // Main sendiri: tunggu pilihan lawan, lalu jawab dengan penangkalnya
+  let giliran = '', sejakG = 0, siap = null; setInterval(() => {
+    if (!mod.auto || !M.on || M.akhir || M.fase !== 'pilih' || M.my.lock || diam()) return; const now = performance.now(), k = [M.seed, M.duel, M.log.length].join(); if (k !== giliran) { giliran = k; sejakG = now; siap = null; sabar = 0; }
+    if (siap) { if (now > siap) kunci(); return; } if (now - sejakG < 700) return; if (!M.its && M.mode === 'bot') giliranBot(); if (!M.its) { if (sabar >= 55) { const p = Bot.pilih(M.S, M.aku, 'licik', M.hist, M.klaim[1], M.jujur[1] ? .5 : .6); pasangPilihan(p); } return; } pasangPilihan(Bot.balas(M.S, M.aku, M.its));
+  }, 100);
+  function pasangPilihan(p) { const q = resmi(p); pilih(q.g); setTegang(q.t); siap = performance.now() + 550; }
 
   // Posisi: bisa digeser lewat judulnya
   let pos = { x: 12, y: 60 }, grab = null; const kep = box.firstChild, jepit = (v, a, b) => Math.max(a, Math.min(b, v));

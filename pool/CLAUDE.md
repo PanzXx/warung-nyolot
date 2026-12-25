@@ -42,7 +42,7 @@ Bilyar 8-ball, satu folder berdiri sendiri (path relatif, tanpa build, HTML/CSS/
 - Id `#aman` membaca tepi aman iPhone; `--mk`, `--ma`, `--mt`, `--al` diisi `render.js` dan dipakai `style.css`.
 - **Jangan membongkar tombol yang sedang tampil.** Safari di iPhone membatalkan ketukan kalau isi layar diganti waktu jarinya masih menempel, sedangkan scroll tetap jalan, jadi terlihat seperti semua tombol mati. Kartu stik dibuat sekali (`kartuStik`), dan kabar dompet hanya mengubah tulisannya (`isiKalauBeda`).
 - Kalau server menolak menulis dompet (aturan belum diterbitkan), `Dompet` berhenti mencoba dan memakai dompet perangkat (`Dompet.ditolak`). Jangan menulis ulang dari dalam `onValue` tanpa batas: dulu itu berputar tanpa henti.
-- Semua script di `index.html` memakai `?v=` yang sama (sekarang 4). Naikkan kalau ada yang berubah.
+- Semua script di `index.html` memakai `?v=` yang sama (sekarang 5). Naikkan kalau ada yang berubah.
 
 ## Keputusan pemilik dan pembuat
 - Harus terlihat seperti game 8 ball sungguhan: meja, bola, dan tombol mengilap. Versi pertama yang datar ditolak pemilik.

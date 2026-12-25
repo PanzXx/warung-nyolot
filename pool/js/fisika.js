@@ -79,17 +79,21 @@ const Fisika = (() => {
     }
   }
 
+  // Bola putih b dipukul stik. tem = tembakan seperti di sim()
+  function pukul(b, tem) {
+    const dl = sqrt(tem.dx * tem.dx + tem.dy * tem.dy) || 1, dx = tem.dx / dl, dy = tem.dy / dl, v0 = laju(tem.v); if (!(v0 > 0)) return;
+    b.vx = v0 * dx; b.vy = v0 * dy; const dsp = (tem.sx || 0) * .5 * R, dsv = (tem.sy || 0) * .5 * R;
+    b.wx = -IIN * dsv * v0 * dy; b.wy = IIN * dsv * v0 * dx; b.wz = -IIN * v0 * dsp;
+  }
+
   // Simulasi satu tembakan. bola[i] = {x, y, on} dengan indeks = id (0 = bola putih). tem = {dx, dy, v (0-1), sx, sy, cx?, cy?}
   // sx, sy = titik sentuh stik di bola putih (-1..1): sx kanan/kiri, sy atas (+ = ikutan), bawah (- = tarikan).
+  // opt.henti(kejadian) = true menghentikan simulasi di tengah jalan (hasilnya null), supaya percobaan yang sudah pasti gagal tidak dihitung sampai habis
   function sim(bola, tem, opt) {
     const dt = opt && opt.dt || DT, tmax = opt && opt.tmax || TMAX, b = bola.map((o, i) => ({ id: i, x: o.x, y: o.y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, on: o.on !== false }));
     const ev = [], c = b[0];
     if (tem.cx !== undefined) { c.x = tem.cx; c.y = tem.cy; c.on = true; }
-    const dl = sqrt(tem.dx * tem.dx + tem.dy * tem.dy) || 1, dx = tem.dx / dl, dy = tem.dy / dl, v0 = laju(tem.v);
-    if (c.on && v0 > 0) {
-      c.vx = v0 * dx; c.vy = v0 * dy; const dsp = (tem.sx || 0) * .5 * R, dsv = (tem.sy || 0) * .5 * R;
-      c.wx = -IIN * dsv * v0 * dy; c.wy = IIN * dsv * v0 * dx; c.wz = -IIN * v0 * dsp;
-    }
+    if (c.on) pukul(c, tem); const henti = opt && opt.henti; let cek = 0;
     let t = 0; const maxSteps = Math.ceil(tmax / dt), rec = opt && opt.rekam ? [] : null, tiap = Math.max(1, Math.round(1 / (60 * dt)));
     const foto = () => rec.push({ t, p: b.flatMap(q => [q.x, q.y, q.on ? 1 : 0]), w: b.flatMap(q => [q.wx, q.wy, q.wz]) }); if (rec) foto();
     for (let st = 0; st < maxSteps; st++) {
@@ -97,7 +101,8 @@ const Fisika = (() => {
       for (const q of b) { q.gerak = q.on && (q.vx !== 0 || q.vy !== 0 || q.wx !== 0 || q.wy !== 0 || q.wz !== 0); if (!q.gerak) continue; gulir(q, dt); const s = SPIN_K * dt; q.wz = q.wz > s ? q.wz - s : q.wz < -s ? q.wz + s : 0; }
       for (const q of b) if (q.gerak) { q.x += q.vx * dt; q.y += q.vy * dt; }
       for (const q of b) if (q.gerak && q.on && (q.x < R || q.x > W - R || q.y < R || q.y > H - R)) tepi(q, ev, t); // di tengah meja tidak perlu dicek
-      for (let i = 0; i < b.length; i++) if (b[i].on) for (let j = i + 1; j < b.length; j++) if (b[j].on && (b[i].gerak || b[j].gerak)) bolaBola(b[i], b[j], ev, t);
+      for (let i = 0; i < b.length; i++) if (b[i].on) for (let j = i + 1; j < b.length; j++) if (b[j].on && (b[i].gerak || b[j].gerak)) { const p = b[j].x - b[i].x, q = b[j].y - b[i].y; if (p * p + q * q < 4 * R * R) bolaBola(b[i], b[j], ev, t); }
+      if (henti) while (cek < ev.length) if (henti(ev[cek++])) return null;
       if (rec && st % tiap === tiap - 1) foto();
       if (st % 40 === 39) { // berhenti kalau semua sudah diam
         let diam = true;
@@ -140,6 +145,6 @@ const Fisika = (() => {
     return { seg, kena, objDir, cueDir, lubang };
   }
 
-  return { W, H, R, G, DT, VCUE, LUBANG, MULUT, BANTAL, CS, CT, sim, jalur, gulir, laju, daya, IIN };
+  return { W, H, R, G, DT, VCUE, LUBANG, MULUT, BANTAL, CS, CT, sim, jalur, gulir, pukul, bolaBola, SPIN_K, laju, daya, IIN };
 })();
 if (typeof module !== 'undefined') module.exports = Fisika;

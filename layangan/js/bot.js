@@ -37,11 +37,20 @@ const Bot = (() => {
     const bobot = { ...(L.bobot || { naik: 1, sambar: 1, sabet: 1 }) }; if (p.h === 0) bobot.sambar *= .12; if (w.acara === 'turun' && p.h === 0) bobot.naik += 6; const lawannya = { naik: 'sabet', sambar: 'naik', sabet: 'sambar' }; if (klaim && gaya === 'agresif' && r() < .6 && !(p.h === 0 && lawannya[klaim] === 'sambar')) for (const q in bobot) bobot[q] = q === lawannya[klaim] ? 9 : 1; const k = undi(bobot), g = k === 'sabet' ? sisi(w.angin) : k, b = A.batas(p, w.angin, g);
     const [lo, hi] = L.tarik || [-30, 0], t = gaya === 'defensif' ? lo + r() * (hi - lo) : b + lo + r() * (hi - lo); return { g, t: jepit(Math.round(t), 10, 100) };
   }
+  // Jawaban terbaik kalau pilihan lawan sudah diketahui: semua arah dan ketegangan dihitung lewat ronde() yang asli, lalu yang teratas dilihat satu ronde ke depan
+  function balas(S, aku, its) {
+    const lawan = 1 - aku, main = (K, a, b) => A.ronde(K, aku ? [b, a] : [a, b]).S, nilai0 = K => { if (K.hasil) return K.hasil.menang === aku ? 1000 : K.hasil.menang < 0 ? -250 : -1000; const p = K.pem[aku], q = K.pem[lawan]; return p.benang - q.benang + (p.h - q.h) * 5 + (q.nyangkut ? 28 : 0) - (p.nyangkut ? 40 : 0); }, calon = [];
+    for (const g of A.GERAK) for (let t = 10; t <= 100; t++) { const K = main(S, { g, t }, its); calon.push([nilai0(K), { g, t }, K]); } calon.sort((x, y) => y[0] - x[0]); if (calon[0][2].hasil) return calon[0][1];
+    let best = calon[0][1], sc = -1e9; for (const [v, q, K] of calon.filter((c, i) => i < 10 || i % 24 === 0)) {
+      let n = v; if (!K.hasil) { const w = A.cuaca(K.seed, K.n); let jumlah = 0; for (const g of A.GERAK) { const b = { g, t: Math.min(70, A.batas(K.pem[lawan], w.angin, g)) }; let top = -1e9; for (const h of A.GERAK) for (const t of [15, 40, 60, 80, 100, A.batas(K.pem[aku], w.angin, h)]) top = Math.max(top, nilai0(main(K, { g: h, t }, b))); jumlah += top / 4; } n = v * .35 + jumlah * .65; }
+      if (n > sc) { sc = n; best = q; }
+    } return best;
+  }
   // Omongan sebelum ronde: { teks } biasa, atau { klaim } yang bisa bohong. Ujang jujur kira-kira separuh waktu, jadi tidak bisa dibaca terbalik terus
   function gertak(gaya, pil) {
     if (gaya !== 'licik') return r() < .3 ? { teks: LV[gaya].gertak[Math.floor(r() * 3)] } : null; if (r() > .6) return null;
     const asli = A.kelas(pil.g), lain = ['naik', 'sambar', 'sabet'].filter(k => k !== asli); return { klaim: r() < .45 ? asli : lain[Math.floor(r() * 2)] };
   }
-  return { LV, pilih, tebak, gertak, nilai };
+  return { LV, pilih, balas, tebak, gertak, nilai };
 })();
 if (typeof module !== 'undefined') module.exports = Bot;

@@ -38,11 +38,13 @@ Game strategi memotong benang lawan, satu folder berdiri sendiri (path relatif, 
 - Bot baru memilih setelah pemain mengunci, tapi **hanya diberi tahu omongannya, bukan pilihannya**.
 - `Ejek`, `Akun`, dan lainnya dibuat dengan `const`, jadi `window.Ejek` selalu kosong. Panggil langsung.
 - Simpanan `layangan-nyolot`: `owned`, `cash`, `rec`, `stat` digabung otomatis oleh akun.
-- Setelah mengubah JS/CSS, naikkan semua `?v=` di `index.html` (sekarang 2). Kalau audio berubah, naikkan versi di `js/sfx.js`. Kalau sampul berubah, naikkan `cover.svg?v=` di `index.html` halaman depan.
+- Setelah mengubah JS/CSS, naikkan semua `?v=` di `index.html` (sekarang 3). Kalau audio berubah, naikkan versi di `js/sfx.js`. Kalau sampul berubah, naikkan `cover.svg?v=` di `index.html` halaman depan.
 
 ## Keputusan pemilik
 - Momen nyolotnya: lawan hampir putus, malah layangan sendiri yang terbang entah ke mana. Karena itu ada foto tempat terakhir layangannya terlihat, tampil bareng ejekan besar dan di layar hasil.
 - Tampilan harus niat dan tidak datar. Muka panik, sombong, nangis, dan benjol ikut keadaan. Tawa dan tangis memakai `frog.mp3`.
+- **UI pertandingan harus kecil dan tidak menutupi langit atau pemain.** Ukuran kendali ikut `--p` di `style.css`; keterangan bawah (`#kabar`) cukup satu baris, baris kedua hanya untuk peringatan. Area sentuh tetap minimal 44 px.
+- Kamera agak jauh dan pemainnya berjauhan: `MUNDUR` (jarak kamera), `BERDIRI` (posisi pemain), dan `TERBANG` (posisi layangan) di atas `js/langit.js`. Pemain tidak boleh tertutup tombol arah atau tombol Gertak.
 - Wajib mendatar. Lawan bot berhenti selama layar tegak, online tetap jalan.
 
 ## Cara mengetes

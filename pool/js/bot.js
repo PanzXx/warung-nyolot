@@ -99,6 +99,6 @@ const Bot = (() => {
     return { ...best, dx: dx - dy * r, dy: dy + dx * r, v: Math.max(.04, Math.min(1, best.v * (1 + acak() * L.daya))) };
   }
   function pilih(G, kunci) { const it = cari(G, kunci); let r; do r = it.next(); while (!r.done); return r.value; }
-  return { LV, cari, pilih, bebas, spotBebas, nama: k => (LV[k] || LV.sedang).nama };
+  return { LV, cari, pilih, kandidat, tenaga, bebas, spotBebas, nama: k => (LV[k] || LV.sedang).nama };
 })();
 if (typeof module !== 'undefined') module.exports = Bot;

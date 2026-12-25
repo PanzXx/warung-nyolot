@@ -176,7 +176,7 @@ const Game = (() => {
     } if (!beku) Gambar.partikelJalan(dt); gambar(now);
   }
   return {
-    mulaiBot, mulaiOnline, terimaTembakan, pasangInput, frame, reset, hudSegar, paksaSelesai, Mod, aim, spin, set onTembak(f) { onTembak = f; }, set onHasil(f) { onHasil = f; }, set jeda(v) { jeda = !!v; }, get jeda() { return jeda; }, get G() { return G; }, get mode() { return mode; }, get aku() { return aku; }, get lv() { return lv; }, get P() { return P; }, get sibuk() { return !!(anim || ancang || antre.length); }, get hold() { return hold; }, uji: { acara: j => { acara = { jenis: j, t: kini() }; }, set G(v) { G = v; mulaiGiliran(); } },
+    mulaiBot, mulaiOnline, terimaTembakan, pasangInput, frame, reset, hudSegar, paksaSelesai, Mod, aim, spin, set onTembak(f) { onTembak = f; }, set onHasil(f) { onHasil = f; }, set jeda(v) { jeda = !!v; }, get jeda() { return jeda; }, get G() { return G; }, get mode() { return mode; }, get aku() { return aku; }, get lv() { return lv; }, get P() { return P; }, get sibuk() { return !!(anim || ancang || antre.length); }, get bebas() { return bebasInput(); }, tembak(tem) { if (bebasInput()) mulaiTembak(tem, 'aku'); }, get hold() { return hold; }, uji: { acara: j => { acara = { jenis: j, t: kini() }; }, set G(v) { G = v; mulaiGiliran(); } },
     // Teks dan bunyi obrolan. i < 100 kalimat, 100-199 emote, mulai 200 meme. terima = dari lawan, jadi {b} diisi nama kita
     sapa(i, terima) { if (i >= 200) { const m = Sfx.MEMES[i - 200]; return { teks: m ? m[1] : '', meme: m ? m[0] : null }; } if (i >= 100) return { teks: Ui.EMOTE[i - 100] || '', emote: true, meme: null }; const raw = Ui.SAYS[i] || ''; return { teks: isi(raw, sebut(terima ? aku : 1 - aku)), meme: Sfx.GAGS[raw] || null }; }
   };

@@ -22,6 +22,26 @@
   const dompet = (teks, k) => saklar(teks, () => Dompet.mod[k], v => Dompet.atur(k, v)), main = (teks, k) => saklar(teks, () => Game.Mod[k], v => { Game.Mod[k] = v; });
   dompet('Buka semua stik', 'semua'); dompet('Koin tak terbatas', 'koin'); dompet('Beli stik gratis', 'gratis'); main('Bantuan lintasan', 'lintas'); main('Prediksi bank shot', 'bank'); main('Wawasan fisika', 'fisika');
 
+  // Main sendiri: pencarinya jalan di Worker, lalu bidikan, putaran, dan tenaganya digerakkan seperti orang
+  let gaya = '', kerja = [], tugas = null, nomor = 0; const info = document.createElement('p'); info.hidden = true; info.style.cssText = 'margin:0;padding:9px 12px;border-top:1px solid #ffffff1f'; const tulis = t => { info.hidden = !gaya; info.textContent = t; };
+  const mode = (teks, k) => saklar(teks, () => gaya === k, v => { gaya = v ? k : ''; tugas = null; for (const b of isi.querySelectorAll('[data-auto]')) b.setAttribute('aria-checked', b.dataset.auto === gaya); if (gaya) siapkan(); else { for (const w of kerja) w.terminate(); kerja = []; } tulis('Nunggu giliran'); }), tandai = k => { isi.lastChild.dataset.auto = k; };
+  mode('Auto play agresif', 'agresif'); tandai('agresif'); mode('Auto play freestyle', 'freestyle'); tandai('freestyle'); isi.append(info);
+  function siapkan() {
+    if (kerja.length) return; const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2)), v = (document.querySelector('script[src*="extra.js"]').src.split('?')[1] || '');
+    for (let i = 0; i < n; i++) { const w = new Worker('js/otak.js?' + v); w.onmessage = e => { const T = tugas; if (!T || e.data.id !== T.id) return; T.hasil.push(e.data); T.sisa--; }; w.onerror = () => { kerja = kerja.filter(q => q !== w); if (tugas) tugas.sisa--; }; kerja.push(w); }
+  }
+  const lurus = u => (u = jepit(u, 0, 1), u * u * (3 - 2 * u));
+  function langkah() {
+    const G = Game.G; if (!gaya || !G || G.menang >= 0 || G.giliran !== Game.aku || Game.sibuk) { if (tugas) { tugas = null; tulis('Nunggu giliran'); } return; }
+    if (!tugas || tugas.G !== G) { if (!kerja.length) return tulis('Pencarinya gagal dimuat'); tugas = { G, id: ++nomor, sisa: kerja.length, hasil: [], mulai: 0, t: performance.now() }; for (const w of kerja) w.postMessage({ id: nomor, G, gaya, ms: 1800 }); tulis('Mikir...'); return; }
+    const T = tugas, now = performance.now(); if (!T.hasil.length || T.sisa > 0 && now - T.t < 14000) return; if (!Game.bebas) { T.mulai = 0; return; }
+    if (!T.mulai) { T.pilih = T.hasil.reduce((a, b) => b.skor > a.skor ? b : a); T.mulai = now; const q = T.pilih.tem, c = q.cx === undefined ? null : { x: q.cx, y: q.cy }, p = Game.aim.putih || G.b[0]; T.dari = Game.aim.a; T.p0 = { x: p.x, y: p.y }; T.c = c; let s = Math.atan2(q.dy, q.dx) - T.dari; T.putar = Math.atan2(Math.sin(s), Math.cos(s)); Ui.putaran(q.sx, -q.sy); tulis(T.pilih.trik ? `Trik ${T.pilih.trik} pantulan` : T.pilih.skor > 0 ? 'Masuk ini' : 'Kunci lawan dulu'); }
+    const q = T.pilih.tem, t = (now - T.mulai) / 1000, geser = T.c ? .5 : 0; if (T.c) { const u = lurus(t / .45); Game.aim.putih = { x: T.p0.x + (T.c.x - T.p0.x) * u, y: T.p0.y + (T.c.y - T.p0.y) * u }; }
+    Game.aim.a = T.dari + T.putar * lurus((t - geser) / .7); Game.aim.power = q.v * lurus((t - geser - .75) / .55); Ui.tenaga(Game.aim.power); if (t < geser + 1.4) return;
+    if (T.c) Game.aim.putih = { ...T.c }; Game.aim.power = q.v; tugas = null; Game.tembak(q); Ui.putaran(0, 0);
+  }
+  setInterval(langkah, 16);
+
   // Posisi: bisa digeser lewat judulnya
   let pos = { x: 12, y: 60 }, grab = null; const kep = box.firstChild, jepit = (v, a, b) => Math.max(a, Math.min(b, v));
   function taruh() { pos.x = jepit(pos.x, 4, Math.max(4, innerWidth - 240)); pos.y = jepit(pos.y, 4, Math.max(4, innerHeight - (box.offsetHeight || 60) - 4)); box.style.left = mini.style.left = pos.x + 'px'; box.style.top = mini.style.top = pos.y + 'px'; }
