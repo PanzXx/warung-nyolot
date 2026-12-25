@@ -17,7 +17,7 @@ Duel 1 lawan 1 waktu nyata dilihat dari atas, terinspirasi cara main Fanny di Mo
 | Kamera, cahaya, percikan, urutan gambar | `js/panggung.js`; shader di `js/gl.js` |
 | Suara | `tools/buat-suara.js` lalu `js/sfx.js` |
 
-Setelah mengubah berkas, naikkan `?v=` di `index.html`.
+Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pelengkap opsional: tidak perlu dibaca untuk perubahan biasa, dan jangan dihapus.
 
 ## Yang gampang terlewat
 - `aturan.js` dan `bot.js` murni, bisa dijalankan di Node. **Ubah angka = jalankan ribuan detik simulasi bot dulu**, cepat dan jujur.
@@ -28,7 +28,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`.
 - **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sedikit di atas 1 detik.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
 - **Jumlah kabel tanpa batas selama terbang.** Kabel yang sudah dilewati, sampai, atau berlawanan arah dengan kabel baru jadi `kendur` (tidak menarik, digambar tipis); semuanya hilang waktu mendarat (kejadian `darat`: tidak ada kabel yang menarik dan laju di bawah `K.terbang`, atau tertahan benda selama `K.macet`). Pakai `Aturan.menarik(k)`, jangan `k.kait`, untuk menanyakan kabel yang masih menarik.
-- Arah tarikan = jumlah kabel yang menarik; dua yang terbaru penuh, yang lebih lama makin lemah. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
+- **Tarikan selalu garis lurus, tidak pernah mengayun.** Yang menarik (`k.tarik`) paling banyak dua kabel terbaru: satu kabel = lurus ke kaitnya, dua kabel = lurus ke titik tengah keduanya, lalu lepas dan meluncur terus. Waktu garisnya ganti (`h.garis`), lajunya langsung dibelokkan. Kabel lama yang masih di depan menunggu giliran. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
@@ -39,11 +39,11 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`.
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v3) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v4) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
-- Tarikan semua kabel sudah dua kali diminta dipelankan; jangan dinaikkan lagi tanpa diminta.
+- Laju tarikan sudah disetel pemilik (dipelankan dua kali, lalu dinaikkan 10%); jangan diubah tanpa diminta. Jangan ada ayunan seperti bandul jam.
 - Kabel tidak dibatasi dua; hilangnya waktu menyentuh tanah.
 - Tanpa mana, kabel tanpa cooldown. Putar 3,5 detik, ulti 14 detik.
 - Grafiknya harus paling HD dan beda dari game lain. Delay harus serendah mungkin dan angkanya kelihatan.

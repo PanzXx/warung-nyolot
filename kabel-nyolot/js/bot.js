@@ -8,6 +8,7 @@ const Bot = (() => {
     kawat: { nama: 'Teh Rantai', tokoh: 'rantai', ket: 'Udah hafal letak semua tiang. Jangan diam di jalan.', jeda: [.7, 1.25], meleset: .12, arah: 13, lihat: .22, sigap: .7, ulti: .6, tebas: .75 },
     suhu: { nama: 'Suhu Kabel', tokoh: 'sling', ket: 'Jarang napak tanah. Katanya lahir juga ditarik kabel.', jeda: [.26, .5], meleset: .045, arah: 20, lihat: .1, sigap: .95, ulti: .95, tebas: 1 }
   };
+  const OTOT = { jeda: [.14, .21], meleset: 0, arah: 26, lihat: .02, sigap: 1, ulti: 1, tebas: 1 };
   const baru = lv => ({ L: LV[lv], tunggu: 1.2, pikir: 0, g: { x: 0, y: 0 }, belok: 0, sisi: 1, ingat: [] }), acak = (a, b) => a + Math.random() * (b - a), miring = s => (Math.random() + Math.random() + Math.random() - 1.5) * s * 1.300;
   const salin = h => ({ ...h, kabel: h.kabel.map(k => ({ ...k })), ulti: null });
   // Nilai satu arah: makin kecil makin bagus. Terbang di tempat musuh = 0
@@ -24,6 +25,6 @@ const Bot = (() => {
     b.tunggu -= dt; if (b.tunggu <= 0 && mau && !h.ulti) { b.tunggu = acak(...L.jeda); let pilih = null, nilaiPilih = 9998; const mulai = Math.atan2(mau.y - h.y, mau.x - h.x); for (let i = 0; i < L.arah; i++) { const q = i === 0 ? mulai : mulai + (i % 2 ? 1 : -1) * Math.ceil(i / 2) / (L.arah / 2) * 2.4 + acak(-.08, .08), v = nilai(h, q, mau, ang, t); if (v < nilaiPilih) { nilaiPilih = v; pilih = q; } } if (pilih !== null) aksi.push(['kabel', pilih + miring(L.meleset)]); }
     return { g: b.g, aksi };
   }
-  return { LV, baru, langkah };
+  return { LV, OTOT, baru, langkah };
 })();
 if (typeof module !== 'undefined') module.exports = Bot;

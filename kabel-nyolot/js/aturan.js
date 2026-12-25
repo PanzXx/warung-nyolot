@@ -5,11 +5,12 @@ const Aturan = (() => {
   const K = {
     hp: 2600, jalan: 300, langkah: 1 / 120,
     // Kabel: tanpa mana, tanpa cooldown, tanpa batas jumlah. Yang sudah dilewati mengendur (kendur) dan baru hilang waktu mendarat.
-    // umur = paling lama satu kabel menarik, balik = waktu untuk memutar arah sebelum kabel di belakang mengendur, macet = tertahan benda selama ini dianggap mendarat.
+    // umur = paling lama satu kabel menarik, balik = waktu untuk memutar arah sebelum kabel di belakang mengendur, macet = tertahan benda selama ini dianggap mendarat, belok = bagian laju yang terbawa waktu ganti arah.
+    // Tarikannya selalu garis lurus, tidak pernah mengayun: satu kabel = lurus ke kaitnya, dua kabel terbaru = lurus ke tengah-tengah keduanya.
     // jeda = jarak antar tembakan jari, bukan cooldown
-    kabel: 800, laju: 2300, jeda: .11, maks: 1220, sampai: 56, umur: 4, balik: .25, macet: .35, jendela: 2, bantu: .14,
+    kabel: 800, laju: 2300, jeda: .11, maks: 1340, sampai: 56, umur: 4, balik: .25, macet: .35, belok: .75, jendela: 2, bantu: .14,
     // Kabel pertama sengaja pelan supaya sempat membidik kabel kedua. Urutan: kabel ke-1, ke-2, ke-3 dan seterusnya
-    tarik: [1400, 4000, 5400], hentak: [60, 200, 280], cepat: [480, 820, 970], sambung: 80, // sambung = tambahan laju tiap kabel sesudah yang ke-3
+    tarik: [1540, 4400, 5950], hentak: [66, 220, 310], cepat: [530, 900, 1070], sambung: 88, // sambung = tambahan laju tiap kabel sesudah yang ke-3
     terbang: 470, // di atas laju ini tubuhnya dihitung terbang, jadi pedangnya menggesek
     gesek: 290, jangkauGesek: 98, jedaGesek: .3, tanda: 2, umurTanda: 7,
     putar: 290, jangkauPutar: 150, cdPutar: 3.5,
@@ -82,23 +83,32 @@ const Aturan = (() => {
     for (const k of ['jeda', 'gesek', 'cdPutar', 'cdTebas', 'cdUlti', 'putar', 'tebas', 'kebal', 'lurus']) if (h[k] > 0) h[k] = Math.max(0, h[k] - dt); h.sejak += dt; if (h.umurTanda > 0 && (h.umurTanda -= dt) <= 0) h.tanda = 0;
     if (h.mati) { h.vx = h.vy = 0; h.kabel.length = 0; return; }
     if (h.ulti) { const u = h.ulti; u.u += dt; const q = Math.min(1, u.u / K.lamaUlti), k = q * q * (3 - 2 * q); h.x = u.x + (u.tx - u.x) * k; h.y = u.y + (u.ty - u.y) * k; if (q >= 1) { h.ulti = null; h.vx = u.sx * 380; h.vy = u.sy * 380; catat('ultiSampai', u); } tabrak(h, null); return; }
-    let ax = 0, ay = 0, kait = 0;
+    let dorongan = 0;
     for (let i = h.kabel.length - 1; i >= 0; i--) {
       const k = h.kabel[i]; k.u += dt; if (k.b === -2) { if (ang) k.x = ang.x + k.dx; else { h.kabel.splice(i, 1); continue; } } if (k.kendur) continue;
       const dx = k.x - h.x, dy = k.y - h.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
       if (!k.kait) {
-        if (k.u * K.laju < d) continue; if (k.b === null) { if (k.u * K.laju > d * 2) h.kabel.splice(i, 1); continue; } k.kait = true; k.mulai = k.u; h.sambung++; h.sejak = 0; h.izin = 1; h.vx += ux * K.hentak[tahap(h)]; h.vy += uy * K.hentak[tahap(h)]; { const v = laju(h), m = K.maks * 1.12; if (v > m) { h.vx *= m / v; h.vy *= m / v; } } catat('kait', k);
+        if (k.u * K.laju < d) continue; if (k.b === null) { if (k.u * K.laju > d * 2) h.kabel.splice(i, 1); continue; } k.kait = true; k.mulai = k.u; h.sambung++; h.sejak = 0; h.izin = 1; dorongan = K.hentak[tahap(h)]; catat('kait', k);
         // kabel baru yang menang: kabel lama yang arahnya berlawanan langsung mengendur
-        const lama = h.kabel.filter(q => { if (q === k || !menarik(q)) return false; const ox = q.x - h.x, oy = q.y - h.y; if (ux * ox + uy * oy < -.2 * Math.hypot(ox, oy)) q.kendur = true; return !q.kendur; });
-        if (lama.length) { const o = lama.at(-1), ox = o.x - h.x, oy = o.y - h.y, od = Math.hypot(ox, oy) || 1, sx = ux + ox / od, sy = uy + oy / od, s = Math.hypot(sx, sy), v = laju(h); if (s > 1.25 && v > 300 && (sx * h.vx + sy * h.vy) / s / v > .94) { h.lurus = .9; catat('lurus', k); } }
+        const lama = h.kabel.filter(q => { if (q === k || !menarik(q)) return false; const ox = q.x - h.x, oy = q.y - h.y; if (ux * ox + uy * oy < -.2 * Math.hypot(ox, oy)) q.kendur = true; q.tarik = false; return !q.kendur; }); k.tarik = true;
+        if (lama.length) { const o = lama.at(-1), ox = o.x - h.x, oy = o.y - h.y, od = Math.hypot(ox, oy) || 1, sx = ux + ox / od, sy = uy + oy / od, s = Math.hypot(sx, sy), v = laju(h); o.tarik = true; if (s > 1.25 && v > 300 && (sx * h.vx + sy * h.vy) / s / v > .94) { h.lurus = .9; catat('lurus', k); } }
       }
-      const umur = k.u - k.mulai; if (d < K.sampai + (k.b >= 0 && BENDA[k.b].r ? 10 : 0) || umur > K.umur || umur > K.balik && h.vx * ux + h.vy * uy < -60) { k.kendur = true; continue; } { const w = kait < 2 ? 1 : .5 ** (kait - 1); ax += ux * w; ay += uy * w; } kait++; // dua kabel terbaru menarik penuh, yang lebih lama makin lemah
+      // sampai, terlalu lama, atau sudah terlewati selagi menunggu giliran
+      const umur = k.u - k.mulai; if (d < K.sampai + (k.b >= 0 && BENDA[k.b].r ? 10 : 0) || umur > K.umur || !k.tarik && umur > K.balik && h.vx * ux + h.vy * uy < -60) k.kendur = true;
     }
-    let v = laju(h); h.macet = kait && v < 130 ? (h.macet || 0) + dt : 0; if (h.macet > K.macet) kait = 0;
+    // Yang menarik: paling banyak dua kabel (tarik). Kalau keduanya selesai, giliran kabel lama yang masih di depan
+    let G = h.kabel.filter(k => k.tarik && menarik(k)); if (!G.length) { G = h.kabel.filter(menarik).slice(-2); for (const k of G) k.tarik = true; }
+    let v = laju(h), ux = 0, uy = 0; h.macet = G.length && v < 130 ? (h.macet || 0) + dt : 0; if (h.macet > K.macet) G = [];
+    if (G.length) {
+      const dx = G.reduce((p, k) => p + k.x, 0) / G.length - h.x, dy = G.reduce((p, k) => p + k.y, 0) / G.length - h.y, d = Math.hypot(dx, dy) || 1, kunci = G.map(k => k.n & 255).join(); ux = dx / d; uy = dy / d;
+      // Garisnya ganti (kabel baru atau ganti giliran): lajunya langsung dibelokkan ke garis baru, jadi tidak ada sisa ayunan
+      if (kunci !== h.garis) { h.garis = kunci; v = Math.min(K.maks * 1.12, Math.max(h.vx * ux + h.vy * uy, v * K.belok) + dorongan); h.vx = ux * v; h.vy = uy * v; }
+      else if (G.length > 1 && d < 30 || h.vx * ux + h.vy * uy < -60) { for (const k of G) k.kendur = true; G = []; } // lewat tengah: kabelnya lepas, badannya meluncur terus lurus
+    } else h.garis = '';
     // Mendarat: semua kabel yang sudah menancap hilang
-    if (!kait && v <= K.terbang && h.kabel.some(k => k.kait)) { for (let i = h.kabel.length - 1; i >= 0; i--) if (h.kabel[i].kait) h.kabel.splice(i, 1); catat('darat'); }
-    if (kait) { // arah tarikan = jumlah semua kabel, jadi dua kabel kiri dan kanan membuat terbangnya lurus ke tengah
-      const s = Math.hypot(ax, ay) || 1, ux = ax / s, uy = ay / s, g1 = Math.exp(-5.5 * dt), tarik = K.tarik[tahap(h)]; h.vx += ux * tarik * dt; h.vy += uy * tarik * dt; const lur = h.vx * ux + h.vy * uy, px = h.vx - ux * lur, py = h.vy - uy * lur; h.vx = ux * lur + px * g1; h.vy = uy * lur + py * g1;
+    if (!G.length && v <= K.terbang && h.kabel.some(k => k.kait) && (h.macet > K.macet || !h.kabel.some(menarik))) { for (let i = h.kabel.length - 1; i >= 0; i--) if (h.kabel[i].kait) h.kabel.splice(i, 1); catat('darat'); }
+    if (G.length) {
+      const sisa = Math.exp(-16 * dt), tarik = K.tarik[tahap(h)], lur = h.vx * ux + h.vy * uy, px = h.vx - ux * lur, py = h.vy - uy * lur; h.vx = ux * (lur + tarik * dt) + px * sisa; h.vy = uy * (lur + tarik * dt) + py * sisa;
       const batas = Math.min(K.maks, K.cepat[tahap(h)] + K.sambung * Math.max(0, h.sambung - 3)) * (h.lurus > 0 ? 1.1 : 1); v = laju(h); if (v > batas) { const m = Math.max(batas, v - (tarik + 3200) * dt) / v; h.vx *= m; h.vy *= m; }
       if (v > 200) h.hadap = Math.atan2(h.vy, h.vx);
     } else {

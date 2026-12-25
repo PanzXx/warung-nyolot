@@ -23,6 +23,9 @@ function mulai(st, orang, aku) {
   Panggung.bersih(); Panggung.lompat(M.H[aku].x, M.H[aku].y); Kontrol.bersih(); $('#menu').hidden = $('#hasil').hidden = $('#jeda').hidden = $('#chat').hidden = $('#sinyal').hidden = true; $('#hud').hidden = false; $('#hud').classList.toggle('latih', M.mode === 'latih'); balonTutup(); teks('#kombo', ''); wajahHud(); hud(true); tutor(); Sfx.scene(1); Sfx.music('mus_malam');
 }
 
+// Yang menggerakkan pemain sendiri selain jari. null = jarinya saja
+const Kait = { gerak: null };
+
 // ---------- jurus pemain ----------
 const aksi = {
   hidup: () => jalan() && !M.H[M.aku].mati, tempat: () => M.V[M.aku] || { x: 0, y: 0, hadap: 0 },
@@ -126,12 +129,12 @@ function langkah(dt) {
   const main = M.t >= 0 && !M.akhir;
   for (const i of [0, 1]) {
     if (!setempat(i)) { lawanMaju(dt, ang); continue; } const h = M.H[i]; if (h.mati) { if (main && M.t >= M.lahir[i]) lahirLagi(i); else { Aturan.maju(h, { x: 0, y: 0 }, dt, M.t, ang); continue; } }
-    let g = { x: 0, y: 0 }; if (main) { if (i === M.aku) { g = Kontrol.baca(); if (Kontrol.tahan) aksi.tebas(); if (M.tutor === 0) { M.catat.jalan += Aturan.laju(h) * dt; if (M.catat.jalan > 260) tutorSelesai(0); } } else if (M.bot) { const r = Bot.langkah(M.bot, h, M.V[1 - i], dt, M.t, ang, M.teh.map(q => q <= M.t)); g = r.g; for (const [j, a] of r.aksi) if (j === 'kabel') aksi.kabel(a, i); else aksi[j](i); } }
+    let g = { x: 0, y: 0 }; if (main) { if (i === M.aku) { g = Kontrol.baca(); const r = Kait.gerak && Kait.gerak(h, M.V[1 - i], dt, ang); if (r) { if (Math.hypot(g.x, g.y) < .2) g = r.g; for (const [j, a] of r.aksi) aksi[j](j === 'kabel' ? a : undefined); } M.gAku = g; if (Kontrol.tahan) aksi.tebas(); if (M.tutor === 0) { M.catat.jalan += Aturan.laju(h) * dt; if (M.catat.jalan > 260) tutorSelesai(0); } } else if (M.bot) { const r = Bot.langkah(M.bot, h, M.V[1 - i], dt, M.t, ang, M.teh.map(q => q <= M.t)); g = r.g; for (const [j, a] of r.aksi) if (j === 'kabel') aksi.kabel(a, i); else aksi[j](i); } }
     const n = Math.max(1, Math.ceil(dt * 120)); for (let q = 0; q < n; q++) { Aturan.maju(h, g, dt / n, M.t, ang, (j, k) => kejadian(i, j, k)); if (!main || h.mati) continue; const d = putus() ? 0 : Aturan.gesekan(h, M.V[1 - i]); if (d) { Panggung.sabit(M.V[i], warnaku(i), 250, 0, 17, .34); Sfx.putar(keras(i) * .8); if (M.mode === 'net') Net.send({ t: 'aksi', j: 'gesek' }); serang(i, d, 'gesek', true); } }
     if (main && !h.mati) Aturan.TEH.forEach((p, k) => { if (M.teh[k] <= M.t && h.hp < K.hp && Aturan.jarak(h, p) < 62) minum(i, k); });
   }
   if (M.mode === 'latih' && !M.H[1].mati && M.H[1].hp < K.hp) M.H[1].hp = Math.min(K.hp, M.H[1].hp + 160 * dt); if (M.komboT > 0 && (M.komboT -= dt) <= 0) M.kombo = 0;
-  if (M.mode === 'net') { M.kirim += dt; if (M.kirim >= .0155) { M.kirim = Math.min(.008, M.kirim - .0155); const h = M.H[M.aku]; Net.gerak(h, Kontrol.baca(), Math.max(0, M.t), M.ack, M.mati[M.aku]); } sinyal(); }
+  if (M.mode === 'net') { M.kirim += dt; if (M.kirim >= .0155) { M.kirim = Math.min(.008, M.kirim - .0155); const h = M.H[M.aku]; Net.gerak(h, M.gAku || Kontrol.baca(), Math.max(0, M.t), M.ack, M.mati[M.aku]); } sinyal(); }
   const f = M.V[M.aku]; Panggung.gambar({ H: M.V, R: M.R, aku: M.aku, t: M.t, ang, teh: M.teh.map(q => q <= M.t), bidik: main && !f.mati ? Kontrol.bidik : null, fokus: f.mati ? { x: f.x, y: f.y, zoom: 1.28 } : M.akhir ? { ...f, zoom: 1.12 } : f, padam: gelap, skor: [skor(0), skor(1)], abu: f.mati ? .8 : 0 }, dt); hud(); tempatBalon();
 }
 function sinyal() { const e = $('#sinyal'); if (M.akhir) { e.hidden = true; return; } const s = (performance.now() - M.dengar) / 1000, p = s > 1.5; if (e.hidden === p) e.hidden = !p; if (!p) return; teks(e.querySelector('small'), `Dianggap kabur dalam ${Math.max(0, Math.ceil(12 - s))} detik`); if (s > 12) { tamat(M.aku, 'kabur'); Net.close(); } }
