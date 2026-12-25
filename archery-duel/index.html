@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Archery Duel: duel panah antar kampung</title>
+<meta name="description" content="Duel panah gantian 1 lawan 1 yang kocak: hitung angin, pentalkan lawan, lalu ejek yang kalah. Lawan bot atau ajak teman lewat link.">
+<!-- pratinjau link, diisi tools/pratinjau.js -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Warung Nyolot">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Archery Duel: bisa main gak lu?">
+<meta property="og:description" content="Temanmu sudah narik busur. Buka link ini untuk duel panah.">
+<meta property="og:image" content="https://panzxx.github.io/warung-nyolot/archery-duel/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /pratinjau -->
+<meta name="theme-color" content="#1f86ee">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Warung Nyolot">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc526'/%3E%3Cg fill='none' stroke='%2324140f' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5c11 2 16 7 18 18' stroke='%23a5532f' stroke-width='4'/%3E%3Cpath d='M9 5 27 23' stroke-width='1.6'/%3E%3Cpath d='M5 27 22 10M22 10h-6M22 10v6' stroke-width='2.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<div id="stage"><canvas id="back" aria-hidden="true"></canvas><canvas id="front" aria-label="Arena duel panah"></canvas></div>
+<main id="play" hidden>
+  <div id="hud">
+    <div id="bar0" class="man"><i class="face"></i><div><b class="nm"></b><div class="hp"><i></i><i></i><b></b></div><div class="sub"><span class="pips"></span><span class="tag"></span></div></div></div>
+    <div id="mid"><b id="score"></b><span id="info"></span></div>
+    <div id="bar1" class="man"><i class="face"></i><div><b class="nm"></b><div class="hp"><i></i><i></i><b></b></div><div class="sub"><span class="pips"></span><span class="tag"></span></div></div></div>
+  </div>
+  <div id="tools"><button id="talk" class="ib" aria-expanded="false" aria-label="Ejekan dan emote"><i data-i="chat"></i></button><button id="snd" class="ib" aria-pressed="false" aria-label="Matikan suara"><i class="on" data-i="sound"></i><i class="no" data-i="mute"></i></button><button id="quit" class="ib" aria-label="Keluar"><i data-i="close"></i></button></div>
+  <div id="lag" role="status" hidden></div>
+  <div id="bub0" class="bub" hidden></div><div id="bub1" class="bub" hidden></div>
+  <div id="toast" hidden></div>
+  <div id="boom" role="status" hidden></div>
+  <p id="tip" hidden></p>
+  <div id="cele" role="group" aria-label="Ganti gaya joget" hidden></div>
+  <div id="talkbox" hidden><div id="emos"></div><div id="tabs"><button aria-pressed="true">Kata-kata</button><button aria-pressed="false">Suara meme</button></div><div id="says"></div><div id="snds" hidden></div></div>
+</main>
+<main id="menu">
+  <section id="s-home">
+    <h1>Archery <br>Duel</h1>
+    <div class="panel">
+      <div class="profile"><button class="ava" data-go="look" aria-label="Ganti kostum"></button><div><p class="who" hidden>Akun<b></b></p><label class="namebox">Nama kamu<input maxlength="14" autocomplete="nickname" spellcheck="false"></label><div class="pangkat"><b></b><span><i></i></span></div></div></div>
+      <button class="btn main" data-go="friend"><i data-i="users" data-s="30"></i>Lawan teman</button>
+      <button class="btn" data-go="bot"><i data-i="bot" data-s="28"></i>Lawan bot</button>
+      <div class="row"><button class="btn tile" data-go="look"><i data-i="shirt" data-s="26"></i>Kostum</button><button class="btn tile" data-go="stat"><i data-i="stat" data-s="26"></i>Statistik</button><button class="btn tile" data-go="how"><i data-i="book" data-s="26"></i>Caranya</button><button class="btn tile" data-go="sound"><i data-i="sound" data-s="26"></i>Suara</button></div>
+      <a class="more" href="../"><i data-i="games" data-s="20"></i>Semua game</a>
+    </div>
+  </section>
+  <section id="s-bot" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Lawan bot</h2></header><div class="panel"><div class="rules"></div><div id="levels"></div></div></section>
+  <section id="s-friend" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Lawan teman</h2></header>
+    <div class="panel">
+      <div id="needlogin" hidden><p>Main online butuh akun, supaya nama dan rekormu tidak bisa dipalsukan. Cuma username dan PIN, tanpa email.</p><button class="btn main" id="login"><i data-i="enter" data-s="26"></i>Masuk atau bikin akun</button><p id="loginmsg" role="status"></p></div>
+      <div id="online" hidden><div class="rules"></div><button class="btn main" id="create"><i data-i="plus" data-s="28"></i>Buat room</button>
+        <form id="joinform"><label>Punya ID room?<input id="code" maxlength="5" placeholder="ABC23" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn"><i data-i="enter"></i>Gabung</button></form></div>
+      <div id="records" class="recs" hidden></div>
+    </div>
+  </section>
+  <section id="s-invite" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Kamu ditantang!</h2></header><div class="panel"><p>Temanmu sudah narik busur. Datang, atau dicap kroco selamanya.</p><button class="btn main" id="accept"><i data-i="bow" data-s="28"></i><span></span></button></div></section>
+  <section id="s-room" hidden><header class="bar"><button class="ib" data-go="friend" id="leaveroom" aria-label="Kembali"><i data-i="back"></i></button><h2 id="roomtitle">Menyiapkan room</h2></header>
+    <div class="panel"><div id="roomready" hidden><p>ID room</p><output id="roomcode"></output><button class="btn main" id="share"><i data-i="share" data-s="26"></i>Kirim link undangan</button><button class="btn" id="copy"><i data-i="copy"></i>Salin link</button></div><p id="roommsg" role="status"></p></div>
+  </section>
+  <section id="s-look" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Kostum</h2></header><div class="panel"><h3 id="skinname"></h3><div id="faces"></div><h3 class="line">Panah</h3><div id="quiver"></div></div></section>
+  <section id="s-stat" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Statistik</h2></header><div class="panel"><div><h3 id="rank"></h3><div id="rankbar"><i></i></div><p id="ranknote"></p></div><div id="nums"></div><div id="allrec" class="recs" hidden></div></div></section>
+  <section id="s-sound" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Suara</h2></header>
+    <div class="panel"><label class="vol"><i data-i="music"></i><span>Musik</span><input type="range" id="vmus" min="0" max="100" step="5"></label><label class="vol"><i data-i="sound"></i><span>Efek</span><input type="range" id="vsfx" min="0" max="100" step="5"></label><button class="btn" id="mute"><i data-i="mute"></i><span></span></button></div>
+  </section>
+  <section id="s-how" hidden><header class="bar"><button class="ib" data-go="home" aria-label="Kembali"><i data-i="back"></i></button><h2>Cara main</h2></header><div class="panel text">
+    <div><i data-i="bow" data-s="28"></i><p><b>Gantian</b>Satu giliran satu panah, kena atau meleset. Tekan di mana saja, tarik ke belakang, lalu lepas. Waktumu 20 detik, lewat dari itu gilirannya hangus.</p></div>
+    <div><i data-i="heart" data-s="28"></i><p><b>Luka</b>HP 100. Kepala 40, dada 26, perut 20, paha 14, lengan 12, kaki 8. Habis duluan berarti kalah ronde itu.</p></div>
+    <div><i data-i="back" data-s="28"></i><p><b>Terpental</b>Yang kena terpental ke belakang, dan memantul kalau mentok pagar. Jaraknya berubah, jadi sudut dan tarikan yang tadi belum tentu kena lagi.</p></div>
+    <div><i data-i="wind" data-s="28"></i><p><b>Angin</b>Lihat bendera di tengah arena. Makin berkibar, makin melenceng panahmu. Anginnya ganti tiap giliran.</p></div>
+    <div><i data-i="fire" data-s="28"></i><p><b>Panah api</b>Kalau 12 panah belum ada yang tumbang, panahnya menyala dan lukanya jadi satu setengah kali.</p></div>
+    <div><i data-i="map" data-s="28"></i><p><b>Arena</b>Tiap arena punya halangan di tengah, jadi panahnya harus melambung. Tembok gang paling tinggi, angin pantai paling ngamuk, dan kabut kuburan menyembunyikan lawan.</p></div>
+    <div><i data-i="dance" data-s="28"></i><p><b>Ejekan</b>Tombol chat isinya ejekan pakai nama lawanmu. Yang menang bebas ganti gaya joget di depan yang tumbang.</p></div>
+    <div><i data-i="trophy" data-s="28"></i><p><b>Pangkat</b>Menang dan kena kepala menambah XP. Tiap naik pangkat dapat panah baru, cuma buat gaya.</p></div>
+  </div></section>
+</main>
+<div id="over" hidden><div class="panel"><h2></h2><p></p><b id="gain"></b><canvas id="card" hidden role="img" aria-label="Sertifikat kacung"></canvas><button class="btn main" id="again"><i data-i="again" data-s="26"></i><span></span></button><div class="two"><button class="btn small" id="sharecard" hidden><i data-i="image" data-s="20"></i>Bagikan</button><button class="btn small" id="tomenu"><i data-i="home" data-s="20"></i>Menu</button></div></div></div>
+<script src="../jaga.js?v=1" data-dir="archery-duel" defer></script>
+<script src="../ejek.js?v=1" defer></script>
+<script src="js/rules.js?v=11" defer></script>
+<script src="js/skins.js?v=11" defer></script>
+<script src="js/icons.js?v=11" defer></script>
+<script src="js/bot.js?v=11" defer></script>
+<script src="js/sfx.js?v=11" defer></script>
+<script src="js/net.js?v=11" defer></script>
+<script src="js/ragdoll.js?v=11" defer></script>
+<script src="js/actor.js?v=11" defer></script>
+<script src="js/scene.js?v=11" defer></script>
+<script src="js/ayam.js?v=11" defer></script>
+<script src="js/view.js?v=11" defer></script>
+<script src="js/taunt.js?v=11" defer></script>
+<script src="js/card.js?v=11" defer></script>
+<script src="js/main.js?v=11" defer></script>
+<script src="js/extra.js?v=11" defer></script>
+<script src="../layar.js?v=2" data-putar defer></script>
+<script src="../akun.js?v=6" data-game="archery-duel" defer></script>
+<script src="../sosial.js?v=1" data-dir="archery-duel" defer></script>
+</body>
+</html>

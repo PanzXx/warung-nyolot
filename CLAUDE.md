@@ -1,0 +1,72 @@
+# Warung Nyolot: panduan untuk AI
+
+Satu situs GitHub Pages berisi banyak game iseng. **Tiap game berdiri sendiri di foldernya dan punya `CLAUDE.md` sendiri.** Baca `CLAUDE.md` game yang mau diubah saja, jangan seluruh kode.
+
+- `index.html` = halaman depan, `games.js` = daftar gamenya. Hanya dua file ini yang tahu ada game lain.
+- `tools/suara-meme.js` = pembuat suara meme untuk semua game; hasilnya disalin ke `audio/` tiap game. Game baru: tambahkan foldernya di `GAMES`, salin pola `MEMES`, `GAGS`, dan `meme()` dari `sfx.js` game lain.
+- `akun.js` = login dan simpan progres, dipakai halaman depan dan semua game. Lihat bagian Akun.
+- `ejek.js` = panggung ejekan besar untuk semua game. Lihat bagian Ejekan.
+- `jaga.js` = laporan error otomatis dan pendaftaran `sw.js` (main tanpa internet). `sosial.js` = level, lencana, teman, undangan, rekor. `profil.js` + `muka.js` = tampilannya, hanya di halaman depan. Lihat bagian Profil dan teman, dan bagian Laporan error dan tanpa internet.
+- `tools/pratinjau.js` = gambar dan tag pratinjau link WhatsApp untuk semua halaman.
+- `layar.js` = tombol layar penuh untuk semua halaman, `manifest.webmanifest` dan `ikon-*.png` = pasang ke layar utama HP. Lihat bagian Layar penuh.
+- `penalti/` = adu penalti 3D. `catur/` = Catur Nyolot. `tembus-tembok/` = duel sniper 3D. `archery-duel/` = duel panah 2D dan `pool/` = 8-ball pool, keduanya online lewat Firebase (yang lain PeerJS). `layangan/` = Adu Layangan, strategi pilih barengan.
+
+## Menambah game
+1. Folder baru yang berdiri sendiri: semua path relatif, tanpa build, HTML/CSS/JS biasa, gratis penuh.
+2. Kunci `localStorage` dan `PREFIX` room harus beda dari game lain, karena semua game satu alamat situs.
+3. Salin isi `<head>` game lain (izin perpindahan halaman, manifest, ikon) dan pasang `<script src="../ejek.js?v=1" defer></script>` sebelum script game yang pertama, dan `<script src="../layar.js?v=2" data-putar defer></script>` sebelum `akun.js` (`data-putar` = wajib mendatar; hanya catur yang tidak memakainya). `<script src="../jaga.js?v=1" data-dir="FOLDER" defer></script>` harus paling awal, dan `<script src="../sosial.js?v=1" data-dir="FOLDER" defer></script>` paling akhir, sesudah `akun.js`.
+4. Panggil `Sosial.hasil`, `Sosial.kabur`, dan `Sosial.room` (lihat Profil dan teman), lalu tambahkan kalimatnya di `KATA` dalam `tools/pratinjau.js` dan jalankan `node tools/pratinjau.js FOLDER`.
+5. `cover.svg` 800×450, satu baris di `games.js` (naikkan `?v=` di `index.html`), dan tautan "Semua game" (`../`) di menu.
+6. Satu `CLAUDE.md` ringkas di folder itu: isi game, tabel "ubah apa, buka mana", hal yang gampang terlewat, keputusan pemilik, cara mengetes.
+
+## Ejekan
+- Permintaan pemilik: ejekan harus besar, punya waktunya sendiri, dan langsung terpampang waktu pemain kalah. `Ejek.show(teks, { who, face, bad, at, light, delay, sec })`; `bad` = aku yang diejek (merah, lebih lama), `light` = komentar kecil, `at` = `atas`/`bawah` supaya yang joget tetap kelihatan.
+- **Game wajib menahan giliran berikutnya selama panggungnya tampil.** Tembus Tembok dan Catur tidak memakai panggung ini: keduanya memakai popup biasa (`pop`/`big`, `#boom`) seperti versi awal.
+- Layar hasil: `Ejek.verdict(h2, judul, ejekan)` menaruh ejekannya sebagai judul besar untuk yang kalah.
+- Keterangan biasa ("Ronde 1", "Kamu nendang") bukan ejekan dan tetap memakai `#boom`.
+
+## Layar penuh dan perpindahan halaman
+- **Semua game wajib mendatar kecuali catur** (permintaan pemilik). `data-putar` di script `layar.js` menutup gamenya selama layar tegak dan memberi kelas `tegak` di `<html>`; lawan bot harus ikut berhenti selama kelas itu ada, sedangkan online tetap jalan. Android dikunci mendatar otomatis saat layar penuh; iPhone harus diputar sendiri.
+- Di HP, layar penuh menyala sendiri pada sentuhan pertama di dalam game; di laptop hanya kalau tombolnya ditekan. Pilihan pemain ada di `warung-layar` (`1` / `0`). Tombolnya dibuat sendiri oleh `layar.js` di sebelah tautan "Semua game" (`a.more`), atau menggantikan `#layarbtn` di halaman depan.
+- **iPhone tidak mengizinkan layar penuh lewat tombol.** Gantinya petunjuk "Tambah ke Layar Utama".
+- **Di iPhone, aplikasi dari Layar Utama punya simpanan sendiri, terpisah dari Safari.** Pemain harus masuk akun sekali lagi di sana, dan progres tanpa akun tidak ikut pindah.
+- Perpindahan halus memakai `@view-transition`. Izinnya harus di `<style>` paling atas di `<head>` tiap game, sebelum font; kalau di `style.css`, browser keburu membatalkannya. Sampul yang ditekan bernama `sampul`.
+- Sampul bergerak: animasi CSS di dalam `cover.svg` (kelas berawalan `k`). Setelah mengubah sampul, naikkan `cover.svg?v=` di `index.html`.
+
+## Profil dan teman (`sosial.js`)
+- Simpanannya `warung-profil` = `{ muka, xp, kini, owned: [id lencana], stat }`, ikut akun otomatis. `stat` hanya boleh naik, karena dua perangkat digabung dengan mengambil angka terbesar.
+- **Tiap game memanggil:** `Sosial.hasil({ menang: 1 menang / 0 kalah / -1 seri, lawan: 'bot' | 'net', dari: daftar level bot, level, uid: akun lawan })` sekali tiap pertandingan selesai (yang terputus tidak dihitung); `Sosial.kabur(uid)` kalau pemain keluar di tengah pertandingan online, sebelum identitas lawan dibuang; `Sosial.room(kode)` waktu room siap. Selalu dijaga `typeof Sosial !== 'undefined'`.
+- Game PeerJS mengirim `akun: Akun.uid` di pesan `hello`, disimpan di `opp.uid` (`lawan.uid` di Layangan).
+- **Rekor lawan teman ditulis oleh yang KALAH** (`duel/{uidKecil_uidBesar}/{game}`, `a` = kemenangan akun pertama), jadi kemenangan tidak bisa dipalsukan sendiri. Gagal terkirim = antre di `warung-utang`.
+- Teman = dua-duanya saling menambahkan (`kawan`), lewat username. `false` = diblokir. Undangan (`undang`) berlaku 5 menit dan hanya bisa dikirim ke teman.
+- Semua dicek berkala lewat REST (undangan 15 detik, hanya di menu), **jangan diganti sambungan terus-menerus** karena jatahnya cuma 100. Kalau aturan database menolak, `Sosial.mati` menyala dan semuanya berhenti.
+- `?ajak=UID` = buat room lalu undang orangnya. `?room=KODE&gas=1` = langsung terima. Tombol "Ajak teman" dipasang sesudah `#share`, `#bagi`, atau `#online-salin`; `data-ajak` di tombol itu menentukan kelas warnanya.
+- Lencana baru: satu baris di `LENCANA`. Pita berita tampil 6,5 detik sesudah hasil, di bawah layar, supaya tidak menutupi ejekan.
+- Keputusan pemilik: tanpa peringkat global, tanpa cari lawan acak, tanpa turnamen kecil, dan tanpa tantangan harian.
+
+## Laporan error dan tanpa internet
+- `jaga.js` mengirim error, janji gagal, dan "tombol mati" (empat ketukan di tombol tanpa klik) ke `lapor/{game}`, paling banyak 5 per halaman, tanpa nama, akun, atau kode room. Dibaca di halaman depan → Profil → Laporan, hanya oleh akun yang diberi hak di `roles`.
+- `sw.js` menyimpan file yang pernah dibuka. Halaman: internet dulu, simpanan kalau gagal atau lebih dari 4 detik. File lain: simpanan dulu. **Karena itu `?v=` wajib naik setiap ada perubahan**, dan rekaman yang diganti harus berganti versi atau nama.
+- Keduanya mati di `localhost` dan `192.168.*`. Untuk mencobanya pakai alamat buatan, contohnya `--host-resolver-rules=MAP warung.uji 127.0.0.1` di Chrome uji.
+
+## Pratinjau link
+- `ALAMAT` di `tools/pratinjau.js` harus berisi alamat situs yang sudah online, karena WhatsApp hanya memuat gambar dari alamat lengkap. Setelah mengisinya atau mengubah `cover.svg`, jalankan `node tools/pratinjau.js`. Jangan mengedit blok `pratinjau link` di `index.html` dengan tangan.
+
+## Akun (Firebase, project `warung-nyolot`, paket gratis Spark)
+- **Login username + PIN 6 angka, tanpa email dan tanpa Google** (keputusan pemilik: temannya takut dikira phishing). Di belakang layar: Firebase Auth email/sandi dengan alamat buatan `username@pemain.warung-nyolot.firebaseapp.com`. PIN yang lupa tidak bisa dipulihkan. Main tanpa akun harus selalu bisa.
+- Data: `players/{uid}/games/{kunci localStorage}` = `{ at, data }`, `data` = isi simpanan game apa adanya (maks 40.000 huruf). Akses lewat REST biasa, bukan sambungan terus-menerus, karena paket gratis dibatasi 100 sambungan.
+- Status akun: `roles/{uid}` = teks, hanya bisa dibaca pemiliknya dan hanya bisa diisi dari Firebase Console. Di kode: `await Akun.role()`.
+- `Akun.api(jalur, metode, isi)` = REST ke jalur mana pun memakai akun yang sedang masuk (`e.status` 401 = ditolak aturan). Event `akun-ganti` = baru masuk atau keluar.
+- `Akun.name` = username yang sedang masuk (atau `null`), `Akun.login()` = buka jendela masuk dari dalam game, `Akun.live()` = database real-time untuk game online (`{ D, db, uid, name }`). `live()` memakai jatah 100 sambungan, jadi panggil hanya saat main online dan putuskan (`goOffline`) sesudahnya.
+- **Aturan database** di `firebase-rules.json`: `players` dan `roles` untuk akun, `archery` untuk room Archery Duel, `pool` untuk room 8-Ball Pool, `players/{uid}/pool` untuk koin dan kulit pool, `publik`, `nama`, `kawan`, `masuk`, `undang`, dan `duel` untuk teman, serta `lapor` untuk laporan error. Mengubah file itu saja tidak cukup, harus diterbitkan lagi di Firebase Console → Realtime Database → Rules. Pola di aturan Firebase tidak mengenal `{3,14}`.
+- **Game baru:** isi `save` di `games.js`, dan pasang `<script src="../akun.js?v=6" data-game="KUNCI" defer></script>` sebelum `sosial.js`. Yang digabung otomatis hanya `rec`, `owned`, `cash`, `xp`, `stat`; selain itu data akun yang menang. `mute`, `mus`, `sfx`, `gfx`, `gfxFix` tetap milik perangkat.
+- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 6). Sama untuk `jaga.js`, `sosial.js` (sekarang 1), dan `profil.js` (sekarang 1, hanya di halaman depan).
+
+## Selera pemilik
+- Bahasa Indonesia santai, gaya bercanda dan saling ejek. Ikon antarmuka SVG, emoji hanya untuk emote dan chat.
+- Semua suara ketawa dan nangis memakai `frog.mp3`.
+- Tiap game punya suara meme dan papan suara di menu chat. Rekaman dari luar harus CC0 atau domain publik (sumbernya dicatat di `tools/suara-meme.js`), karena situsnya publik.
+- Kosakata ejekan yang dipakai di semua game: lihat bagian keputusan pemilik di `CLAUDE.md` tiap game.
+- Tiap game punya gangguan acak yang kocak (ayam menangkis panah, Emak nyebrang, kucing di papan catur). Harus adil: sama untuk kedua pemain dan dihitung dari `seed`.
+- Muka pemain ikut skor: panik, sombong, dan benjol yang bertahan sampai selesai.
+- Harus enak di HP (Android dan iPhone) dan laptop.

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>8-Ball Pool: bilyar warung, lawan bot atau teman</title>
+<meta name="description" content="Billiard 8-ball lawan bot atau teman lewat room online. Kumpulkan koin, beli stik, dan siap-siap dibilang kacung.">
+<!-- pratinjau link, diisi tools/pratinjau.js -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Warung Nyolot">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="8-Ball Pool: berani satu meja?">
+<meta property="og:description" content="Temanmu sudah megang stik. Buka link ini untuk bilyar online.">
+<meta property="og:image" content="https://panzxx.github.io/warung-nyolot/pool/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /pratinjau -->
+<meta name="theme-color" content="#081521">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Warung Nyolot">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e6b3a'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23fff' stroke='%23111' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<canvas id="meja" aria-hidden="true"></canvas><canvas id="game" aria-label="Meja bilyar"></canvas><div id="aman" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <button id="btn-menu" class="bulat" type="button" aria-label="Jeda"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg></button>
+  <div class="pem" id="p0"><span class="foto"><svg class="jam" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/></svg><i></i></span><span class="ket"><b></b><span class="slot"></span></span></div>
+  <div id="pot"><small>Hadiah</small><b><svg class="uang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.500" r="10.500" fill="#a86400"/><circle cx="12" cy="11.500" r="10.500" fill="#ffd23f"/><circle cx="12" cy="11.500" r="7.800" fill="#f5a800"/><path d="M12 6v11M14.800 8.300c-1-1-5.300-1.300-5.300 1 0 2.700 5.400 1.300 5.400 4.200 0 2.500-4.600 2.300-5.800.9" fill="none" stroke="#fff6cf" stroke-width="1.900" stroke-linecap="round"/></svg><span id="pot-n"></span></b></div>
+  <div class="pem kanan" id="p1"><span class="foto"><svg class="jam" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/></svg><i></i></span><span class="ket"><b></b><span class="slot"></span></span></div>
+  <button id="btn-chat" class="bulat" type="button" aria-label="Chat dan emote"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.500H11L6.500 20v-3.500H4z"/></svg></button>
+</div>
+<div id="tenaga" hidden role="slider" aria-label="Tenaga tembakan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="rel"><i class="isi"></i><canvas id="tn-stik"></canvas></div><b id="tn-n">0</b></div>
+<div id="samping" hidden><button id="btn-putar" type="button" aria-label="Putaran bola putih"><i></i></button><div id="roda" role="slider" aria-label="Geser bidikan halus" aria-valuenow="0"></div></div>
+<div id="putar-latar" hidden><div id="putar-kotak"><span>Maju</span><span>Kiri</span><div id="bola-besar"><i></i></div><span>Kanan</span><span>Mundur</span><button id="putar-reset" class="btn biru kecil" type="button">Tengahkan</button></div></div>
+
+<div id="spanduk" role="status" hidden><b></b><small></small></div>
+<div id="tip" role="status" hidden></div>
+<div id="toast" role="status"></div>
+<div id="kata0" class="kata"></div><div id="kata1" class="kata kanan"></div>
+<button id="kabur-btn" class="btn emas" type="button" hidden>Lawan kabur. Ambil kemenangannya</button>
+
+<div id="chat" hidden><div class="papan"><div id="chat-emote"></div><div id="chat-kalimat"></div><div id="chat-meme"></div></div></div>
+<div id="jeda" hidden><div class="papan"><h2>Jeda</h2><button id="jeda-lanjut" class="btn hijau" type="button">Lanjut main</button><button id="jeda-suara" class="btn biru" type="button"></button><button id="jeda-keluar" class="btn merah" type="button">Menyerah dan keluar</button></div></div>
+
+<div id="menu">
+  <section id="s-utama" class="layar">
+    <header class="kepala"><button id="chip" type="button" data-go="profil"><i class="ava"></i><span><b class="nama-ku">Tamu</b><small id="chip-ket"></small></span></button><span class="isi"></span><button class="saldo" type="button" data-go="stik"><svg class="uang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.500" r="10.500" fill="#a86400"/><circle cx="12" cy="11.500" r="10.500" fill="#ffd23f"/><circle cx="12" cy="11.500" r="7.800" fill="#f5a800"/><path d="M12 6v11M14.800 8.300c-1-1-5.300-1.300-5.300 1 0 2.700 5.400 1.300 5.400 4.200 0 2.500-4.600 2.300-5.800.9" fill="none" stroke="#fff6cf" stroke-width="1.900" stroke-linecap="round"/></svg><b class="saldo-n">0</b><i>+</i></button><button class="bulat" type="button" data-go="set" aria-label="Pengaturan"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.300 2.800h3.400l.5 2.600 2 .9 2.300-1.500 2.400 2.400-1.500 2.200.9 2.100 2.600.5v3.300l-2.600.6-.9 2 1.500 2.300-2.400 2.400-2.300-1.500-2 .9-.5 2.600h-3.400l-.5-2.600-2-.9-2.300 1.500-2.400-2.400 1.500-2.300-.9-2-2.600-.6v-3.300l2.600-.5.9-2.100L3.100 7.200l2.400-2.400 2.300 1.500 2-.9z" stroke-width="2"/><circle cx="12" cy="12" r="3.300" stroke-width="2"/></svg></button></header>
+    <div class="lobi">
+      <h1 id="logo"><i></i><span>8 Ball<b>Pool</b></span></h1>
+      <button class="mode bot" type="button" data-go="bot"><span class="seni"></span><b>Lawan Bot</b><small>Empat meja, hadiah sampai 1.000</small></button>
+      <button class="mode online" type="button" data-go="online"><span class="seni"></span><b>Main Online</b><small>Satu lawan satu, pakai kode room</small></button>
+    </div>
+    <nav class="baris"><button type="button" data-go="stik"><span class="seni"><canvas width="240" height="70"></canvas></span><b>Toko Stik</b></button><button type="button" data-go="koleksi"><span class="seni"></span><b>Koleksi</b></button><button type="button" data-go="profil"><span class="seni"></span><b>Profil</b></button><button type="button" data-go="cara"><span class="seni"></span><b>Cara Main</b></button></nav>
+    <footer><a class="more" href="../">Semua game</a></footer>
+  </section>
+
+  <section id="s-bot" class="layar" hidden><header class="kepala"><button class="bulat kembali" type="button" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.800 5 8 12l6.800 7"/></svg></button><h2>Pilih meja</h2><span class="isi"></span><span class="saldo"><svg class="uang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.500" r="10.500" fill="#a86400"/><circle cx="12" cy="11.500" r="10.500" fill="#ffd23f"/><circle cx="12" cy="11.500" r="7.800" fill="#f5a800"/><path d="M12 6v11M14.800 8.300c-1-1-5.300-1.300-5.300 1 0 2.700 5.400 1.300 5.400 4.200 0 2.500-4.600 2.300-5.800.9" fill="none" stroke="#fff6cf" stroke-width="1.900" stroke-linecap="round"/></svg><b class="saldo-n">0</b></span></header><div id="bot-daftar"></div></section>
+
+  <section id="s-online" class="layar" hidden><header class="kepala"><button class="bulat kembali" type="button" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.800 5 8 12l6.800 7"/></svg></button><h2>Main Online</h2><span class="isi"></span></header>
+    <div id="online-pilih"><div class="papan"><h3>Bikin room</h3><p>Kamu dapat kode 5 huruf. Kirim ke temanmu.</p><button id="online-buat-btn" class="btn hijau" type="button">Bikin room</button></div><div class="papan"><h3>Gabung room</h3><label for="online-kode-in">Kode dari temanmu</label><input id="online-kode-in" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"><button id="online-gabung-btn" class="btn biru" type="button">Gabung</button></div></div>
+    <div id="online-room" class="papan" hidden><div class="duel"><span><i class="ava besar"></i><b class="nama-ku"></b></span><em>VS</em><span><i id="lawan-ava" class="ava besar tunggu"></i><b id="lawan-nama">Menunggu</b></span></div><p id="online-kode" class="kode"></p><div class="dua"><button id="online-salin" class="btn emas" data-ajak="btn hijau" type="button">Kirim link</button><button id="online-keluar" class="btn merah" type="button">Tutup room</button></div></div>
+    <p id="online-status" role="status"></p>
+  </section>
+
+  <section id="s-stik" class="layar" hidden><header class="kepala"><button class="bulat kembali" type="button" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.800 5 8 12l6.800 7"/></svg></button><h2>Stik</h2><span class="isi"></span><span class="saldo"><svg class="uang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.500" r="10.500" fill="#a86400"/><circle cx="12" cy="11.500" r="10.500" fill="#ffd23f"/><circle cx="12" cy="11.500" r="7.800" fill="#f5a800"/><path d="M12 6v11M14.800 8.300c-1-1-5.300-1.300-5.300 1 0 2.700 5.400 1.300 5.400 4.200 0 2.500-4.600 2.300-5.800.9" fill="none" stroke="#fff6cf" stroke-width="1.900" stroke-linecap="round"/></svg><b class="saldo-n">0</b></span></header>
+    <div class="rak"><div id="pajang"><canvas width="900" height="250"></canvas><div class="teks"><small class="tier"></small><h3></h3><p></p><ul></ul></div><button class="btn" type="button"></button></div><div class="kolom"><div class="tab" role="tablist"><button type="button" data-tab="toko">Toko</button><button type="button" data-tab="koleksi">Koleksi</button><button type="button" data-tab="punya">Punyaku</button></div><div id="stik-daftar"></div></div></div>
+  </section>
+
+  <section id="s-profil" class="layar" hidden><header class="kepala"><button class="bulat kembali" type="button" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.800 5 8 12l6.800 7"/></svg></button><h2>Profil</h2><span class="isi"></span><span class="saldo"><svg class="uang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.500" r="10.500" fill="#a86400"/><circle cx="12" cy="11.500" r="10.500" fill="#ffd23f"/><circle cx="12" cy="11.500" r="7.800" fill="#f5a800"/><path d="M12 6v11M14.800 8.300c-1-1-5.300-1.300-5.300 1 0 2.700 5.400 1.300 5.400 4.200 0 2.500-4.600 2.300-5.800.9" fill="none" stroke="#fff6cf" stroke-width="1.900" stroke-linecap="round"/></svg><b class="saldo-n">0</b></span></header>
+    <div class="rak"><div id="aku-kartu" class="papan"><i class="ava jumbo"></i><b class="nama-ku"></b><small id="profil-akun"></small><button id="profil-masuk" class="btn biru" type="button"></button></div><div class="kolom"><h3>Muka kamu</h3><div id="muka-daftar"></div><h3>Rekor</h3><div id="profil-stat"></div></div></div>
+  </section>
+
+  <section id="s-set" class="layar" hidden><header class="kepala"><button class="bulat kembali" type="button" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.800 5 8 12l6.800 7"/></svg></button><h2>Pengaturan</h2><span class="isi"></span></header><div id="set-daftar" class="papan"></div></section>
+  <section id="s-cara" class="layar" hidden><header class="kepala"><button class="bulat kembali" type="button" aria-label="Kembali"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.800 5 8 12l6.800 7"/></svg></button><h2>Cara Main</h2><span class="isi"></span></header><div id="cara-isi"></div></section>
+  <section id="s-hasil" class="layar" hidden><div class="papan"><div class="pita"><h2></h2></div><div class="duel"><span><i class="ava besar"></i><b></b></span><div class="hadiah"><svg class="uang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.500" r="10.500" fill="#a86400"/><circle cx="12" cy="11.500" r="10.500" fill="#ffd23f"/><circle cx="12" cy="11.500" r="7.800" fill="#f5a800"/><path d="M12 6v11M14.800 8.300c-1-1-5.300-1.300-5.300 1 0 2.700 5.400 1.300 5.400 4.200 0 2.500-4.600 2.300-5.800.9" fill="none" stroke="#fff6cf" stroke-width="1.900" stroke-linecap="round"/></svg><b></b></div><span><i class="ava besar"></i><b></b></span></div><p id="hasil-sebab"></p><div id="hasil-stat"></div><div class="dua"><button id="hasil-lagi" class="btn hijau" type="button">Main lagi</button><button id="hasil-menu" class="btn biru" type="button">Ke menu</button></div></div></section>
+</div>
+
+<script src="../jaga.js?v=1" data-dir="pool" defer></script>
+<script src="../ejek.js?v=1" defer></script>
+<script src="js/fisika.js?v=4" defer></script>
+<script src="js/aturan.js?v=4" defer></script>
+<script src="js/bot.js?v=4" defer></script>
+<script src="js/skin.js?v=4" defer></script>
+<script src="js/dompet.js?v=4" defer></script>
+<script src="js/sfx.js?v=4" defer></script>
+<script src="js/net.js?v=4" defer></script>
+<script src="js/muka.js?v=4" defer></script>
+<script src="js/render.js?v=4" defer></script>
+<script src="js/ui.js?v=4" defer></script>
+<script src="js/main.js?v=4" defer></script>
+<script src="js/app.js?v=4" defer></script>
+<script src="js/extra.js?v=4" defer></script>
+<script src="../layar.js?v=2" data-putar defer></script>
+<script src="../akun.js?v=6" data-game="pool-nyolot" defer></script>
+<script src="../sosial.js?v=1" data-dir="pool" defer></script>
+</body>
+</html>
