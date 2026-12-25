@@ -10,15 +10,21 @@ const Menu = (() => {
   // ---------- pemandangan di belakang menu: pendekarmu berdiri di depan warung ----------
   const P = { h: null, r: null, t: 0, aksi: 2.5, id: '' };
   function pajangan(dt) {
-    if (P.id !== save.tokoh || !P.h) { P.id = save.tokoh; P.h = Object.assign(Aturan.baru(0), { x: 1560, y: 545, hadap: Math.PI, kebal: 0, hp: 1e9 }); P.r = Tokoh.baruRupa(Tokoh.cari(P.id)); P.r.arah = -1; P.r.paksa = 1e9; P.r.rautPaksa = 1; Tokoh.susun(0, P.r.d, 0); } P.t += dt; const h = P.h; for (const k of ['putar', 'tebas']) if (h[k] > 0) h[k] = Math.max(0, h[k] - dt);
+    if (P.id !== save.tokoh || !P.h) { P.id = save.tokoh; P.h = Object.assign(Aturan.baru(0), { hadap: Math.PI, kebal: 0, hp: 1e9 }); P.r = Tokoh.baruRupa(Tokoh.cari(P.id)); P.r.arah = -1; P.r.paksa = 1e9; P.r.rautPaksa = 1; Tokoh.susun(0, P.r.d, 0); } P.t += dt; const h = P.h; [h.x, h.y] = Aturan.PETA[Aturan.peta].pajang; for (const k of ['putar', 'tebas']) if (h[k] > 0) h[k] = Math.max(0, h[k] - dt);
     if ((P.aksi -= dt) < 0) { P.aksi = 3.5 + Math.random() * 3; if (Math.random() < .6) { h.putar = .42; Panggung.sabit(h, Tokoh.warna(P.r.d.pedang), 300, 0, 17, .36); } else { h.tebas = .26; Panggung.sabit(h, Tokoh.warna(P.r.d.pedang), 170, Math.PI - .6, 7, .17); } }
     const lebar = innerWidth / (innerHeight / 700 * 1.5), geser = layar === 'utama' || layar === 'profil' ? lebar * .27 : 0; Panggung.gambar({ H: [h], R: [P.r], aku: 0, t: P.t, ang: null, teh: [1, 1], fokus: { x: h.x - geser, y: h.y - 26, zoom: 1.5 }, padam: 0, menu: true }, dt);
   }
 
   // ---------- lawan bot ----------
   const WARNA = { kendor: 'var(--hijau)', kawat: 'var(--ambar)', suhu: 'var(--pink)' }, GAYA = { kendor: 'Gampang', kawat: 'Lumayan', suhu: 'Sadis' };
-  for (const [k, L] of Object.entries(Bot.LV)) { const e = buat('button', 'lawan', `<i class="muka">${potret(L.tokoh, k === 'kendor' ? 0 : 1)}</i><span><em>${GAYA[k]}</em><b>${L.nama}</b><small>${L.ket}</small></span>`); e.type = 'button'; e.style.setProperty('--w', WARNA[k]); e.onclick = () => lawanBot(k); $('#lawan').append(e); }
-  const mulaiLokal = (mode, o) => { M.mode = mode; M.host = true; mulai({ seed: benih(), mulai: 0 }, [akuIni(), o], 0); };
+  for (const [k, L] of Object.entries(Bot.LV)) { const e = buat('button', 'lawan', `<i class="muka">${potret(L.tokoh, k === 'kendor' ? 0 : 1)}</i><span><em>${GAYA[k]}</em><b>${L.nama}</b><small>${L.ket}</small></span>`); e.type = 'button'; e.style.setProperty('--w', WARNA[k]); e.onclick = () => pilihPeta('bot', () => lawanBot(k)); $('#lawan').append(e); }
+  // ---------- pilih arena. save.peta: -1 = acak, selain itu nomor di Aturan.PETA ----------
+  // Melukis arena baru makan waktu sekejap, jadi tulisannya ditampilkan dulu
+  const undiPeta = () => { if (save.peta >= 0) return save.peta; const n = Aturan.PETA.length; return (Aturan.peta + 1 + Math.floor(Math.random() * (n - 1))) % n; };
+  let lanjutPeta = null; function pilihPeta(balik, f) { lanjutPeta = f; $('#peta-balik').dataset.ke = balik; $$('#peta button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === save.peta)); buka('peta'); }
+  [...Aturan.PETA.map((p, i) => [i, p.nama, p.ket, p.id]), [-1, 'Acak', 'Ganti tiap main', '']].forEach(([i, nama, ket, id]) => { const b = buat('button', 'peta', id ? `<img alt="" src="gambar/peta-${id}.webp?v=1"><span><b>${nama}</b><small>${ket}</small></span>` : `<i>${Aturan.PETA.map(p => `<img alt="" src="gambar/peta-${p.id}.webp?v=1">`).join('')}</i><span><b>${nama}</b><small>${ket}</small></span>`); b.type = 'button'; b.dataset.p = i; b.onclick = () => { save.peta = i; simpan(); const f = lanjutPeta; lanjutPeta = null; if (f) f(); }; $('#peta').append(b); });
+  const siapPeta = (p, f) => { if (p === Aturan.peta) { f(); return; } toast('Nyiapin ' + Aturan.PETA[p].nama + '...'); setTimeout(f, 90); };
+  const mulaiLokal = (mode, o) => { const p = undiPeta(); siapPeta(p, () => { M.mode = mode; M.host = true; mulai({ seed: benih(), mulai: 0, peta: p }, [akuIni(), o], 0); }); };
   function lawanBot(k) { M.level = k; const L = Bot.LV[k]; let t = L.tokoh; if (t === save.tokoh) t = Tokoh.DAFTAR.find(d => d.id !== save.tokoh && !Object.values(Bot.LV).some(q => q.tokoh === d.id) || d.id === 'kawat' && save.tokoh !== 'kawat').id; mulaiLokal('bot', { name: L.nama, tokoh: t, id: '', uid: '' }); }
   $('#latihan').onclick = () => mulaiLokal('latih', { name: 'Bebegig Sawah', tokoh: save.tokoh === 'derek' ? 'sling' : 'derek', id: '', uid: '' });
 
@@ -51,9 +57,9 @@ const Menu = (() => {
   $('#h-lagi').onclick = () => { if (M.mode === 'bot') { lawanBot(M.level); return; } mauku = true; Net.send({ t: 'again' }); lagi(); if (maunya && pemilikRoom) mulaiNet(); }; $('#h-menu').onclick = () => keluar();
 
   // ---------- room online ----------
-  let teman = null; const susun = () => pemilikRoom ? [akuIni(), teman] : [teman, akuIni()], bentuk = () => ({ seed: M.seed, mulai: M.mulaiDi, mati: M.mati });
-  const okBentuk = s => s && Number.isInteger(s.seed) && Number.isFinite(s.mulai) ? { seed: s.seed, mulai: s.mulai, mati: Array.isArray(s.mati) ? [0, 1].map(i => jepit(s.mati[i] | 0, 0, K.menang - 1)) : [0, 0] } : null;
-  function mulaiNet() { if (!teman) return; const st = { seed: benih(), mulai: performance.now() + 3400 }; Net.send({ t: 'start', st }); mauku = maunya = false; M.mode = 'net'; M.host = true; mulai(st, susun(), 0); }
+  let teman = null; const susun = () => pemilikRoom ? [akuIni(), teman] : [teman, akuIni()], bentuk = () => ({ seed: M.seed, mulai: M.mulaiDi, mati: M.mati, peta: Aturan.peta });
+  const okBentuk = s => s && Number.isInteger(s.seed) && Number.isFinite(s.mulai) ? { seed: s.seed, mulai: s.mulai, peta: Aturan.PETA[s.peta] ? s.peta : 0, mati: Array.isArray(s.mati) ? [0, 1].map(i => jepit(s.mati[i] | 0, 0, K.menang - 1)) : [0, 0] } : null;
+  function mulaiNet() { if (!teman) return; const p = undiPeta(), st = { seed: benih(), peta: p, mulai: performance.now() + (p === Aturan.peta && !M.akhir ? 3800 : 4600) }; Net.send({ t: 'start', st }); mauku = maunya = false; M.mode = 'net'; M.host = true; mulai(st, susun(), 0); }
   function pesan(m) {
     if (m.t === 'full') { Net.close(); galatRoom('Room itu sudah penuh. Minta temanmu bikin room baru.'); return; }
     if (m.t === 'hello') { teman = { name: (typeof m.name === 'string' && m.name.trim() || 'Lawan').slice(0, 14), tokoh: Tokoh.cari(m.tokoh).id, id: typeof m.id === 'string' && /^[a-z0-9]{8,16}$/.test(m.id) ? m.id : '', uid: String(m.akun || '') }; if (M.on && M.mode === 'net') { M.urut = -1; M.tunda.length = 0; M.kabelL.clear(); /* nomor paketnya mulai dari awal lagi kalau halamannya dimuat ulang */ if (pemilikRoom && !M.akhir) Net.send({ t: 'start', st: bentuk(), lanjut: 1 }); } else if (pemilikRoom) mulaiNet(); return; }
@@ -67,14 +73,14 @@ const Menu = (() => {
     onConnect() { if (!M.on) teks('#room-pesan', 'Tersambung langsung! Mulai...'); Net.send({ t: 'hello', name: save.name, tokoh: save.tokoh, id: save.id, akun: uidku() }); }, onWait() { teks('#room-pesan', 'Temanmu belum membuka room-nya. Dicoba lagi...'); }, onMsg: pesan, onGerak: s => gerakLawan(s), onError(t) { if (!M.on) galatRoom(t); }
   };
   function gabung(k) { k = Net.cleanCode(k); pemilikRoom = false; teman = null; if (k.length !== 5) { galatRoom('Kode room isinya 5 huruf atau angka. Cek lagi dari temanmu.'); return; } buka('room'); $('#room-siap').hidden = true; teks('#room-judul', 'Masuk ke ' + k); teks('#room-pesan', 'Manggil temanmu...'); Net.join(k, save.id, cb); }
-  $('#buat').onclick = () => { pemilikRoom = true; teman = null; buka('room'); $('#room-siap').hidden = true; teks('#room-judul', 'Nyiapin room'); teks('#room-pesan', 'Sebentar...'); Net.host(cb); }; $('#gabung').onsubmit = e => { e.preventDefault(); gabung($('#kode').value); }; $('#room-batal').onclick = () => { Net.close(); buka('teman'); };
+  const bikin = () => { pemilikRoom = true; teman = null; buka('room'); $('#room-siap').hidden = true; teks('#room-judul', 'Nyiapin room'); teks('#room-pesan', 'Sebentar...'); Net.host(cb); }; $('#buat').onclick = e => { if (e.isTrusted) pilihPeta('teman', bikin); else bikin(); /* dipencet sosial.js waktu mengundang teman */ }; $('#gabung').onsubmit = e => { e.preventDefault(); gabung($('#kode').value); }; $('#room-batal').onclick = () => { Net.close(); buka('teman'); };
   async function salin() { try { await navigator.clipboard.writeText(link); toast('Link tersalin'); } catch { teks('#room-pesan', 'Salin manual: ' + link); } } $('#salin').onclick = salin; $('#bagi').onclick = async () => { if (!navigator.share) return salin(); try { await navigator.share({ title: 'Kabel Nyolot', text: `${save.name} nantangin kamu duel kabel. Berani?`, url: link }); } catch { /* batal */ } };
   const undangan = Net.cleanCode(new URLSearchParams(location.search).get('room')); $('#terima').onclick = () => { history.replaceState(null, '', location.pathname); gabung(undangan); };
   addEventListener('pagehide', () => { kaburKah(); if (M.mode === 'net') Net.send({ t: pemilikRoom ? 'bye' : 'brb' }); });
 
   // ---------- mulai ----------
   async function awal() {
-    try { await Promise.race([document.fonts.load('20px Bungee'), new Promise(r => setTimeout(r, 2500))]); } catch { /* pakai huruf cadangan */ } if (!Panggung.mulai($('#layar'))) { $('#gagal').hidden = false; return; } Tokoh.susun(0, Tokoh.cari(save.tokoh), 0); terapkan(); segar(); document.body.classList.add('siap'); lalu = performance.now(); requestAnimationFrame(bingkai);
+    if (save.peta >= 0) Aturan.pakai(save.peta); try { await Promise.race([document.fonts.load('20px Bungee'), new Promise(r => setTimeout(r, 2500))]); } catch { /* pakai huruf cadangan */ } if (!Panggung.mulai($('#layar'))) { $('#gagal').hidden = false; return; } Tokoh.susun(0, Tokoh.cari(save.tokoh), 0); terapkan(); segar(); document.body.classList.add('siap'); lalu = performance.now(); requestAnimationFrame(bingkai);
   }
   setelan(); buka(undangan.length === 5 ? 'undang' : 'utama'); awal(); Sfx.preload(); Sfx.music('mus_malam');
   return { buka, segar, hasil, jeda, jedaTutup, pajangan, lawanBot, pesan };

@@ -5,14 +5,14 @@ Duel 1 lawan 1 waktu nyata dilihat dari atas, terinspirasi cara main Fanny di Mo
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
 |---|---|
-| Laju kabel, luka, cooldown, jangkauan, peta, jadwal angkot dan mati lampu | `js/aturan.js` (semua angka di `K`, peta di `SEPARUH`) |
+| Laju kabel, luka, cooldown, jangkauan, peta, jadwal angkot dan mati lampu | `js/aturan.js` (semua angka di `K`, tiga arena di `PETA`) |
 | Level dan cara pikir bot | `js/bot.js` (`LV`) |
 | Tombol, joystick, mouse, papan ketik | `js/kontrol.js` |
 | Serangan, kematian, HUD, menyamakan gerak lawan | `js/main.js` |
 | Sambungan, paket gerak, ping | `js/net.js` |
 | Menu, room, chat, hasil | `js/menu.js`, `index.html`, `style.css` |
 | Kalimat ejekan, chat, langkah latihan | `js/kata.js` |
-| Gambar arena dan benda | `js/lukis.js` (dilukis sekali saat dibuka, jadi tekstur) |
+| Gambar arena dan benda | `js/lukis.js` (suasana tiap arena di `TEMA`, tanahnya di `tanahGang` / `tanahStasiun` / `tanahSawah`; dilukis ulang waktu pindah arena, sekitar 0,2 detik) |
 | Gambar dan gerak tokoh | `js/tokoh.js` |
 | Kamera, cahaya, percikan, urutan gambar | `js/panggung.js`; shader di `js/gl.js` |
 | Suara | `tools/buat-suara.js` lalu `js/sfx.js` |
@@ -21,7 +21,11 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`.
 
 ## Yang gampang terlewat
 - `aturan.js` dan `bot.js` murni, bisa dijalankan di Node. **Ubah angka = jalankan ribuan detik simulasi bot dulu**, cepat dan jujur.
-- Peta ditulis separuh, separuhnya hasil putaran 180 derajat supaya adil. Jalan angkot (y 660 sampai 840) harus kosong.
+- Ada tiga arena seukuran (3200 x 1500): Gang Malam (angkot), Stasiun Tua (kereta), Sawah Sore (kebo). Tiap arena ditulis separuh, separuhnya hasil putaran 180 derajat supaya adil. Jalan di tengah (y 660 sampai 840) harus kosong.
+- `Aturan.pakai(i)` mengganti isi `BENDA`, `TEH`, dan `ANGKOT` di tempat. Pindah arena selalu lewat `Panggung.peta(i)` supaya gambarnya ikut. Kalau ukuran arena berubah, ganti juga angka `3200.,1500.` di `js/gl.js`.
+- Yang lewat di jalan tetap bernama `angkot` di kode dan paket; bunyi, kalimat, dan lukanya mengikuti `ANGKOT.jenis`.
+- `save.peta` = pilihan terakhir, -1 = acak. Online: pembuat room yang memilih, dikirim di pesan `start` (`peta`). Gambar pilihannya di `gambar/peta-*.webp`.
+- **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sekitar 1 detik.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
 - Arah tarikan = jumlah semua kabel. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
@@ -34,8 +38,10 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`.
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v2) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
+- Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
 - Tanpa mana, kabel tanpa cooldown. Putar 3,5 detik, ulti 14 detik.
 - Grafiknya harus paling HD dan beda dari game lain. Delay harus serendah mungkin dan angkanya kelihatan.
 - Ejekan memakai panggung `Ejek`: besar waktu aku tumbang (selama 3 detik menunggu bangun), kecil waktu aku yang menebas supaya bisa terus main.

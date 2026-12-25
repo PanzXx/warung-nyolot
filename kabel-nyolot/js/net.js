@@ -3,7 +3,7 @@
 //   gerak = paket kecil 60 kali per detik, yang telat atau hilang dibuang. Inilah yang membuat musuh tidak terasa telat.
 // Relay PeerJS sudah tidak ada, jadi kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung.
 const Net = (() => {
-  const PREFIX = 'kabel-nyolot-v1-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+  const PREFIX = 'kabel-nyolot-v2-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
   let peer = null, conn = null, jalur = null, timer = 0, beat = 0, still = 0, prev = 0, friend = '', redial = null, C = null;
   let rtt = 0, selisih = 0, contoh = [], pasti = false, nomor = 0; // selisih = jam lawan dikurangi jamku (ms)
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname); // delay buatan, hanya untuk pengetesan di laptop

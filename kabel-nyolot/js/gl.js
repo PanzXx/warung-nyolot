@@ -14,7 +14,7 @@ layout(location=0) in vec2 p;layout(location=1) in vec2 uv;uniform vec4 k;out ve
 precision highp float;in vec2 vUv;uniform sampler2D tanah,basah,pantul,cahaya;uniform vec4 layar;uniform float t,gelap,hujan;out vec4 o;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 riak(vec2 p,float s){vec2 c=floor(p),f=fract(p)-.5;vec2 r=vec2(0.);float a=h(c+s),b=fract(t*.9+a);vec2 q=f-(vec2(h(c+3.1),h(c+7.7))-.5)*.5;float d=length(q),w=sin((d-b*.42)*62.)*smoothstep(.05,0.,abs(d-b*.42))*(1.-b);return q/(d+.001)*w;}
-void main(){vec2 s=gl_FragCoord.xy*layar.xy;vec3 a=texture(tanah,vUv).rgb,l=texture(cahaya,s).rgb*2.1;l/=1.+max(l.r,max(l.g,l.b))*.3;float w=texture(basah,vUv).r;vec2 p=vUv*vec2(2600.,1500.);vec2 r=(riak(p/46.,0.)+riak(p/31.+9.,5.)*.7)*w*hujan;r+=vec2(sin(p.y*.05+t*1.3),cos(p.x*.04+t))*.09;
+void main(){vec2 s=gl_FragCoord.xy*layar.xy;vec3 a=texture(tanah,vUv).rgb,l=texture(cahaya,s).rgb*2.1;l/=1.+max(l.r,max(l.g,l.b))*.3;float w=texture(basah,vUv).r;vec2 p=vUv*vec2(3200.,1500.);vec2 r=(riak(p/46.,0.)+riak(p/31.+9.,5.)*.7)*w*hujan;r+=vec2(sin(p.y*.05+t*1.3),cos(p.x*.04+t))*.09;
 vec3 q=texture(pantul,vUv+r*vec2(.0032,.0052)).rgb*(1.-gelap),lr=texture(cahaya,s+r*.02).rgb;vec3 c=a*l*(1.-w*.42);c+=q/(1.+q)*w*.9;c+=lr*lr*w*.3;c+=pow(max(0.,r.x+r.y),2.)*w*.22*l;o=vec4(c,1.);}`;
   const VF = `#version 300 es
 layout(location=0) in vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;

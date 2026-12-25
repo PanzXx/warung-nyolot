@@ -6,14 +6,16 @@ const Kata = (() => {
     tebas: ['{b} KALAH SAMA PUKULAN BIASA', 'PAKAI JURUS AJA NGGAK PERLU, {b}', '{b} TUMBANG KENA SISAAN'],
     putar: ['{b} MASUK BLENDER', '{b} KENA KIPAS ANGIN {a}', 'LOCO! {b} NYAMPERIN KIPAS'],
     angkot: ['{b} DITABRAK ANGKOT. SALAH JURUSAN', '{b} NAIK ANGKOT DARI DEPAN', 'ANGKOTNYA LECET, {b}. GANTI RUGI'],
+    kereta: ['{b} KETINGGALAN KERETA. EH, KETABRAK', '{b} DIJEMPUT KERETA KENANGAN', 'PALANGNYA SUDAH TURUN, {b}'],
+    kebo: ['{b} DISERUDUK KEBO', '{b} KALAH PINTAR SAMA KEBO', 'KEBONYA MINTA MAAF, {b} JUGA HARUS'],
     akhir: ['SEMUANYA KACUNG {a}', 'BISA MAIN GAK LU, {b}?', 'SA TAMPUNG DEMII', '{b}, MAIN LAYANGAN AJA SANA', 'HOKI KOK BANGGA? BIARIN'],
     kabur: ['{b} KABUR. KABELNYA DITINGGAL', '{b} DIPANGGIL EMAK, KATANYA'],
     // celetukan di balon
     ngejek: ['Hoki doang itu', 'Rasain!', 'Kasihan amat', 'Kacung!', 'Gitu doang?', 'Tidur, bang?'], nabrak: ['Itu tembok, bang', 'Rem dong!', 'Aduh, siapa naruh ini?'], sakit: ['Woy!', 'Aduh duh', 'Curang!', 'Awas ya'], lurus: ['Lurus, kayak nasibku', 'Minggir!', 'Numpang lewat'], minum: ['Seger!', 'Es tehnya punyaku', 'Haus, bos'], sekarat: ['Bentar, bentar!', 'Gencatan senjata dulu', 'Emaaak!']
   };
-  const GAG = { gesek: ['boom', 'bruh', 'scratch'], ulti: ['braam', 'airhorn', 'dundun'], tebas: ['tss', 'bruh'], putar: ['boom', 'scratch'], angkot: ['wilhelm', 'salah', 'tss'], akhir: ['airhorn', 'braam', 'boom'], kabur: ['tss'] };
+  const GAG = { gesek: ['boom', 'bruh', 'scratch'], ulti: ['braam', 'airhorn', 'dundun'], tebas: ['tss', 'bruh'], putar: ['boom', 'scratch'], angkot: ['wilhelm', 'salah', 'tss'], kereta: ['wilhelm', 'braam'], kebo: ['wilhelm', 'salah', 'tss'], akhir: ['airhorn', 'braam', 'boom'], kabur: ['tss'] };
   const isi = (t, o = {}) => { const kecil = /[a-z]/.test(t.replace(/\{.\}/g, '')); return t.replace(/\{([ab])\}/g, (_, k) => { const v = String(o[k] ?? ''); return kecil ? v : v.toUpperCase(); }); };
-  const pilih = (L, seed, i, s) => L[Math.floor(Aturan.acak(seed + i * 131 + s)() * L.length)], ambil = (k, seed, i, o) => isi(pilih(T[k], seed, i, 41), o), gag = (k, seed, i) => GAG[k] ? pilih(GAG[k], seed, i, 42) : '';
+  const pilih = (L, seed, i, s) => L[Math.floor(Aturan.acak(seed + i * 131 + s)() * L.length)], sebut = k => k === 'angkot' ? Aturan.ANGKOT.jenis : k, ambil = (k, seed, i, o) => isi(pilih(T[sebut(k)], seed, i, 41), o), gag = (k, seed, i) => GAG[k = sebut(k)] ? pilih(GAG[k], seed, i, 42) : '';
   // Nomor urutnya yang dikirim ke teman, jadi tambah di belakang saja
   const SAYS = ['Sini kalau berani', 'Kabelnya kusut, bang?', 'Itu tembok, bukan musuh', 'Hoki doang itu', 'Pingku merah, sumpah', 'Itu sengaja kok', 'Ampun bang 🙏', 'Gampang banget, bro', 'Bisa main gak lu?', 'Kacung semua', 'Sa tampung ko', 'Ko semua sa tampung', 'Sa tampung demii', 'Loco', 'Hoki kok bangga', 'Gua kasih paham', 'Bawak latak', 'Surend dek', 'Apa coba', 'Ambatukamm'], EMOTE = ['😂', '🤡', '🥱', '😭', '👋', '💀', '⚡', '🗡️'];
   // Runtunan tebasan tanpa mendarat
