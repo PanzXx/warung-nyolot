@@ -28,6 +28,8 @@
   const all = row('Buka semua kostum', () => { save.owned = SKINS.map(s => s.id); store(); drawShop(); sync(); });
   function sync() { const done = SKINS.every(s => save.owned.includes(s.id)); all.disabled = done; all.firstChild.textContent = done ? 'Semua kostum terbuka' : 'Buka semua kostum'; }
 
+  const hak = () => { if (typeof Akun === 'undefined' || !Akun.name) return; Akun.role().then(r => { if (r !== 'admin' || SKINS.every(s => save.owned.includes(s.id))) return; save.owned = SKINS.map(s => s.id); store(); drawShop(); sync(); }); }; addEventListener('load', hak); addEventListener('akun-ganti', hak);
+
   // Posisi: bisa digeser lewat judulnya
   let pos = { x: 12, y: 130 }, grab = null;
   function place() {

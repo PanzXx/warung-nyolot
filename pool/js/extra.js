@@ -18,7 +18,7 @@
   box.id = 'xt'; box.hidden = true; mini.id = 'xm'; mini.hidden = true; mini.setAttribute('aria-label', 'Buka lagi');
   box.innerHTML = '<header><b>Mod menu</b><button aria-label="Kecilkan">–</button><button aria-label="Tutup">×</button></header><div></div>'; document.head.append(css); document.body.append(box, mini);
   const isi = box.lastChild, [kecil, tutup] = box.querySelectorAll('header button');
-  const saklar = (teks, baca, tulis) => { const b = document.createElement('button'); b.className = 'r'; b.innerHTML = '<span></span><i></i>'; b.firstChild.textContent = teks; b.setAttribute('role', 'switch'); const lihat = () => b.setAttribute('aria-checked', !!baca()); lihat(); b.onclick = () => { tulis(!baca()); lihat(); }; isi.append(b); };
+  const lampu = [], saklar = (teks, baca, tulis) => { const b = document.createElement('button'); b.className = 'r'; b.innerHTML = '<span></span><i></i>'; b.firstChild.textContent = teks; b.setAttribute('role', 'switch'); const lihat = () => b.setAttribute('aria-checked', !!baca()); lihat(); lampu.push(lihat); b.onclick = () => { tulis(!baca()); lihat(); }; isi.append(b); };
   const dompet = (teks, k) => saklar(teks, () => Dompet.mod[k], v => Dompet.atur(k, v)), main = (teks, k) => saklar(teks, () => Game.Mod[k], v => { Game.Mod[k] = v; });
   dompet('Buka semua stik', 'semua'); dompet('Koin tak terbatas', 'koin'); dompet('Beli stik gratis', 'gratis'); main('Bantuan lintasan', 'lintas'); main('Prediksi bank shot', 'bank'); main('Wawasan fisika', 'fisika');
 
@@ -42,11 +42,14 @@
   }
   setInterval(langkah, 16);
 
+  let tahap = 0, admin = false; const penuhi = () => { const t = Dompet.online ? 2 : 1; if (!admin || tahap >= t) return; tahap = t; if (Skin.DAFTAR.some(s => !Dompet.get().kulit[s.id]) || Dompet.mod.semua) Dompet.atur('semua', true); }; Dompet.on(penuhi);
+  const hak = () => { if (typeof Akun === 'undefined') return; if (!Akun.name) { if (admin) { admin = false; tahap = 0; Dompet.atur('semua', false); } return; } Akun.role().then(r => { admin = r === 'admin'; penuhi(); }); }; addEventListener('load', hak); addEventListener('akun-ganti', hak);
+
   // Posisi: bisa digeser lewat judulnya
   let pos = { x: 12, y: 60 }, grab = null; const kep = box.firstChild, jepit = (v, a, b) => Math.max(a, Math.min(b, v));
   function taruh() { pos.x = jepit(pos.x, 4, Math.max(4, innerWidth - 240)); pos.y = jepit(pos.y, 4, Math.max(4, innerHeight - (box.offsetHeight || 60) - 4)); box.style.left = mini.style.left = pos.x + 'px'; box.style.top = mini.style.top = pos.y + 'px'; }
   kep.onpointerdown = e => { if (e.target.closest('button')) return; grab = { x: e.clientX - pos.x, y: e.clientY - pos.y }; kep.setPointerCapture(e.pointerId); }; kep.onpointermove = e => { if (grab) { pos = { x: e.clientX - grab.x, y: e.clientY - grab.y }; taruh(); } }; kep.onpointerup = kep.onpointercancel = () => { grab = null; };
-  addEventListener('resize', () => { if (!box.hidden) taruh(); }); let sejak = 0; const buka = () => { mini.hidden = true; box.hidden = false; sejak = performance.now(); taruh(); };
+  addEventListener('resize', () => { if (!box.hidden) taruh(); }); let sejak = 0; const buka = () => { for (const f of lampu) f(); mini.hidden = true; box.hidden = false; sejak = performance.now(); taruh(); };
   box.addEventListener('click', e => { if (performance.now() - sejak < 500) { e.stopPropagation(); e.preventDefault(); } }, true); // jari yang barusan membuka tidak ikut menekan isinya
   kecil.onclick = () => { box.hidden = true; mini.hidden = false; }; tutup.onclick = () => { box.hidden = mini.hidden = true; }; mini.onclick = buka;
 

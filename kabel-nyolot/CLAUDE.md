@@ -5,25 +5,30 @@ Duel 1 lawan 1 waktu nyata dilihat dari atas, terinspirasi cara main Fanny di Mo
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
 |---|---|
-| Laju kabel, luka, cooldown, jangkauan, peta, jadwal angkot dan mati lampu | `js/aturan.js` (semua angka di `K`, tiga arena di `PETA`) |
-| Level dan cara pikir bot | `js/bot.js` (`LV`) |
+| Laju kabel, luka, cooldown, jangkauan, peta, jadwal angkot dan mati lampu | `js/aturan.js` (semua angka di `K`, empat arena di `PETA`) |
+| Level dan cara pikir bot | `js/bot.js` (`LV`; `rute` = cari jalan, hanya di arena luas) |
 | Tombol, joystick, mouse, papan ketik | `js/kontrol.js` |
 | Serangan, kematian, HUD, menyamakan gerak lawan | `js/main.js` |
 | Sambungan, paket gerak, ping | `js/net.js` |
 | Menu, room, chat, hasil | `js/menu.js`, `index.html`, `style.css` |
 | Kalimat ejekan, chat, langkah latihan | `js/kata.js` |
 | Gambar arena dan benda | `js/lukis.js` (suasana tiap arena di `TEMA`, tanahnya di `tanahGang` / `tanahStasiun` / `tanahSawah`; dilukis ulang waktu pindah arena, sekitar 0,2 detik) |
-| Gambar dan gerak tokoh | `js/tokoh.js` |
-| Kamera, cahaya, percikan, urutan gambar | `js/panggung.js`; shader di `js/gl.js` |
+| Tanah, batu, menara, sungai, dan peta kecil Alas Subuh | `js/alas.js`; shader tanahnya `ALAS` di `js/gl.js` |
+| Kostum, pedang, kabel, efek, dan syarat bukanya | `js/gaya.js` |
+| Gambar dan gerak tokoh | `js/tokoh.js` (`dandan(id, gaya)` = tokoh yang sudah berkostum) |
+| Kamera, cahaya, percikan, kabel, tebasan (`jurus`), sayatan waktu kena (`belah`), urutan gambar | `js/panggung.js`; shader di `js/gl.js` |
 | Suara | `tools/buat-suara.js` lalu `js/sfx.js` |
 
 Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pelengkap opsional: tidak perlu dibaca untuk perubahan biasa, dan jangan dihapus.
 
 ## Yang gampang terlewat
 - `aturan.js` dan `bot.js` murni, bisa dijalankan di Node. **Ubah angka = jalankan ribuan detik simulasi bot dulu**, cepat dan jujur.
-- Ada tiga arena seukuran (3200 x 1500): Gang Malam (angkot), Stasiun Tua (kereta), Sawah Sore (kebo). Tiap arena ditulis separuh, separuhnya hasil putaran 180 derajat supaya adil. Jalan di tengah (y 660 sampai 840) harus kosong.
-- `Aturan.pakai(i)` mengganti isi `BENDA`, `TEH`, dan `ANGKOT` di tempat. Pindah arena selalu lewat `Panggung.peta(i)` supaya gambarnya ikut. Kalau ukuran arena berubah, ganti juga angka `3200.,1500.` di `js/gl.js`.
+- Tiga arena kecil (3200 x 1500): Gang Malam (angkot), Stasiun Tua (kereta), Sawah Sore (kebo). Jalan di tengahnya (y 660 sampai 840) harus kosong. Satu arena luas (7200 x 7200): Alas Subuh (odong-odong). Tiap arena ditulis separuh, separuhnya hasil putaran 180 derajat supaya adil.
+- **Alas Subuh** meniru tata letak dan perbandingan ukuran Land of Dawn (permintaan pemilik), gambarnya buatan sendiri: markas di kiri bawah dan kanan atas, tiga jalur, sungai menyilang, 9 menara dan 1 inti tiap sisi, hutan berisi tebing dan semak. Menara dan inti hanya tempat kabel menancap, tidak menembak. Tebingnya kapsul (`x, y, x2, y2, r`), dibuat `rangkai()`.
+- Ukuran arena berubah-ubah: pakai `Aturan.L` dan `Aturan.T` (atau `L`, `T` yang disegarkan di `Panggung.siapkan`), jangan menulis 3200 atau 1500. Di shader ukurannya `layar.zw`. `luas` = arena besar: ada peta kecil, kabut pengganti mati lampu, dan hanya benda di sekitar layar yang digambar.
+- `Aturan.pakai(i)` mengganti isi `BENDA`, `TEH`, dan `ANGKOT` di tempat. Pindah arena selalu lewat `Panggung.peta(i)` supaya gambarnya ikut.
 - Yang lewat di jalan tetap bernama `angkot` di kode dan paket; bunyi, kalimat, dan lukanya mengikuti `ANGKOT.jenis`.
+- **Gaya hanya beda rupa, kuatnya sama.** `save.gaya` = `{ kostum, pedang, kabel, efek }`, dikirim di `hello`, selalu disaring `Gaya.sah`. Terbukanya dihitung dari `save.stat`, jadi tidak ada daftar milik yang disimpan. Gaya baru: satu baris di `Gaya.DAFTAR` dan gambarnya; kalau atlas penuh, gamenya melempar error waktu arena dilukis, jadi coba keempat arena.
 - `save.peta` = pilihan terakhir, -1 = acak. Online: pembuat room yang memilih, dikirim di pesan `start` (`peta`). Gambar pilihannya di `gambar/peta-*.webp`.
 - **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sedikit di atas 1 detik.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
@@ -33,17 +38,18 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
 ## Online
-- PeerJS hanya mempertemukan. Jalur `pesan` (pasti sampai): luka, mati, teh, chat. Jalur `gerak` (`negotiated`, id 40, tanpa kirim ulang): paket 26 sampai 154 bait (paling banyak 16 kabel terbaru yang dikirim), 60 kali per detik.
+- PeerJS hanya mempertemukan. Jalur `pesan` (pasti sampai): luka, mati, teh, chat. Jalur `gerak` (`negotiated`, id 40, tanpa kirim ulang; letak dikali 4, benda yang dikait satu bait, jadi paling banyak 252 benda tiap arena): paket 26 sampai 154 bait (paling banyak 16 kabel terbaru yang dikirim), 60 kali per detik.
 - Pemain sendiri bergerak saat itu juga. Lawan dihitung maju selama paketnya di jalan, lalu selisihnya dihaluskan.
 - **Yang menyerang yang menentukan kena, yang kena yang menentukan darah dan kematiannya**, pembuat room yang menentukan pemenang (`habis`).
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v4) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v5) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
 - Laju tarikan sudah disetel pemilik (dipelankan dua kali, lalu dinaikkan 10%); jangan diubah tanpa diminta. Jangan ada ayunan seperti bandul jam.
+- Satu arena harus bertata letak dan seukuran Land of Dawn; rupanya boleh beda. Ada pilihan kostum, pedang, kabel, dan efek tebasan.
 - Kabel tidak dibatasi dua; hilangnya waktu menyentuh tanah.
 - Tanpa mana, kabel tanpa cooldown. Putar 3,5 detik, ulti 14 detik.
 - Grafiknya harus paling HD dan beda dari game lain. Delay harus serendah mungkin dan angkanya kelihatan.

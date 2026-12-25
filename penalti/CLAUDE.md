@@ -54,7 +54,7 @@ HTML/CSS/JS biasa tanpa build. three.js 0.170 dan PeerJS dari jsDelivr. Semua `j
 - **Hasil `emak`** diputuskan di `solve()` sebelum kiper dihitung. `mak` kosong = memakai `emak(seed, n)`; `null` = gangguan dimatikan.
 - **Muka dan benjol:** `Icons.face(id, look, bump)` untuk foto profil (`biasa`, `panik`, `sombong`, `nangis`; benjol 0 sampai 3) dan `ch.face(3 panik, 4 sombong)` + `ch.bump(n)` untuk badan 3D. Kapan panik dan benjol: `lookOf()` dan `bumpOf()` di `main.js`. Benjol hilang di pertandingan berikutnya.
 - **Ejekan besar** lewat `../ejek.js` (lihat `CLAUDE.md` di folder induk). Muncul 0,75 detik setelah hasil tendangan, di dalam adegan yang memang sudah panjang.
-- **Wajib mendatar** (`data-putar`). Selama tegak, pertandingan lawan bot berhenti (`still()`).
+- **Wajib mendatar** (`data-putar`). Selama tegak, pertandingan lawan bot berhenti (`still()`). Di HP kelas `tegak` tidak pernah muncul, karena `datar.js` sudah memutar gamenya.
 - **Simpanan browser:** `penalti-nyolot`. `gfx` dan `gfxFix` milik perangkat, tidak ikut akun.
 - `View.dock(px, atas)` memberi tahu kamera berapa piksel bawah layar yang tertutup kontrol; gambarnya naik sendiri supaya bola tetap kelihatan.
 - **Kontrol saat memilih (`#ctl`) sengaja kecil dan tanpa kotak latar:** teks, bar, lalu satu baris tombol. Tombol jebakan memakai nama pendek (`PRANKS.short`), pilihan Janji muncul di atasnya (`#vow`).

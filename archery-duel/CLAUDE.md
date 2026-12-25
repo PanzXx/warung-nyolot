@@ -60,7 +60,7 @@ HTML/CSS/JS biasa tanpa build, kanvas 2D, tanpa library. Semua `js/*.js` script 
 - **Mengubah `turn`, `LIMIT`, luka di atas 60, atau isi room berarti `../firebase-rules.json` harus ikut diubah dan diterbitkan lagi** di Firebase Console. Kalau lupa, panahnya ditolak dan rondenya mengulang terus.
 - **Chat:** nomor 0+ = `SAYS`, 100+ = `EMOS`, 200+ = `Sfx.MEMES`. Tambah kalimat atau suara di **belakang** daftar, karena nomornya yang dikirim ke lawan. `{b}` = nama lawan. `Sfx.meme(nama, volume, jeda)` hanya membunyikan satu suara pada satu waktu dan tidak menimpa kodok.
 - **Ejekan besar** lewat `../ejek.js` (lihat `CLAUDE.md` di folder induk). Kena panah = panggung penuh, meleset = komentar kecil, yang muncul saat orang membidik = `#toast`. Lamanya giliran berikutnya menunggu ada di `next()` di `resolve()`: jangan lebih pendek dari ejekannya.
-- **Wajib mendatar** (`data-putar`). Selama tegak, pertandingan lawan bot berhenti.
+- **Wajib mendatar** (`data-putar`). Selama tegak, pertandingan lawan bot berhenti. Di HP kelas `tegak` tidak pernah muncul, karena `datar.js` sudah memutar gamenya.
 - Semua tulisan ejekan `pointer-events: none`, jadi tidak pernah menghalangi bidikan. Jaga begitu.
 - `Akun` baru ada setelah halaman selesai dimuat (`akun.js` paling akhir), jadi bacanya di dalam fungsi, bukan saat script jalan.
 - **Setiap selesai mengubah JS/CSS**, naikkan semua `?v=` di `index.html` (sekarang 11). Kalau audio berubah, naikkan `VER` di `sfx.js`.

@@ -45,7 +45,7 @@ Game strategi memotong benang lawan, satu folder berdiri sendiri (path relatif, 
 - Tampilan harus niat dan tidak datar. Muka panik, sombong, nangis, dan benjol ikut keadaan. Tawa dan tangis memakai `frog.mp3`.
 - **UI pertandingan harus kecil dan tidak menutupi langit atau pemain.** Ukuran kendali ikut `--p` di `style.css`; keterangan bawah (`#kabar`) cukup satu baris, baris kedua hanya untuk peringatan. Area sentuh tetap minimal 44 px.
 - Kamera agak jauh dan pemainnya berjauhan: `MUNDUR` (jarak kamera), `BERDIRI` (posisi pemain), dan `TERBANG` (posisi layangan) di atas `js/langit.js`. Pemain tidak boleh tertutup tombol arah atau tombol Gertak.
-- Wajib mendatar. Lawan bot berhenti selama layar tegak, online tetap jalan.
+- Wajib mendatar. Lawan bot berhenti selama layar tegak, online tetap jalan. Di HP kelas `tegak` tidak pernah muncul, karena `datar.js` sudah memutar gamenya.
 
 ## Cara mengetes
 1. `node --check` tiap file di `js/`. `aturan.js` dan `bot.js` bisa dimuat langsung di Node untuk mensimulasikan ribuan duel.

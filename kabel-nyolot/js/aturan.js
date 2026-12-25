@@ -1,7 +1,7 @@
 // Aturan dan fisika murni: peta, kabel, terbang, tabrakan, angkot. Tidak menyentuh layar atau jaringan, jadi bisa dijalankan di Node.
 // Satuan jarak = titik dunia (pemain bergaris tengah 68), waktu = detik. Semua angka keseimbangan ada di K.
 const Aturan = (() => {
-  const L = 3200, T = 1500, R = 34, TAU = Math.PI * 2;
+  const R = 34, TAU = Math.PI * 2; let L = 3200, T = 1500; // L dan T = lebar dan tinggi arena, ikut berganti waktu pindah peta
   const K = {
     hp: 2600, jalan: 300, langkah: 1 / 120,
     // Kabel: tanpa mana, tanpa cooldown, tanpa batas jumlah. Yang sudah dilewati mengendur (kendur) dan baru hilang waktu mendarat.
@@ -23,7 +23,7 @@ const Aturan = (() => {
 
   // ---------- peta ----------
   // Ditulis separuh saja, separuhnya lagi hasil putaran setengah lingkaran supaya adil. Jalan di tengah (y 660 sampai 840) harus kosong: itu lintasan angkot, kereta, dan kebo.
-  // Semua peta seukuran. lewat = yang menabrak: tiap = jeda detik, awal = pertama lewat, pajang = tempat pendekar berdiri di menu
+  // Ukurannya 3200 x 1500 kecuali yang punya luas. lewat = yang menabrak: tiap = jeda detik, awal = pertama lewat, pajang = tempat pendekar berdiri di menu
   const baris = (y, ...X) => X.map(x => ({ j: 'tiang', x, y, r: 20 }));
   const PETA = [
     { id: 'gang', nama: 'Gang Malam', ket: 'Awas angkot', pajang: [1880, 545], teh: [1560, 190], lewat: { w: 250, h: 104, laju: 760, tiap: 26, awal: 14, luka: 260, jenis: 'angkot' }, separuh: [
@@ -34,26 +34,46 @@ const Aturan = (() => {
       ...baris(330, 1080, 2200), ...baris(600, 360, 800, 1240, 1680, 2240, 2720)] },
     { id: 'sawah', nama: 'Sawah Sore', ket: 'Awas kebo', pajang: [2010, 545], teh: [1600, 200], lewat: { w: 190, h: 90, laju: 620, tiap: 22, awal: 12, luka: 260, jenis: 'kebo' }, separuh: [
       { j: 'kontainer', x: 780, y: 220, w: 300, h: 120 }, { j: 'warung', x: 1800, y: 320, w: 250, h: 130 }, { j: 'gerobak', x: 1170, y: 470, w: 130, h: 76 }, { j: 'tembok', x: 2520, y: 320, w: 260, h: 58 }, { j: 'pohon', x: 330, y: 260, r: 58 }, { j: 'pohon', x: 600, y: 480, r: 50 }, { j: 'pohon', x: 1400, y: 300, r: 58 }, { j: 'pohon', x: 2280, y: 250, r: 60 }, { j: 'pohon', x: 2960, y: 440, r: 52 },
-      ...baris(610, 420, 930, 1520, 2180, 2660)] }
+      ...baris(610, 420, 930, 1520, 2180, 2660)] },
+    // Arena besar tiga jalur. Letak jalur, sungai, gardu, dan batunya mengikuti denah MOBA tiga jalur, pemain 1 dari pojok kiri bawah. Angkanya hasil ukur, jangan digeser asal.
+    // jalur = garis tengah tiga jalur, air = sungai dan rawa [x, y, jari-jari]..., semak = rumput tinggi [x, y, setengah lebar, setengah tinggi]: ketiganya cuma gambar
+    { id: 'alas', nama: 'Alas Subuh', ket: '3 jalur, luas', luas: [7200, 7200], mini: true, pajang: [2560, 4680], teh: [4875, 5188], lahir: [400, 6800], latih: [1150, 6030, 480, 420], lewat: { w: 620, h: 104, laju: 900, tiap: 24, awal: 12, luka: 300, jenis: 'odong', y: [6700, 500], dari: 1500, sampai: 6350 },
+      jalur: [[[620, 6560], [480, 5155], [400, 3357], [370, 1842], [470, 1130], [1010, 520], [1868, 290], [3885, 302], [5212, 354], [6580, 640]], [[620, 6560], [1528, 5714], [2100, 4919], [2824, 4126], [3600, 3600]]],
+      air: [[[2325, 2012, 620], [2700, 2520, 330], [3180, 3130, 330], [3600, 3600, 360]], [[2050, 2350, 430], [1860, 3000, 330], [1800, 3640, 480]]],
+      semak: [[4568, 7020, 210, 60], [6960, 4650, 60, 200], [6260, 6980, 330, 90], [6960, 6200, 90, 330], [5480, 5900, 190, 90], [4830, 5960, 150, 100], [3500, 6120, 230, 90], [2760, 5400, 100, 140], [3900, 5110, 110, 90], [4390, 4790, 120, 80], [4330, 4350, 260, 80], [5690, 4960, 130, 90], [5890, 4040, 170, 110], [4860, 4120, 130, 80]],
+      separuh: [
+        ...rangkai('pagarbatu', 58, [811, 5041], [1163, 5217], [1515, 5449]), ...rangkai('pagarbatu', 58, [1876, 5793], [2047, 6148], [2233, 6532]), ...rangkai('tebing', 122, [964, 4394], [1202, 4510]), ...rangkai('tebing', 108, [1700, 4780], [1930, 4735]),
+        ...rangkai('tebing', 96, [1570, 3972], [1489, 3694], [1622, 3411], [1937, 3335], [2137, 3518]), ...rangkai('tebing', 96, [895, 3470], [860, 3107], [966, 2847], [1170, 2896]), ...rangkai('tebing', 96, [860, 1740], [1060, 2050], [1310, 2210]), ...rangkai('tebing', 92, [2320, 4040], [2510, 3940], [2620, 3990]),
+        ...rangkai('pagarbatu', 66, [2638, 3230], [3063, 3653]), ...rangkai('pagarbatu', 66, [3589, 4080], [4031, 4557]), ...rangkai('tebing', 72, [1618, 2725], [2118, 3017]), ...rangkai('tebing', 104, [2879, 4948], [3041, 4698], [3306, 4736], [3547, 4900]), ...rangkai('tebing', 98, [3922, 5371], [3879, 5667], [3658, 5874], [3405, 5936]),
+        ...rangkai('tebing', 112, [2392, 5435], [2610, 5461]), ...rangkai('tebing', 100, [2545, 6021], [2733, 6041]), ...rangkai('tebing', 84, [2945, 6403], [3283, 6358], [3601, 6420]), ...rangkai('tebing', 84, [4073, 6405], [4543, 6444]), ...rangkai('tebing', 92, [4233, 5964], [4366, 5708], [4619, 5733], [4779, 5901]),
+        ...rangkai('tebing', 96, [5021, 6402], [5366, 6384], [5716, 6338], [5758, 6115], [5511, 5986]), ...rangkai('tebing', 78, [4635, 5031], [4713, 5340], [5024, 5467], [5320, 5321]), ...rangkai('tebing', 62, [3590, 5190], [3750, 5170]), ...rangkai('tebing', 150, [10, 1150], [541, 93]),
+        ...[[323, 1842], [412, 3357], [501, 5155], [2824, 4126], [2100, 4919], [1528, 5714], [5332, 6928], [3315, 6898], [1988, 6846]].map(([x, y]) => ({ j: 'gardu', x, y, r: 46 })), { j: 'inti', x: 848, y: 6485, r: 96 }] }
   ];
-  const putar180 = b => b.r ? { ...b, x: L - b.x, y: T - b.y } : { ...b, x: L - b.x - b.w, y: T - b.y - b.h };
+  // Batu memanjang: deretan kapsul (garis dari x,y ke x2,y2 setebal r)
+  function rangkai(j, r, ...P) { return P.slice(1).map(([x2, y2], i) => ({ j, x: P[i][0], y: P[i][1], x2, y2, r })); }
+  const putar180 = b => b.x2 !== undefined ? { ...b, x: L - b.x, y: T - b.y, x2: L - b.x2, y2: T - b.y2 } : b.r ? { ...b, x: L - b.x, y: T - b.y } : { ...b, x: L - b.x - b.w, y: T - b.y - b.h };
   // Isinya diganti di tempat waktu pindah peta, jadi berkas lain boleh menyimpan rujukannya
   const BENDA = [], TEH = [{}, {}], ANGKOT = {}, LAHIR = [{ x: 190, y: 560 }, { x: L - 190, y: T - 560 }], TEPI = 26; let peta = 0;
-  function pakai(i) { peta = PETA[i] ? i : 0; const P = PETA[peta]; BENDA.length = 0; [...P.separuh, ...P.separuh.map(putar180)].forEach((b, k) => BENDA.push({ ...b, i: k })); TEH[0].x = P.teh[0]; TEH[0].y = P.teh[1]; TEH[1].x = L - P.teh[0]; TEH[1].y = T - P.teh[1]; Object.assign(ANGKOT, P.lewat); return P; } pakai(0);
+  function pakai(i) { peta = PETA[i] ? i : 0; const P = PETA[peta]; BENDA.length = 0; [L, T] = P.luas || [3200, 1500]; const [lx, ly] = P.lahir || [190, 560]; Object.assign(LAHIR[0], { x: lx, y: ly }); Object.assign(LAHIR[1], { x: L - lx, y: T - ly });
+    // qx, qy, qr = lingkaran yang memuat bendanya, untuk melewati benda yang jelas terlalu jauh
+    [...P.separuh, ...P.separuh.map(putar180)].forEach((b, k) => BENDA.push({ ...b, i: k, ...(b.x2 !== undefined ? { qx: (b.x + b.x2) / 2, qy: (b.y + b.y2) / 2, qr: Math.hypot(b.x2 - b.x, b.y2 - b.y) / 2 + b.r } : b.r ? { qx: b.x, qy: b.y, qr: b.r } : { qx: b.x + b.w / 2, qy: b.y + b.h / 2, qr: Math.hypot(b.w, b.h) / 2 }) })); TEH[0].x = P.teh[0]; TEH[0].y = P.teh[1]; TEH[1].x = L - P.teh[0]; TEH[1].y = T - P.teh[1]; ANGKOT.y = ANGKOT.dari = ANGKOT.sampai = null; Object.assign(ANGKOT, P.lewat); return P; } pakai(0);
 
   // ---------- yang lewat di jalan: angkot, kereta, atau kebo ----------
   // Tempatnya dihitung dari jam pertandingan saja, jadi sama di kedua HP tanpa perlu dikirim. Bisa dikaitkan kabel, bisa juga nabrak.
-  function angkot(t, seed) { const A = ANGKOT, k = Math.floor((t - A.awal) / A.tiap); if (k < 0) return null; const s = t - A.awal - k * A.tiap, arah = acak(seed + k * 77)() < .5 ? 1 : -1, luar = A.w / 2 + 575, x = s * A.laju - luar; if (x > L + luar) return null; return { k, x: arah > 0 ? x - A.w / 2 : L - x - A.w / 2, y: (arah > 0 ? 795 : 705) - A.h / 2, w: A.w, h: A.h, arah, tampil: x > 300 - luar }; }
+  function angkot(t, seed) { const A = ANGKOT, k = Math.floor((t - A.awal) / A.tiap); if (k < 0) return null; const s = t - A.awal - k * A.tiap, arah = acak(seed + k * 77)() < .5 ? 1 : -1, luar = A.w / 2 + 575, x = s * A.laju - luar; if (x > L + luar) return null; return { k, x: arah > 0 ? x - A.w / 2 : L - x - A.w / 2, y: (A.y ? A.y[arah > 0 ? 0 : 1] : arah > 0 ? 795 : 705) - A.h / 2, w: A.w, h: A.h, arah, tampil: x > (A.dari || 300 - luar) && !(A.sampai && x > A.sampai), pudar: A.sampai ? jepit(Math.min(x - A.dari, A.sampai - x) / 260, 0, 1) : 1 }; }
   // Lampu padam bergantian dengan angkot: 6 detik gelap, hanya pedang dan papan nama yang menyala
   function padam(t) { const s = (t - 38) % 52; return t >= 38 && s < 6 ? Math.min(1, s * 5, (6 - s) * 2.5) : 0; }
 
   // ---------- sinar ----------
   function kotakSinar(x, y, ux, uy, b, maks) { let a = 0, z = maks; for (const [o, u, lo, hi] of [[x, ux, b.x, b.x + b.w], [y, uy, b.y, b.y + b.h]]) { if (Math.abs(u) < 1e-9) { if (o < lo || o > hi) return -1; continue; } let p = (lo - o) / u, q = (hi - o) / u; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); z = Math.min(z, q); if (a > z) return -1; } return a; }
   function bulatSinar(x, y, ux, uy, b, maks) { const dx = b.x - x, dy = b.y - y, m = dx * ux + dy * uy; if (m < 0) return -1; const c = dx * dx + dy * dy - m * m; if (c > b.r * b.r) return -1; const d = m - Math.sqrt(b.r * b.r - c); return d >= 0 && d <= maks ? d : -1; }
+  // Kapsul = dua lingkaran di ujung dan dua sisi lurusnya; yang paling dulu kena yang dipakai
+  function kapsulSinar(x, y, ux, uy, b, maks) { let d = -1; const uji = n => { if (n >= 0 && n <= maks && (d < 0 || n < d)) d = n; }; uji(bulatSinar(x, y, ux, uy, b, maks)); uji(bulatSinar(x, y, ux, uy, { x: b.x2, y: b.y2, r: b.r }, maks)); const ex = b.x2 - b.x, ey = b.y2 - b.y, e = Math.hypot(ex, ey) || 1, det = ux * ey - uy * ex; if (Math.abs(det) > 1e-9) for (const s of [1, -1]) { const ax = b.x - ey / e * b.r * s - x, ay = b.y + ex / e * b.r * s - y, k = (ax * uy - ay * ux) / det; if (k >= 0 && k <= 1) uji((ax * ey - ay * ex) / det); } return d; }
+  const jauhSinar = (x, y, ux, uy, b, d) => { const dx = b.qx - x, dy = b.qy - y, m = dx * ux + dy * uy; return m < -b.qr || m > d + b.qr || Math.abs(dx * uy - dy * ux) > b.qr; };
   // Benda pertama yang kena: { d, x, y, b: nomor benda, -1 = pagar, -2 = angkot }
   function sinar(x, y, ux, uy, maks, ang) {
     let d = maks, b = null; const uji = (n, k) => { if (n >= 0 && n < d) { d = n; b = k; } };
-    for (const o of BENDA) uji(o.r ? bulatSinar(x, y, ux, uy, o, d) : kotakSinar(x, y, ux, uy, o, d), o.i); if (ang) uji(kotakSinar(x, y, ux, uy, ang, d), -2);
+    for (const o of BENDA) if (!jauhSinar(x, y, ux, uy, o, d)) uji(o.x2 !== undefined ? kapsulSinar(x, y, ux, uy, o, d) : o.r ? bulatSinar(x, y, ux, uy, o, d) : kotakSinar(x, y, ux, uy, o, d), o.i); if (ang) uji(kotakSinar(x, y, ux, uy, ang, d), -2);
     if (ux < 0) uji((TEPI - x) / ux, -1); if (ux > 0) uji((L - TEPI - x) / ux, -1); if (uy < 0) uji((TEPI - y) / uy, -1); if (uy > 0) uji((T - TEPI - y) / uy, -1);
     return b === null ? null : { d, x: x + ux * d, y: y + uy * d, b };
   }
@@ -73,7 +93,8 @@ const Aturan = (() => {
   function dorong(h, x, y) { const n = Math.hypot(x, y) || 1, vn = h.vx * x / n + h.vy * y / n; h.x += x; h.y += y; if (vn < 0) { h.vx -= vn * x / n; h.vy -= vn * y / n; return -vn; } return 0; }
   function tabrak(h, ang) { // mengembalikan kerasnya benturan
     let keras = 0; for (const b of ang ? [...BENDA, ang] : BENDA) {
-      if (b.r) { const dx = h.x - b.x, dy = h.y - b.y, d = Math.hypot(dx, dy) || .01, m = b.r + R; if (d < m) keras = Math.max(keras, dorong(h, dx / d * (m - d), dy / d * (m - d))); }
+      if (b.qr !== undefined && Math.max(Math.abs(h.x - b.qx), Math.abs(h.y - b.qy)) > b.qr + R) continue;
+      if (b.r) { let { x, y } = b; if (b.x2 !== undefined) { const ex = b.x2 - x, ey = b.y2 - y, k = jepit(((h.x - x) * ex + (h.y - y) * ey) / (ex * ex + ey * ey), 0, 1); x += ex * k; y += ey * k; } const dx = h.x - x, dy = h.y - y, d = Math.hypot(dx, dy) || .01, m = b.r + R; if (d < m) keras = Math.max(keras, dorong(h, dx / d * (m - d), dy / d * (m - d))); }
       else { const px = jepit(h.x, b.x, b.x + b.w), py = jepit(h.y, b.y, b.y + b.h), dx = h.x - px, dy = h.y - py, d = Math.hypot(dx, dy); if (d >= R) continue; if (d > .001) keras = Math.max(keras, dorong(h, dx / d * (R - d), dy / d * (R - d))); else { const q = [[h.x - b.x + R, -1, 0], [b.x + b.w - h.x + R, 1, 0], [h.y - b.y + R, 0, -1], [b.y + b.h - h.y + R, 0, 1]].sort((m, n) => m[0] - n[0])[0]; keras = Math.max(keras, dorong(h, q[1] * q[0], q[2] * q[0])); } }
     }
     const m = TEPI + R; if (h.x < m) keras = Math.max(keras, dorong(h, m - h.x, 0)); if (h.x > L - m) keras = Math.max(keras, dorong(h, L - m - h.x, 0)); if (h.y < m) keras = Math.max(keras, dorong(h, 0, m - h.y)); if (h.y > T - m) keras = Math.max(keras, dorong(h, 0, T - m - h.y)); return keras;
@@ -130,6 +151,6 @@ const Aturan = (() => {
   const lukaUlti = b => Math.round(K.ulti * (1 + K.naikTanda * b.tanda));
   function tandai(b) { b.tanda = Math.min(K.tanda, b.tanda + 1); b.umurTanda = K.umurTanda; }
   function lahirkan(h) { const s = LAHIR[h.i]; Object.assign(h, { x: s.x, y: s.y, vx: 0, vy: 0, hp: K.hp, kabel: [], sambung: 0, mati: 0, ulti: null, kebal: K.kebal, tanda: 0, umurTanda: 0, putar: 0, tebas: 0, izin: 0, hadap: h.i ? Math.PI : 0 }); }
-  return { L, T, R, TAU, K, PETA, pakai, get peta() { return peta; }, BENDA, LAHIR, TEH, TEPI, ANGKOT, acak, jepit, angkot, padam, sinar, bidik, tembus, baru, laju, menarik, terbang, tembak, maju, tabrak, jarak, bisaKena, gesekan, putaran, kenaPutar, tebasan, ultimate, lukaUlti, tandai, lahirkan };
+  return { get L() { return L; }, get T() { return T; }, R, TAU, K, PETA, pakai, get peta() { return peta; }, BENDA, LAHIR, TEH, TEPI, ANGKOT, acak, jepit, angkot, padam, sinar, bidik, tembus, baru, laju, menarik, terbang, tembak, maju, tabrak, jarak, bisaKena, gesekan, putaran, kenaPutar, tebasan, ultimate, lukaUlti, tandai, lahirkan };
 })();
 if (typeof module !== 'undefined') module.exports = Aturan;

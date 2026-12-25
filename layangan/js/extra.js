@@ -31,6 +31,8 @@
   }, 100);
   function pasangPilihan(p) { const q = resmi(p); pilih(q.g); setTegang(q.t); siap = performance.now() + 550; }
 
+  const hak = () => { if (typeof Akun === 'undefined' || !Akun.name) return; Akun.role().then(r => { const id = [...Kulit.DAFTAR, ...Kulit.BENANG].map(k => k.id); if (r !== 'admin' || id.every(i => save.owned.includes(i))) return; save.owned = [...new Set([...save.owned, ...id])]; simpan(); Menu.segar(); if (!$('#s-toko').hidden) Menu.toko(); }); }; addEventListener('load', hak); addEventListener('akun-ganti', hak);
+
   // Posisi: bisa digeser lewat judulnya
   let pos = { x: 12, y: 60 }, grab = null; const kep = box.firstChild, jepit = (v, a, b) => Math.max(a, Math.min(b, v));
   function taruh() { pos.x = jepit(pos.x, 4, Math.max(4, innerWidth - 240)); pos.y = jepit(pos.y, 4, Math.max(4, innerHeight - (box.offsetHeight || 60) - 4)); box.style.left = mini.style.left = pos.x + 'px'; box.style.top = mini.style.top = pos.y + 'px'; }

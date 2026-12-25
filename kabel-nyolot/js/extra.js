@@ -24,6 +24,8 @@
   Kait.gerak = (h, m, dt, ang) => { if (!mod.auto) return null; const k = M.seed + ':' + M.mulaiDi; if (!otak || k !== kunci) { kunci = k; otak = Bot.baru('suhu'); otak.tunggu = .1; otak.L = { ...otak.L, ...Bot.OTOT }; } return Bot.langkah(otak, h, m, dt, M.t, ang, M.teh.map(t => t <= M.t)); };
   saklar('Auto play', () => mod.auto, v => { mod.auto = v; otak = null; });
 
+  const hak = () => { if (typeof Akun === 'undefined' || !Akun.name) { Gaya.bebas = false; Menu.rak(); return; } Akun.role().then(r => { Gaya.bebas = r === 'admin'; Menu.rak(); }); }; addEventListener('load', hak); addEventListener('akun-ganti', hak);
+
   // Posisi: bisa digeser lewat judulnya
   let pos = { x: 12, y: 60 }, grab = null; const kep = box.firstChild, jepit = (v, a, b) => Math.max(a, Math.min(b, v));
   function taruh() { pos.x = jepit(pos.x, 4, Math.max(4, innerWidth - 240)); pos.y = jepit(pos.y, 4, Math.max(4, innerHeight - (box.offsetHeight || 60) - 4)); box.style.left = mini.style.left = pos.x + 'px'; box.style.top = mini.style.top = pos.y + 'px'; }

@@ -56,7 +56,7 @@ Paling besar (baca sebagian saja): `view.js`, `scenery.js`, `main.js`, `tools/bu
 - **Gambar Hemat / Bagus** (`save.gfx`, di menu Setelan). Bagus menambah rumput bergoyang, debu, dan bayangan lembut. Kalau berat dan pemain belum pernah memilih, pindah ke Hemat sendiri. Hiasan yang hanya untuk Bagus diberi `userData.fine = true`.
 - **Hiasan jangan membocorkan atau menutupi yang sembunyi:** debu langkah hanya untuk pemain sendiri, dan rumput dekat tembok lebih rendah dari betis.
 - **Popup selebrasi** tetap seperti versi awal (`pop`/`big`), bukan `ejek.js`, karena banner besar menutupi layar (permintaan pemilik). `insult` dipakai di layar hasil lewat `Ejek.verdict`.
-- **Wajib mendatar** (`data-putar`). Selama tegak, pertandingan lawan bot berhenti (`tick`).
+- **Wajib mendatar** (`data-putar`). Selama tegak, pertandingan lawan bot berhenti (`tick`). Di HP kelas `tegak` tidak pernah muncul, karena `datar.js` sudah memutar gamenya.
 - **Joystick `#stick` di kiri bawah.** Ukurannya `--stk` di `style.css` (112px di layar pendek), dan tombol chat ikut geser ke kanannya. Gambarnya SVG di `index.html`: tiga segitiga arah, yang menyala saat ditekan.
 - **`#menu` jangan diberi `pointer-events: none`**: diduga itu yang membuat menunya tidak bisa digulir di iPhone. Di HP mendatar, menu lawan bot dan lawan teman memakai dua kolom.
 - **Celah tengah map (sekitar x = 0) harus terbuka**, karena penembak membidik dari sana.

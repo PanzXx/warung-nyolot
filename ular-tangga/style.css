@@ -1,5 +1,5 @@
 /* Ular Tangga Nyolot. Papan di tengah, daftar pemain di kiri, kartu dan dadu di kanan. Dirancang untuk HP mendatar (tinggi 340-430), melebar di laptop. */
-:root{--ink:#2a1610;--krem:#fff6e2;--krem2:#f3ddb0;--bambu:#dca557;--sambar:#e8413b;--kuning:#ffc72e;--disp:"Lilita One","Arial Black",sans-serif;--al:env(safe-area-inset-left,0px);--ar:env(safe-area-inset-right,0px);--ab:env(safe-area-inset-bottom,0px);--at:env(safe-area-inset-top,0px);--sisi:220px;--laju:1}
+:root{--ink:#2a1610;--krem:#fff6e2;--krem2:#f3ddb0;--bambu:#dca557;--sambar:#e8413b;--kuning:#ffc72e;--disp:"Lilita One","Arial Black",sans-serif;--al:var(--tepi-kiri,env(safe-area-inset-left,0px));--ar:var(--tepi-kanan,env(safe-area-inset-right,0px));--ab:var(--tepi-bawah,env(safe-area-inset-bottom,0px));--at:var(--tepi-atas,env(safe-area-inset-top,0px));--sisi:220px;--laju:1}
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#6d1c45;color:var(--ink);font:800 15px/1.35 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:manipulation}
