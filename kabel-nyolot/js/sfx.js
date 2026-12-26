@@ -32,6 +32,7 @@ const Sfx = (() => {
   }
   function levels(tau = .08) { if (!ac) return; to(master.gain, muted ? 0 : 1, tau); to(sfx.gain, vol.sfx, tau); to(mus.gain, hidden ? 0 : vol.mus, tau); if (loop && loop.tag) loop.tag.volume = muted || hidden ? 0 : vol.mus * calm; }
   function tag(n, v, l) { const a = new Audio('audio/' + n + '.mp3'); a.volume = muted ? 0 : Math.min(1, v); a.loop = !!l; a.play().catch(() => {}); return a; }
+  let bunyiKabel = 0;
   function play(n, { v = 1, rate = 1, at = 0 } = {}) {
     if (!ac) return null; const b = ready[n]; if (!b) { load(n); return null; }
     if (b === 'tag') { let a = null, off = false; const id = setTimeout(() => { if (!off) a = tag(n, v * vol.sfx); }, at * 1000); return { stop() { off = true; clearTimeout(id); if (a) a.pause(); } }; }
@@ -57,7 +58,8 @@ const Sfx = (() => {
     music(n) { want = n; swap(); }, scene(v) { calm = v; if (ac) to(duck.gain, v, .4); levels(); }, // musik lebih pelan di menu
     volumes(m, s, off) { vol.mus = m; vol.sfx = s; muted = off; levels(); },
     // v = keras, makin jauh dari pemain makin pelan
-    kabel(v = 1, meleset) { play('kabel', { v: .55 * v, rate: rnd(.94, 1.08) * (meleset ? .82 : 1) }); }, kait(v = 1, n = 1) { play('kait', { v: .7 * v, rate: rnd(.96, 1.04) * (1 + Math.min(6, n - 1) * .045) }); }, putar(v = 1) { play('bilah', { v: .75 * v, rate: rnd(.95, 1.06) }); }, tebas(v = 1) { play('tebas', { v: .5 * v, rate: rnd(.92, 1.12) }); }, ulti(v = 1) { play('ulti', { v: .95 * v }); dip(.5, .5); },
+    // Kabel yang diberondong cukup berbunyi 25 kali per detik
+    kabel(v = 1, meleset) { const n = performance.now(); if (n - bunyiKabel < 40) return; bunyiKabel = n; play('kabel', { v: .55 * v, rate: rnd(.94, 1.08) * (meleset ? .82 : 1) }); }, kait(v = 1, n = 1) { play('kait', { v: .7 * v, rate: rnd(.96, 1.04) * (1 + Math.min(6, n - 1) * .045) }); }, putar(v = 1) { play('bilah', { v: .75 * v, rate: rnd(.95, 1.06) }); }, tebas(v = 1) { play('tebas', { v: .5 * v, rate: rnd(.92, 1.12) }); }, ulti(v = 1) { play('ulti', { v: .95 * v }); dip(.5, .5); },
     luka(besar, v = 1) { play(besar ? 'luka2' : 'luka', { v: (besar ? .85 : .5) * v, rate: rnd(.92, 1.08) }); }, gugur() { play('gugur', { v: 1 }); dip(.25, 1); }, lurus(v = 1) { play('lurus', { v: .6 * v }); }, bentur(v = 1) { play('bentur', { v: .6 * v, rate: rnd(.85, 1.1) }); }, tabrak(v = 1) { play('luka2', { v, rate: .7 }); play('bentur', { v, rate: .75 }); }, klakson(n = 'angkot') { if (n === 'odong') { [0, 4, 7, 4].forEach((d, i) => setTimeout(() => play('ting', { v: .55, rate: .8 * 2 ** (d / 12) }), i * 170)); return; } play(n === 'angkot' ? 'klakson' : n, { v: n === 'kereta' ? .75 : .6 }); }, minum(v = 1) { play('seruput', { v: .8 * v }); }, padam() { play('padam', { v: .8 }); }, nyala() { play('padam', { v: .5, rate: 1.5 }); }, kombo(n) { play('ting', { v: .7, rate: 2 ** (Math.min(9, (n - 2) * 2) / 12) }); },
     cheer() { play('cheer', { v: .7 }); }, ooh() { play('ooh', { v: .9 }); }, pop() { play('pop', { v: .6 }); }, ting() { play('ting', { v: .7 }); }, say(p = 1) { play(one('say1', 'say2', 'say3', 'say4'), { rate: p * rnd(.94, 1.08), v: .8 }); }, tick() { play('tick', { v: .5 }); }, low() { play('low', { v: .8 }); }, go() { play('go', { v: .7 }); }, click() { play('click', { rate: rnd(.95, 1.06) }); }, yes() { play('yes', { v: .8 }); }, womp() { play('womp', { v: .7 }); },
     win() { play('win'); dip(.3, 4); }, lose() { play('lose'); dip(.3, 3.5); },

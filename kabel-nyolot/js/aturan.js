@@ -8,8 +8,9 @@ const Aturan = (() => {
     // umur = paling lama satu kabel menarik, balik = waktu untuk memutar arah sebelum kabel di belakang mengendur, macet = tertahan benda selama ini dianggap mendarat, belok = bagian laju yang tersisa kalau berbalik arah penuh.
     // lentur = secepat apa arah terbang mengikuti garis baru, naik = tambahan laju tiap detik selama terus ditarik, luncur = paling jauh meluncur lepas sesudah lewat di antara dua kabel
     // Tarikannya selalu garis lurus, tidak pernah mengayun: satu kabel = lurus ke kaitnya, dua kabel terbaru = lurus ke tengah-tengah keduanya.
-    // jeda = jarak antar tembakan jari, bukan cooldown
-    kabel: 800, laju: 2300, lentur: 8, naik: 520, naikMaks: 420, luncur: 640, jeda: .11, maks: 1340, sampai: 56, umur: 4, balik: .25, macet: .35, belok: .75, jendela: 2, bantu: .14,
+    // jeda = kabel yang keluar serapat ini tetap keluar dan tetap menarik, hanya tidak menambah laju (sambung) atau gesekan, supaya kabel pertama tetap pelan walau tombolnya diberondong
+    // jatuh = nabrak tembok sekeras ini (dan cukup tegak lurus) = semua kabel yang menancap lepas dan langsung turun
+    kabel: 800, laju: 2300, lentur: 8, naik: 520, naikMaks: 420, luncur: 640, jeda: .11, jatuh: 190, maks: 1340, sampai: 56, umur: 4, balik: .25, macet: .35, belok: .75, jendela: 2, bantu: .14,
     // Kabel pertama sengaja pelan supaya sempat membidik kabel kedua. Urutan: kabel ke-1, ke-2, ke-3 dan seterusnya
     tarik: [1540, 4400, 5950], hentak: [66, 220, 310], cepat: [530, 900, 1070], sambung: 88, // sambung = tambahan laju tiap kabel sesudah yang ke-3
     terbang: 470, // di atas laju ini tubuhnya dihitung terbang, jadi pedangnya menggesek
@@ -87,10 +88,10 @@ const Aturan = (() => {
   // ---------- pemain ----------
   const baru = i => ({ i, x: LAHIR[i].x, y: LAHIR[i].y, vx: 0, vy: 0, hadap: i ? Math.PI : 0, hp: K.hp, kabel: [], nomor: 0, sambung: 0, sejak: 9, jeda: 0, gesek: 0, izin: 0, cdPutar: 0, cdTebas: 0, cdUlti: 0, putar: 0, tebas: 0, ulti: null, kebal: K.kebal, mati: 0, tanda: 0, umurTanda: 0, lurus: 0, luncur: 0, benjol: 0, kenaAngkot: -1 });
   const laju = h => Math.hypot(h.vx, h.vy), tahap = h => jepit(h.sambung - 1, 0, 2), menarik = k => k.kait && !k.kendur, terbang = h => !h.mati && (h.kabel.some(menarik) || laju(h) > K.terbang);
-  // a = arah (radian). Kembalian: kabelnya, atau null kalau belum boleh. Kabel yang tidak kena apa-apa tetap keluar lalu ditarik lagi.
+  // a = arah (radian). Kembalian: kabelnya, atau null kalau sedang mati atau ulti. Tidak ada cooldown: berapa pun cepatnya ditekan, semuanya keluar. Kabel yang tidak kena apa-apa tetap keluar lalu ditarik lagi.
   function tembak(h, a, t, ang) {
-    if (h.mati || h.jeda > 0 || h.ulti) return null; const p = bidik(h.x, h.y, a, ang); if (h.sejak > K.jendela && !terbang(h)) h.sambung = 0; h.jeda = K.jeda; h.hadap = p ? p.a : a; const n = ++h.nomor;
-    const k = p ? { n, x: p.x, y: p.y, b: p.b, d: p.d, u: 0, kait: false, dx: p.b === -2 ? p.x - ang.x : 0 } : { n, x: h.x + Math.cos(a) * K.kabel * .8, y: h.y + Math.sin(a) * K.kabel * .8, b: null, d: K.kabel * .8, u: 0, kait: false, dx: 0 };
+    if (h.mati || h.ulti) return null; const p = bidik(h.x, h.y, a, ang); if (h.sejak > K.jendela && !terbang(h)) h.sambung = 0; const hitung = h.jeda <= 0; if (hitung && p) h.jeda = K.jeda; h.hadap = p ? p.a : a; const n = ++h.nomor;
+    const k = p ? { n, x: p.x, y: p.y, b: p.b, d: p.d, u: 0, kait: false, hitung, dx: p.b === -2 ? p.x - ang.x : 0 } : { n, x: h.x + Math.cos(a) * K.kabel * .8, y: h.y + Math.sin(a) * K.kabel * .8, b: null, d: K.kabel * .8, u: 0, kait: false, dx: 0 };
     h.kabel.push(k); return k;
   }
   function dorong(h, x, y) { const n = Math.hypot(x, y) || 1, vn = h.vx * x / n + h.vy * y / n; h.x += x; h.y += y; if (vn < 0) { h.vx -= vn * x / n; h.vy -= vn * y / n; return -vn; } return 0; }
@@ -114,10 +115,10 @@ const Aturan = (() => {
       const k = h.kabel[i]; k.u += dt; if (k.b === -2) { if (ang) k.x = ang.x + k.dx; else { h.kabel.splice(i, 1); continue; } } if (k.kendur) continue;
       const dx = k.x - h.x, dy = k.y - h.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
       if (!k.kait) {
-        if (k.u * K.laju < d) continue; if (k.b === null) { if (k.u * K.laju > d * 2) h.kabel.splice(i, 1); continue; } k.kait = true; k.mulai = k.u; h.sambung++; h.sejak = 0; h.izin = 1; dorongan = K.hentak[tahap(h)]; catat('kait', k);
+        if (k.u * K.laju < d) continue; if (k.b === null) { if (k.u * K.laju > d * 2) h.kabel.splice(i, 1); continue; } k.kait = true; k.mulai = k.u; h.sejak = 0; if (k.hitung !== false) { h.sambung++; h.izin = 1; dorongan = K.hentak[tahap(h)]; } catat('kait', k);
         // kabel baru yang menang: kabel lama yang arahnya berlawanan langsung mengendur
         const lama = h.kabel.filter(q => { if (q === k || !menarik(q)) return false; const ox = q.x - h.x, oy = q.y - h.y; if (ux * ox + uy * oy < -.2 * Math.hypot(ox, oy)) q.kendur = true; q.tarik = false; return !q.kendur; }); k.tarik = true;
-        if (lama.length) { const o = lama.at(-1), ox = o.x - h.x, oy = o.y - h.y, od = Math.hypot(ox, oy) || 1, sx = ux + ox / od, sy = uy + oy / od, s = Math.hypot(sx, sy), v = laju(h); o.tarik = true; if (s > 1.25 && v > 300 && (sx * h.vx + sy * h.vy) / s / v > .94) { h.lurus = .9; catat('lurus', k); } }
+        if (lama.length) { const o = lama.at(-1), ox = o.x - h.x, oy = o.y - h.y, od = Math.hypot(ox, oy) || 1, sx = ux + ox / od, sy = uy + oy / od, s = Math.hypot(sx, sy), v = laju(h); o.tarik = true; if (k.hitung !== false && s > 1.25 && v > 300 && (sx * h.vx + sy * h.vy) / s / v > .94) { h.lurus = .9; catat('lurus', k); } }
       }
       // sampai, terlalu lama, atau sudah terlewati selagi menunggu giliran
       const umur = k.u - k.mulai; if (d < K.sampai + (k.b >= 0 && BENDA[k.b].r ? 10 : 0) || umur > K.umur || !k.tarik && umur > K.balik && h.vx * ux + h.vy * uy < -60) k.kendur = true;
@@ -146,7 +147,11 @@ const Aturan = (() => {
       const gx = g.x * K.jalan, gy = g.y * K.jalan, jalan = Math.hypot(g.x, g.y) > .1; if (h.luncur > 0 && v > K.terbang) { h.luncur -= v * dt; const m = Math.exp(-.3 * dt); h.vx *= m; h.vy *= m; if (v > 200) h.hadap = Math.atan2(h.vy, h.vx); } else if (v > K.jalan * 1.15) { const m = Math.exp(-2.8 * dt); h.vx = h.vx * m + gx * (1 - m) * .8; h.vy = h.vy * m + gy * (1 - m) * .8; } else { const m = Math.exp(-14 * dt); h.vx = gx + (h.vx - gx) * m; h.vy = gy + (h.vy - gy) * m; }
       if (jalan && v < K.terbang) h.hadap = Math.atan2(g.y, g.x);
     }
-    h.x += h.vx * dt; h.y += h.vy * dt; const keras = tabrak(h, ang); if (keras > 420) { h.luncur = 0; catat('bentur', keras); }
+    h.x += h.vx * dt; h.y += h.vy * dt; const cepat = laju(h), vx = h.vx, vy = h.vy, udara = cepat > K.terbang || h.kabel.some(k => k.kait), keras = tabrak(h, ang);
+    // Nabrak tembok: kabel yang menancap lepas semua, badannya langsung turun. Yang cuma menyerempet tetap terbang, kabel yang masih di jalan tetap jalan.
+    // Kabel yang baru saja menancap ke arah menjauhi temboknya (selip) tidak ikut lepas: itu sambungan yang tepat waktu, bukan yang menabrakkan.
+    if (udara && keras > K.jatuh && keras > cepat * .4) { const nx = h.vx - vx, ny = h.vy - vy, selip = k => k.kait && !k.kendur && k.u - k.mulai < .16 && (k.x - h.x) * nx + (k.y - h.y) * ny > 0, m = Math.min(1, 90 / (laju(h) || 1)); h.vx *= m; h.vy *= m; h.luncur = h.macet = h.lurus = 0; h.garis = ''; const ada = h.kabel.some(k => k.kait) && !h.kabel.some(selip); for (let i = h.kabel.length - 1; i >= 0; i--) if (h.kabel[i].kait && !selip(h.kabel[i])) h.kabel.splice(i, 1); catat('bentur', keras); if (ada) catat('darat'); }
+    else if (keras > 420) { h.luncur = 0; catat('bentur', keras); }
     if (ang && ang.k !== h.kenaAngkot && !h.kebal && !h.kabel.some(k => k.b === -2 && !k.kendur) && Math.sign(h.x - ang.x - ang.w / 2) === ang.arah && Math.abs(h.y - ang.y - ang.h / 2) < ang.h / 2 + R * .8 && Math.abs(h.x - ang.x - ang.w / 2) < ang.w / 2 + R + 14) { h.kenaAngkot = ang.k; h.kabel.length = 0; h.vx = ang.arah * 900; h.vy = (h.y < ang.y + ang.h / 2 ? -1 : 1) * 640; catat('angkot', ang); }
   }
   // ---------- serangan. Yang menyerang yang menghitung, supaya di layarnya terasa langsung kena ----------

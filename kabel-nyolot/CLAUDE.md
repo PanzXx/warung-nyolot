@@ -36,6 +36,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - **Jumlah kabel tanpa batas selama terbang.** Kabel yang sudah dilewati, sampai, atau berlawanan arah dengan kabel baru jadi `kendur` (tidak menarik, digambar tipis); semuanya hilang waktu mendarat (kejadian `darat`: tidak ada kabel yang menarik dan laju di bawah `K.terbang`, atau tertahan benda selama `K.macet`). Pakai `Aturan.menarik(k)`, jangan `k.kait`, untuk menanyakan kabel yang masih menarik.
 - **Arah terbang berbelok halus ke garis tarikan, bukan dipatahkan** (`K.lentur`; keluhan pemilik: kaku). Makin dekat ke kaitnya makin tegas, jadi tidak pernah mengitari kaitnya seperti bandul. Laju terbawa ke kabel berikutnya, naik pelan selama terus ditarik (`naik`), dan lebih tinggi kalau dua kabelnya rapat. Lewat di antara dua kabel = meluncur lepas sejauh jarak datangnya (`h.luncur`).
 - **Tarikan menuju garis lurus, tidak pernah mengayun.** Yang menarik (`k.tarik`) paling banyak dua kabel terbaru: satu kabel = lurus ke kaitnya, dua kabel = lurus ke titik tengah keduanya, lalu lepas dan meluncur terus. Kabel lama yang masih di depan menunggu giliran. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
+- Di `kontrol.js` tiap jari punya bidikan sendiri (`jari`), letak lepasnya ikut dibaca, sentuhan di dekat tombol dihitung menekan tombol, dan `pointercancel` tetap menembak. Mouse memakai `mousedown`, karena `pointerdown` tidak datang untuk tombol kedua.
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
@@ -46,13 +47,15 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v8) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v9) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
 - Laju tarikan sudah disetel pemilik (dipelankan dua kali, lalu dinaikkan 10%); jangan diubah tanpa diminta. Jangan ada ayunan seperti bandul jam.
 - Satu arena harus bertata letak Land of Dawn; rupanya boleh beda. Ukurannya sengaja jauh lebih kecil dari aslinya (keluhan pemilik: 1 lawan 1 di arena 7200 terlalu besar dan kabel sering tidak sampai; 3960 ternyata terlalu sempit, jadi sekarang 4680). Ada pilihan kostum, pedang, kabel, dan efek tebasan.
 - Kabel tidak dibatasi dua; hilangnya waktu menyentuh tanah.
+- **Nabrak tembok = semua kabel yang menancap lepas dan langsung turun**, berapa pun jumlah kabelnya (`K.jatuh`). Menyerempet miring sekali tetap terbang.
+- **Setiap tekanan atau geseran kabel harus mengeluarkan kabel**, secepat apa pun, tanpa cooldown. `K.jeda` bukan penolak: kabel yang lebih rapat dari itu tetap keluar dan menarik, hanya tidak menambah laju atau gesekan (`k.hitung`). Yang ditekan selama ulti disimpan di `M.antre`.
 - Tanpa mana, kabel tanpa cooldown. Putar 3,5 detik, ulti 14 detik.
 - Grafiknya harus paling HD dan beda dari game lain. Delay harus serendah mungkin dan angkanya kelihatan.
 - Ejekan memakai panggung `Ejek`: besar waktu aku tumbang (selama 3 detik menunggu bangun), kecil waktu aku yang menebas supaya bisa terus main.
