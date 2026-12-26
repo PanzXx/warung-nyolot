@@ -47,11 +47,11 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v12) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v13) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
-- Laju tarikan sudah disetel pemilik (dipelankan dua kali, dinaikkan 10%, lalu dipelankan 10% dan 12% lagi); jangan diubah tanpa diminta. Jangan ada ayunan seperti bandul jam.
+- Laju tarikan sudah disetel pemilik (dipelankan dua kali, dinaikkan 10%, lalu dipelankan 10%; dipelankan 12% lagi ternyata terlalu lambat dan dikembalikan); jangan diubah tanpa diminta. Jangan ada ayunan seperti bandul jam.
 - Satu arena harus bertata letak Land of Dawn; rupanya boleh beda. Ukurannya sengaja jauh lebih kecil dari aslinya (keluhan pemilik: 1 lawan 1 di arena 7200 terlalu besar dan kabel sering tidak sampai; 3960 ternyata terlalu sempit, jadi sekarang 4680). Ada pilihan kostum, pedang, kabel, dan efek tebasan.
 - Kabel tidak dibatasi dua; hilangnya waktu menyentuh tanah.
 - **Nabrak tembok = semua kabel yang menancap lepas dan langsung turun**, berapa pun jumlah kabelnya (`K.jatuh`). Menyerempet miring sekali tetap terbang.
