@@ -1,4 +1,5 @@
 // Alur permainan: menu, pilih hero, duel, latihan, jeda, hasil, dan putaran utama 60 langkah per detik. Duel lawan teman = jenis 'net', room-nya di online.js.
+const Kait = { tombol: null }; // bisa diisi untuk mengganti tombol pemain: (S, M, tombol asli) => tombol
 const Main = (() => {
   const $ = s => document.querySelector(s), KUNCI = 'stickman-nyolot', { K, IN, ST, W, LIST } = Tarung, acak = n => Math.floor(Math.random() * n), buat = (tag, isi = {}, ...anak) => { const e = Object.assign(document.createElement(tag), isi); e.append(...anak); return e; };
   const LAWAN = [
@@ -33,10 +34,11 @@ const Main = (() => {
     if (q.diam > 0) { q.diam--; return 0; } if (f.st !== ST.DIAM || o.st !== ST.DIAM || o.y > 0) return 0; if (Math.abs(dx) > w.jauh - 10) return dx > 0 ? IN.KANAN : IN.KIRI;
     q.main = q.t; q.sela = q.tutup = 0; if (!q.k) return IN.SERANG; if (q.k < 4) { f.b[q.k - 1] = 3; return [IN.J1, IN.J2, IN.J3][q.k - 1]; } f.ul = 100; return IN.ULTI;
   }
+  const tombolku = () => { const a = Tombol.ambil(); return Kait.tombol ? Kait.tombol(S, M, a) : a; };
   // Satu langkah. false = duel online yang masih menunggu tombol lawan
   function langkah() {
-    if (M.jenis === 'net') { if (M.mandek) return false; const r = M.G.langkah(Tombol.ambil); if (r.geser) Panggung.koreksi(r.geser); if (r.baru) { Panggung.langkah(S); sesudah(); } return r.maju; }
-    const a = M.jenis === 'pamer' ? peraga() : M.bot[0] ? Bot.pikir(M.bot[0], S, 0) : Tombol.ambil(), b = M.jenis === 'pamer' ? 0 : M.jenis !== 'latihan' || M.boneka === 1 || S.as === 1 ? Bot.pikir(M.bot[1], S, 1) : M.boneka === 2 ? IN.TAHAN : 0; Tarung.langkah(S, a, b); Panggung.langkah(S);
+    if (M.jenis === 'net') { if (M.mandek) return false; const r = M.G.langkah(tombolku); if (r.geser) Panggung.koreksi(r.geser); if (r.baru) { Panggung.langkah(S); sesudah(); } return r.maju; }
+    const a = M.jenis === 'pamer' ? peraga() : M.bot[0] ? Bot.pikir(M.bot[0], S, 0) : tombolku(), b = M.jenis === 'pamer' ? 0 : M.jenis !== 'latihan' || M.boneka === 1 || S.as === 1 ? Bot.pikir(M.bot[1], S, 1) : M.boneka === 2 ? IN.TAHAN : 0; Tarung.langkah(S, a, b); Panggung.langkah(S);
     if (M.jenis === 'latihan') { const f = S.P[0]; if (S.fs === 1 && f.st === ST.DIAM && ++M.isi % 40 === 0) { f.b = f.b.map(n => Math.min(3, n + 1)); f.ul = Math.min(100, f.ul + 25); } }
     sesudah(); return true;
   }

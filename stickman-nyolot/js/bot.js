@@ -13,8 +13,8 @@ const Bot = (() => {
   function tekan(b, bit, lama = 3) { b.bit = bit; b.sisa = lama; b.kosong = 2; }
   function pilihJurus(b, f) { let c = -1, n = 0; for (let k = 0; k < 3; k++) if (f.b[k] > n || f.b[k] === n && n && acak(b) < .4) { n = f.b[k]; c = k; } return { c, n }; }
   function pikir(b, S, i) {
-    const f = S.P[i], o = S.P[1 - i], L = TINGKAT[b.lv]; b.riw.push([o.x, o.y, o.st, o.f, o.j, o.h, o.ke, S.t]); if (b.riw.length > L.reaksi + 1) b.riw.shift(); if (S.fs !== 1) { b.jad = null; b.sisa = 0; return 0; }
-    if (S.as === 1) { if (!b.laju) b.laju = L.ketuk * (.8 + .4 * acak(b)); b.kt += b.laju / 60 * (.7 + .6 * acak(b)); if (b.kt < 1) return 0; b.kt -= 1; return IN.SERANG; } b.laju = b.kt = 0; // adu ketuk: secepat jari orang di tingkat itu
+    const f = S.P[i], o = S.P[1 - i], L = b.L || TINGKAT[b.lv]; b.riw.push([o.x, o.y, o.st, o.f, o.j, o.h, o.ke, S.t]); if (b.riw.length > L.reaksi + 1) b.riw.shift(); if (S.fs !== 1) { b.jad = null; b.sisa = 0; return 0; }
+    if (S.as === 1) { if (L.pas) return S.t % 6 < 3 ? IN.SERANG : 0; if (!b.laju) b.laju = L.ketuk * (.8 + .4 * acak(b)); b.kt += b.laju / 60 * (.7 + .6 * acak(b)); if (b.kt < 1) return 0; b.kt -= 1; return IN.SERANG; } b.laju = b.kt = 0; // adu ketuk: secepat jari orang di tingkat itu
     const [lx, ly, lst, lf, lj, lh, , lt] = b.riw[0], d = lx - f.x, jarak = Math.abs(d), ke = d > 0 ? IN.KANAN : IN.KIRI, balik = d > 0 ? IN.KIRI : IN.KANAN, w = W[f.w]; let n = 0;
     if (b.sisa > 0) { b.sisa--; n |= b.bit; } else if (b.kosong > 0) b.kosong--; const bebas = b.sisa <= 0 && b.kosong <= 0;
     if (f.st === ST.TERBANG || f.st === ST.KO || f.st === ST.KENA || f.st === ST.BANGUN || f.st === ST.KUNCI || f.st === ST.GOYAH) { b.jad = null; b.tahan = 0; b.mau = ''; b.t = Math.min(b.t, 6); return 0; }
@@ -24,7 +24,7 @@ const Bot = (() => {
     if (kunci && kunci !== b.kenal && (f.st === ST.DIAM || f.st === ST.TAHAN)) {
       b.kenal = kunci; let sisa = 99; if (peluru) sisa = peluru.vx ? Math.abs(peluru.x - f.x) / Math.abs(peluru.vx) - 2 : peluru.d + 1; else for (const x of LIST[o.j].b) if (x.a >= o.f) { sisa = x.a - o.f + o.td + o.bk; break; }
       // makin sering lawan memakai serangan yang sama, makin hafal. Yang gerakannya itu-itu saja gampang dibaca
-      const jenis = peluru ? 'p' + peluru.k : o.j, tahu = b.hafal[jenis] || 0, H = Math.min(.36, tahu * L.hafal), a = acak(b) - H; for (const k in b.hafal) b.hafal[k] *= .97; b.hafal[jenis] = tahu + 1; if (sisa < 70) { if (a < L.tangkis) { b.tahan = 0; b.jad = { t: S.t + Math.max(1, Math.round(sisa - 1 - acak(b) * 5)), bit: IN.TAHAN, lama: 14 }; } else if (a < L.tangkis + L.jaga) { b.tahan = Math.round(sisa) + 14 + Math.round(acak(b) * 12); b.jad = null; } else if (a < L.tangkis + L.jaga + L.hindar && f.np >= 100) { b.tahan = 0; b.jad = { t: S.t + Math.max(0, Math.round(sisa - 3 - acak(b) * 4)), bit: IN.HINDAR | (acak(b) < .55 ? ke : balik), lama: 3 }; } }
+      const jenis = peluru ? 'p' + peluru.k : o.j, tahu = b.hafal[jenis] || 0, H = Math.min(.36, tahu * L.hafal), a = acak(b) - H; for (const k in b.hafal) b.hafal[k] *= .97; b.hafal[jenis] = tahu + 1; if (sisa < 70) { if (a < L.tangkis) { b.tahan = 0; b.jad = { t: S.t + Math.max(1, Math.round(sisa - 1 - (L.awal || 0) - acak(b) * (L.goyang ?? 5))), bit: IN.TAHAN, lama: 14 }; } else if (a < L.tangkis + L.jaga) { b.tahan = Math.round(sisa) + 14 + Math.round(acak(b) * 12); b.jad = null; } else if (a < L.tangkis + L.jaga + L.hindar && f.np >= 100) { b.tahan = 0; b.jad = { t: S.t + Math.max(0, Math.round(sisa - 3 - (L.awal || 0) - acak(b) * (L.goyang ?? 4))), bit: IN.HINDAR | (acak(b) < .55 ? ke : balik), lama: 3 }; } }
     }
     if (b.jad && S.t >= b.jad.t) { tekan(b, b.jad.bit, b.jad.lama); b.jad = null; return b.bit; }
     if (b.tahan > 0) { b.tahan--; if (f.st !== ST.JURUS) return n | IN.TAHAN; }
