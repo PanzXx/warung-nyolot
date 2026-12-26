@@ -4,9 +4,9 @@ const Bot = (() => {
   const A = typeof Aturan !== 'undefined' ? Aturan : require('./aturan.js'), { K } = A;
   // jeda = detik antar kabel, meleset = simpangan bidikan (radian), arah = banyak arah yang dicoba, lihat = telat melihat posisimu
   const LV = {
-    kendor: { nama: 'Ujang Kendor', tokoh: 'derek', gaya: { pedang: 'sapu', kabel: 'jemuran' }, ket: 'Kabelnya sering nyangkut di niat doang. Cocok buat belajar.', jeda: [1.5, 2.6], meleset: .3, arah: 7, lihat: .4, sigap: .35, ulti: .25, tebas: .45 },
-    kawat: { nama: 'Teh Rantai', tokoh: 'rantai', gaya: { pedang: 'gergaji', kabel: 'rantai' }, ket: 'Udah hafal letak semua tiang. Jangan diam di jalan.', jeda: [.7, 1.25], meleset: .12, arah: 13, lihat: .22, sigap: .7, ulti: .6, tebas: .75 },
-    suhu: { nama: 'Suhu Kabel', tokoh: 'sling', gaya: { kostum: 'ninja', kabel: 'listrik', efek: 'petir' }, ket: 'Jarang napak tanah. Katanya lahir juga ditarik kabel.', jeda: [.26, .5], meleset: .045, arah: 20, lihat: .1, sigap: .95, ulti: .95, tebas: 1 }
+    kendor: { nama: 'Ujang Kendor', tokoh: 'derek', gaya: { pedang: 'sapu', kabel: 'jemuran' }, rekan: 'Asep Kendor', gaya2: { kabel: 'jemuran' }, ket: 'Kabelnya sering nyangkut di niat doang. Cocok buat belajar.', jeda: [1.5, 2.6], meleset: .3, arah: 7, lihat: .4, sigap: .35, ulti: .25, tebas: .45 },
+    kawat: { nama: 'Teh Rantai', tokoh: 'rantai', gaya: { pedang: 'gergaji', kabel: 'rantai' }, rekan: 'Mang Rantai', gaya2: { kabel: 'rantai' }, ket: 'Udah hafal letak semua tiang. Jangan diam di jalan.', jeda: [.7, 1.25], meleset: .12, arah: 13, lihat: .22, sigap: .7, ulti: .6, tebas: .75 },
+    suhu: { nama: 'Suhu Kabel', tokoh: 'sling', gaya: { kostum: 'ninja', kabel: 'listrik', efek: 'petir' }, rekan: 'Murid Suhu', gaya2: { kabel: 'listrik' }, ket: 'Jarang napak tanah. Katanya lahir juga ditarik kabel.', jeda: [.26, .5], meleset: .045, arah: 20, lihat: .1, sigap: .95, ulti: .95, tebas: 1 }
   };
   const OTOT = { jeda: [.14, .21], meleset: 0, arah: 26, lihat: .02, sigap: 1, ulti: 1, tebas: 1 };
   const baru = lv => ({ L: LV[lv], tunggu: 1.2, pikir: 0, g: { x: 0, y: 0 }, belok: 0, sisi: 1, ingat: [] }), acak = (a, b) => a + Math.random() * (b - a), miring = s => (Math.random() + Math.random() + Math.random() - 1.5) * s * 1.300;

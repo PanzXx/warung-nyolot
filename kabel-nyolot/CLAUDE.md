@@ -31,13 +31,15 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Yang lewat di jalan tetap bernama `angkot` di kode dan paket; bunyi, kalimat, dan lukanya mengikuti `ANGKOT.jenis`.
 - **Gaya hanya beda rupa, kuatnya sama.** `save.gaya` = `{ kostum, pedang, kabel, efek }`, dikirim di `hello`, selalu disaring `Gaya.sah`. Terbukanya dihitung dari `save.stat`, jadi tidak ada daftar milik yang disimpan. Gaya baru: satu baris di `Gaya.DAFTAR` dan gambarnya; kalau atlas penuh, gamenya melempar error waktu arena dilukis, jadi coba keempat arena.
 - `save.peta` = pilihan terakhir, -1 = acak. Online: pembuat room yang memilih, dikirim di pesan `start` (`peta`). Gambar pilihannya di `gambar/peta-*.webp`.
-- **Mekanisme kabelnya hasil mengukur dua rekaman Fanny milik pemilik, bingkai demi bingkai. Jangan diganti dengan kira-kira.** S = laju satu kabel (`K.tarik`, 500; di Alas Subuh 600). Satu kabel: 1x, tetap sejak menancap sampai kaitnya, tanpa percepatan. Dua kabel terbaru: garis tengah sudut keduanya (bukan titik tengah kaitnya), laju menurut sudutnya (`SUDUT`: sampai 100 derajat 2x, 125 = 1,7x, 140 = 1,3x, 150 = 0,9x, 160 ke atas 0,78x), jauhnya (jarak 1 + jarak 2) x cos(setengah sudut) x 1,15. Jaraknya habis = berhenti saat itu juga dan ujung kabel ditarik balik. Jalan kaki 0,5 S (aslinya 0,4).
+- **Mekanisme kabelnya hasil mengukur dua rekaman Fanny milik pemilik, bingkai demi bingkai. Jangan diganti dengan kira-kira.** S = laju satu kabel (`K.tarik`, 500; di Alas Subuh 600). Satu kabel: 1x, tetap sejak menancap sampai kaitnya, tanpa percepatan. Dua kabel terbaru: garis tengah sudut keduanya (bukan titik tengah kaitnya), laju menurut sudutnya (`SUDUT`: sampai 100 derajat 2x, 125 = 1,7x, 140 = 1,3x, 150 = 0,9x, 160 ke atas 0,78x), jauhnya (jarak 1 + jarak 2) x cos(setengah sudut) x 1,15. Jaraknya habis = berhenti saat itu juga dan ujung kabel ditarik balik. Jalan kaki 262, sekitar 0,52 S (aslinya 0,4; pemilik minta dicepatkan 5%). Rekaman ketiga pemilik diukur lagi dan tidak menemukan mekanisme baru: jangan diutak-atik lagi tanpa bukti.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
 - **Jumlah kabel tanpa batas selama terbang.** Kabel baru selalu dipasangkan dengan kabel yang terakhir menancap, walau kaitnya sudah di belakang: itu yang membuat kabel ketiga sering jadi rem dan kabel keempat melesat lagi. Yang lebih lama jadi `kendur` (tidak menarik, tetap digambar). Semuanya hilang waktu mendarat (kejadian `darat`). Pakai `Aturan.menarik(k)`, jangan `k.kait`, untuk menanyakan kabel yang masih menarik.
 - **Arah, laju, dan jarak dikunci waktu kabel menancap (`h.arah`, `h.deras`, `h.sisa`) dan tidak berubah sederajat pun sampai kabel berikutnya menancap** (keluhan pemilik: masih mengayun). Diukur, bukan dikira: di antara dua kabel perubahannya harus 0 derajat, kecuali badannya menyenggol benda atau dibonceng `angkot`. `h.sisa > 0` = sedang ditarik; joystick tidak membelokkan selama itu.
 - Pasangan kabel yang lajunya di atas 1,5x memunculkan kejadian `dobel`; sudutnya di bawah `K.lurus` (45 derajat) memunculkan "STRAIGHT!" (`lurus`). Tidak ada bonus laju lain.
 - Di `kontrol.js` tiap jari punya bidikan sendiri (`jari`), letak lepasnya ikut dibaca, sentuhan di dekat tombol dihitung menekan tombol, dan `pointercancel` tetap menembak. Mouse memakai `mousedown`, karena `pointerdown` tidak datang untuk tombol kedua.
-- Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
+- Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi. Tiap gesekan menambah darah penggesek 15% dari lukanya (`K.hisap`, `Aturan.hisapan`); darahnya ditambah di perangkat penggesek sendiri dan sampai ke lawan lewat paket gerak.
+- Suara kabel menancap ada lima (`kait` sampai `kait5`), diacak tanpa pernah sama dua kali berturut-turut, dan harus cocok untuk kabel keberapa pun (permintaan pemilik): panjang, keras, dan awalnya sama, jadi nadanya tidak lagi naik menurut jumlah kabel.
+- **Kedua sisi tiap menara harus bisa dilewati**: celah ke batu terdekat paling sedikit 140 di tiap sisi (badan 68). Batu yang menjorok ke jalur tengah pernah dimundurkan karena keluhan pemilik.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
 ## Online
@@ -47,7 +49,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v14) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v15) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.

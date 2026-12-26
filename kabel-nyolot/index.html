@@ -24,7 +24,7 @@
 <script src="../datar.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Bungee&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -59,8 +59,8 @@
 
 <div id="hud" hidden>
   <div id="sentuh"></div>
-  <div id="atas"><div class="pihak aku"><img alt=""><span><b></b><i></i></span></div><div id="papan-skor"><b id="skor-a">0</b><small>:</small><b id="skor-b">0</b></div><div class="pihak dia"><img alt=""><span><b></b><i></i></span></div></div>
-  <div id="mini" aria-hidden="true" hidden><canvas width="240" height="240"></canvas><u></u><u></u><i></i><i></i></div>
+  <div id="atas"><div class="pihak aku"><img alt=""><span><b></b><i></i></span><u></u></div><div id="papan-skor"><b id="skor-a">0</b><small>:</small><b id="skor-b">0</b></div><div class="pihak dia"><img alt=""><span><b></b><i></i></span><u></u></div><div class="pihak dia dua" hidden><img alt=""><span><b></b><i></i></span><u></u></div></div>
+  <div id="mini" aria-hidden="true" hidden><canvas width="240" height="240"></canvas><u></u><u></u><i></i><i class="satu"></i><i class="dua"></i></div>
   <div id="ping" hidden><svg class="ik"><use href="#i-sinyal"/></svg><span></span></div>
   <div class="alat"><button class="bulat" id="btn-chat" type="button" aria-label="Chat dan emote"><svg class="ik"><use href="#i-chat"/></svg></button><button class="bulat" id="btn-menu" type="button" aria-label="Jeda"><svg class="ik"><use href="#i-jeda"/></svg></button></div>
   <div id="tutor" hidden><b></b><p></p></div>
@@ -68,8 +68,8 @@
   <div id="stik" aria-hidden="true"><i></i></div>
   <div id="tombol"><button id="b-tebas" class="jurus" type="button" aria-label="Tebas"><svg><use href="#j-tebas"/></svg></button><button id="b-putar" class="jurus" type="button" aria-label="Putar pedang"><svg><use href="#j-putar"/></svg><span></span><kbd>Q</kbd></button><button id="b-kabel" class="jurus" type="button" aria-label="Kabel, tahan dan geser untuk membidik"><i><svg><use href="#j-kabel"/></svg></i><em>Kabel</em><kbd>Klik kanan</kbd></button><button id="b-ulti" class="jurus" type="button" aria-label="Ulti"><svg><use href="#j-ulti"/></svg><span></span><kbd>R</kbd></button></div>
 </div>
-<div id="panah" aria-hidden="true" hidden><svg viewBox="0 0 40 40"><path d="M6 6l28 14L6 34l7-14z"/></svg></div>
-<div id="boom" role="status"></div><div class="balon" hidden></div><div class="balon" hidden></div>
+<div class="panah" aria-hidden="true" hidden><svg viewBox="0 0 40 40"><path d="M6 6l28 14L6 34l7-14z"/></svg></div><div class="panah dua" aria-hidden="true" hidden><svg viewBox="0 0 40 40"><path d="M6 6l28 14L6 34l7-14z"/></svg></div>
+<div id="boom" role="status"></div><div class="balon" hidden></div><div class="balon" hidden></div><div class="balon" hidden></div>
 <div id="sinyal" role="alert" hidden><b>Sinyal lawan hilang</b><small></small></div>
 <div id="toast" role="status"></div>
 
@@ -84,37 +84,37 @@
     <button id="chip" data-ke="profil" type="button"><i class="muka"></i><span><b class="nm"></b><small id="gelar"></small></span></button>
     <div class="tautan"><a class="more" href="../"><svg class="ik"><use href="#i-game"/></svg>Semua game</a></div>
   </section>
-  <section id="s-bot" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Pilih lawan</h2></header><div id="lawan"></div></section>
+  <section id="s-bot" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Pilih lawan</h2><div class="tab isi" id="isi-bot" role="group" aria-label="Jumlah pemain"></div></header><div id="lawan"></div></section>
   <section id="s-peta" hidden><header><button class="bulat" id="peta-balik" data-ke="bot" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Pilih arena</h2></header><div id="peta"></div></section>
-  <section id="s-teman" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Lawan teman</h2></header>
-    <div class="duo"><div class="kaca"><h3>Bikin room</h3><p>Geraknya dikirim langsung dari HP ke HP, tidak lewat server. Angka ping kelihatan di layar. Paling cepat kalau satu WiFi.</p><button class="btn utama" id="buat" type="button"><svg class="ik"><use href="#i-plus"/></svg>Bikin room</button><form id="gabung"><label for="kode">Punya kode room?</label><div><input id="kode" maxlength="5" placeholder="ABC23" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn"><svg class="ik"><use href="#i-masuk"/></svg>Gabung</button></div></form></div><div class="kaca"><h3>Rekor lawan teman</h3><div id="rekor"></div></div></div></section>
+  <section id="s-teman" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Lawan teman</h2><div class="tab isi" id="isi-room" role="group" aria-label="Jumlah pemain"></div></header>
+    <div class="duo"><div class="kaca"><h3>Bikin room</h3><p>Geraknya dikirim langsung dari HP ke HP. Paling cepat kalau satu WiFi. Bertiga = saling lawan, link-nya sama.</p><button class="btn utama" id="buat" type="button"><svg class="ik"><use href="#i-plus"/></svg>Bikin room</button><form id="gabung"><label for="kode">Punya kode room?</label><div><input id="kode" maxlength="5" placeholder="ABC23" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn"><svg class="ik"><use href="#i-masuk"/></svg>Gabung</button></div></form></div><div class="kaca"><h3>Rekor lawan teman</h3><div id="rekor"></div></div></div></section>
   <section id="s-undang" class="tengah" hidden><div class="kaca"><h2>Kamu ditantang!</h2><p>Kabelnya sudah direntang, tinggal kamu.</p><label for="nama2">Nama kamu</label><input class="nama" id="nama2" maxlength="14" autocomplete="nickname" spellcheck="false"><button class="btn utama" id="terima" type="button">Terima tantangan</button><button class="btn" data-ke="utama" type="button">Nanti aja</button></div></section>
-  <section id="s-room" class="tengah" hidden><div class="kaca"><h2 id="room-judul"></h2><div id="room-siap" hidden><output id="room-kode"></output><div class="baris"><button class="btn utama" id="bagi" data-ajak="btn teman" type="button"><svg class="ik"><use href="#i-kirim"/></svg>Kirim link</button><button class="btn" id="salin" type="button"><svg class="ik"><use href="#i-salin"/></svg>Salin link</button></div></div><p id="room-pesan" role="status"></p><button class="btn" id="room-batal" type="button">Batal</button></div></section>
+  <section id="s-room" class="tengah" hidden><div class="kaca"><h2 id="room-judul"></h2><div id="room-siap" hidden><output id="room-kode"></output><div class="baris"><button class="btn utama" id="bagi" data-ajak="btn teman" type="button"><svg class="ik"><use href="#i-kirim"/></svg>Kirim link</button><button class="btn" id="salin" type="button"><svg class="ik"><use href="#i-salin"/></svg>Salin link</button></div></div><div id="room-orang" hidden></div><p id="room-pesan" role="status"></p><button class="btn utama" id="room-mulai" type="button" hidden>Mulai berdua aja</button><button class="btn" id="room-batal" type="button">Batal</button></div></section>
   <section id="s-profil" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Pendekarmu</h2><input class="nama" id="nama1" aria-label="Nama kamu" maxlength="14" autocomplete="nickname" spellcheck="false"></header><div id="lemari" class="kaca"><div class="tab" id="rak"></div><div id="rak-isi"></div></div><p id="pamer" role="status"><b></b><small></small></p></section>
   <section id="s-set" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div class="kaca lebar"><label class="geser"><svg class="ik"><use href="#i-musik"/></svg><span>Musik</span><input type="range" id="v-mus" min="0" max="100" step="5"></label><label class="geser"><svg class="ik"><use href="#i-suara"/></svg><span>Efek</span><input type="range" id="v-sfx" min="0" max="100" step="5"></label><div class="geser"><svg class="ik"><use href="#i-layar"/></svg><span>Grafik</span><div class="tab" id="gfx"></div></div><button class="btn" id="bisu" type="button"></button></div></section>
   <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kaca"><h3>Jurusnya</h3><dl id="jurus"><dt><svg><use href="#j-kabel"/></svg></dt><dd><b>Kabel</b> Narik kamu ke tiang, tembok, warung, pohon, bahkan angkot. Tanpa cooldown dan tanpa batas jumlah. Satu kabel narik lurus ke kaitnya. Kabel kedua bikin laju dobel, terbang lurus di tengah keduanya. Jaraknya habis, kamu berhenti dan semua kabel tergulung balik. Ketuk = searah jalan, tahan lalu geser = membidik, atau ketuk langsung tempatnya di arena.</dd><dt><svg><use href="#j-putar"/></svg></dt><dd><b>Putar</b> Pedang memutar di sekitarmu. Cooldown 3,5 detik. Waktu terbang nabrak musuh, ini jalan sendiri gratis.</dd><dt><svg><use href="#j-ulti"/></svg></dt><dd><b>Ulti</b> Menerjang musuh terdekat. Cooldown 14 detik. Tiap silang merah menambah 30% luka.</dd><dt><svg><use href="#j-tebas"/></svg></dt><dd><b>Tebas</b> Pukulan biasa. Tahan supaya terus menebas.</dd></dl></div>
-    <div class="kaca"><h3>Yang bikin jago</h3><ul><li><b>Duluan 5 tebasan, menang.</b> Yang tumbang bangun lagi 3 detik kemudian.</li><li><b>Makin cepat, makin sakit.</b> Terbang menambah luka 10 sampai 20% dan menempelkan silang merah, paling banyak dua.</li><li><b>Straight cable:</b> susul kabel kedua ke arah yang mirip. Kedua kaitnya terlewati, terbangnya paling jauh.</li><li><b>Ganti arah:</b> kabel baru selalu dipasangkan dengan kabel terakhir, di depan atau di belakangmu. Belok sampai 100 derajat tetap dobel.</li><li><b>Rem:</b> kabel ke arah berlawanan bikin pelan dan geser ke samping. Susul satu kabel lagi, langsung melesat.</li><li><b>Es teh</b> menambah darah, <b>angkot</b> menguranginya.</li></ul></div></div></section>
+    <div class="kaca"><h3>Yang bikin jago</h3><ul><li><b>Duluan 5 tebasan, menang.</b> Yang tumbang bangun lagi 3 detik kemudian.</li><li><b>Makin cepat, makin sakit.</b> Terbang menambah luka 10 sampai 20% dan menempelkan silang merah, paling banyak dua.</li><li><b>Tiap gesekan menyedot darah.</b> 15% lukanya kembali jadi darahmu.</li><li><b>Straight cable:</b> susul kabel kedua ke arah yang mirip. Kedua kaitnya terlewati, terbangnya paling jauh.</li><li><b>Ganti arah:</b> kabel baru selalu dipasangkan dengan kabel terakhir, di depan atau di belakangmu. Belok sampai 100 derajat tetap dobel.</li><li><b>Rem:</b> kabel ke arah berlawanan bikin pelan dan geser ke samping. Susul satu kabel lagi, langsung melesat.</li><li><b>Es teh</b> menambah darah, <b>angkot</b> menguranginya.</li><li><b>Bertiga:</b> semua saling lawan. Angkanya buat yang menebas terakhir.</li></ul></div></div></section>
 </main>
-<div id="hasil" class="tirai" hidden><div class="kaca"><div class="adu"><i class="muka"></i><b id="h-skor"></b><i class="muka"></i></div><h2></h2><dl></dl><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
+<div id="hasil" class="tirai" hidden><div class="kaca"><div class="adu"></div><h2></h2><dl></dl><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
 <div id="gagal" class="tirai" hidden><div class="kaca"><h2>Browser ini belum kuat</h2><p>Game ini butuh WebGL 2. Perbarui browsermu, atau coba Chrome dan Safari terbaru.</p><a class="btn utama" href="../">Pilih game lain</a></div></div>
 
 <script src="../jaga.js?v=3" data-dir="kabel-nyolot" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<script src="js/aturan.js?v=14" defer></script>
+<script src="js/aturan.js?v=16" defer></script>
 <script src="js/gl.js?v=13" defer></script>
 <script src="js/alas.js?v=13" defer></script>
 <script src="js/lukis.js?v=14" defer></script>
 <script src="js/gaya.js?v=13" defer></script>
-<script src="js/tokoh.js?v=13" defer></script>
-<script src="js/panggung.js?v=14" defer></script>
+<script src="js/tokoh.js?v=14" defer></script>
+<script src="js/panggung.js?v=15" defer></script>
 <script src="js/kata.js?v=14" defer></script>
-<script src="js/bot.js?v=14" defer></script>
-<script src="js/sfx.js?v=14" defer></script>
-<script src="js/net.js?v=14" defer></script>
+<script src="js/bot.js?v=15" defer></script>
+<script src="js/sfx.js?v=15" defer></script>
+<script src="js/net.js?v=16" defer></script>
 <script src="js/kontrol.js?v=13" defer></script>
-<script src="js/main.js?v=14" defer></script>
-<script src="js/menu.js?v=14" defer></script>
+<script src="js/main.js?v=16" defer></script>
+<script src="js/menu.js?v=15" defer></script>
 <script src="js/extra.js?v=2" defer></script>
 <script src="../layar.js?v=5" data-putar defer></script>
 <script src="../akun.js?v=7" data-game="kabel-nyolot" defer></script>

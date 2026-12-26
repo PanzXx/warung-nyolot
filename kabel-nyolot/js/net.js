@@ -1,14 +1,16 @@
 // Sambungan langsung HP ke HP (WebRTC lewat PeerJS). Ada dua jalur:
 //   pesan = pasti sampai dan urut, untuk kejadian penting (luka, mati, chat)
 //   gerak = paket kecil 60 kali per detik, yang telat atau hilang dibuang. Inilah yang membuat musuh tidak terasa telat.
+// Yang main boleh dua atau tiga. Kursi 0 = pembuat room, 1 dan 2 = tamu. Tiap tamu tersambung ke pembuat room, dan dua tamu juga saling tersambung langsung supaya ping-nya rendah;
+// kalau jaringan dua tamu itu tidak bisa saling tembus, kiriman mereka dititipkan lewat pembuat room ('lewat' untuk pesan, paket jenis 4 dan 5 untuk gerak).
 // Relay PeerJS sudah tidak ada, jadi kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung.
 const Net = (() => {
-  const PREFIX = 'kabel-nyolot-v14-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
-  let peer = null, conn = null, jalur = null, timer = 0, beat = 0, still = 0, prev = 0, friend = '', redial = null, C = null;
-  let rtt = 0, selisih = 0, contoh = [], pasti = false, nomor = 0; // selisih = jam lawan dikurangi jamku (ms)
+  const PREFIX = 'kabel-nyolot-v16-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+  let peer = null, timer = 0, beat = 0, prev = 0, redial = null, C = null, aku = -1, nomor = 0; // aku = nomor kursiku, -1 = belum tahu
+  const J = new Map(), T = new Map(), kenal = new Map(), panggil = new Map(); // J = kursi -> sambungan, T = kursi tamu lain -> id PeerJS-nya, kenal = id pemain -> kursinya, panggil = jam memanggil ulang tamu lain
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname); // delay buatan, hanya untuk pengetesan di laptop
   const kini = () => performance.now(), newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % ABC.length]).join(''), cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-  function close() { clearTimeout(timer); clearInterval(beat); beat = 0; const p = peer; peer = null; conn = null; jalur = null; redial = null; friend = ''; still = 0; C = null; rtt = 0; selisih = 0; contoh = []; pasti = false; if (p) p.destroy(); }
+  function close() { clearTimeout(timer); clearInterval(beat); panggil.forEach(clearTimeout); panggil.clear(); beat = 0; const p = peer; peer = null; J.clear(); T.clear(); kenal.clear(); redial = null; C = null; aku = -1; if (p) p.destroy(); }
   function explain(type) {
     return ({
       'peer-unavailable': 'Room tidak ditemukan. Cek ID-nya, dan pastikan temanmu masih membuka halaman room.',
@@ -28,22 +30,42 @@ const Net = (() => {
   }
   function buka(b) { const d = new DataView(b); if (b.byteLength < 28) return null; const k = [], n = Math.min(MUAT, d.getUint8(25)); for (let i = 0, o = 28; i < n && o + 8 <= b.byteLength; i++, o += 8) { const z = d.getUint8(o + 1), f = d.getUint8(o + 6), kait = !!(f & 1), u = d.getUint8(o + 7) / 60; k.push({ n: d.getUint8(o), b: z === 255 ? null : z > 252 ? z - 255 : z, x: d.getInt16(o + 2) / 4, y: d.getInt16(o + 4) / 4, kait, kendur: !!(f & 2), tarik: !!(f & 4), hitung: !(f & 8), u, mulai: 0, d: 0, dx: 0 }); } const f = d.getUint8(22); return { ack: d.getUint8(1), urut: d.getUint16(2), t: d.getUint32(4) / 1000, x: d.getInt16(8) / 4, y: d.getInt16(10) / 4, vx: d.getInt16(12) / 10, vy: d.getInt16(14) / 10, g: { x: d.getInt8(16) / 100, y: d.getInt8(17) / 100 }, hadap: d.getInt16(18) / 10000, hp: d.getUint16(20), mati: f & 1, kebal: !!(f & 2), ulti: !!(f & 4), lurus: !!(f & 8), sisa: d.getUint16(26) / 4, sambung: d.getUint8(23), nyawa: d.getUint8(24), kabel: k }; }
   const nantikan = f => { if (!bolehUji || !(uji.jeda || uji.hilang)) return f(); setTimeout(f, uji.jeda + Math.random() * uji.goyang); };
-  function kirimGerak(b) { if (jalur && jalur.readyState === 'open') { if (bolehUji && Math.random() < uji.hilang) return true; if (jalur.bufferedAmount > 4096) return false; nantikan(() => { try { jalur && jalur.readyState === 'open' && jalur.send(b); } catch { /* sedang putus */ } }); return true; } return false; }
+  const siap = j => !!(j && j.jalur && j.jalur.readyState === 'open'), nyambung = j => !!(j && j.conn && j.conn.open);
+  function kirimGerak(j, b) { if (!siap(j)) return false; if (bolehUji && Math.random() < uji.hilang) return true; if (j.jalur.bufferedAmount > 4096) return false; nantikan(() => { try { if (siap(j)) j.jalur.send(b); } catch { /* sedang putus */ } }); return true; }
+  const kirimPesan = (j, m) => { if (!nyambung(j)) return false; const c = j.conn; nantikan(() => { if (c.open) c.send(m); }); return true; };
   // Mengukur bolak-balik dan selisih jam. Contoh tercepat yang dipakai, karena itu yang paling tidak terganggu antrean
-  function ping() { const d = new DataView(new ArrayBuffer(9)); d.setUint8(0, 2); d.setFloat64(1, kini()); if (!kirimGerak(d.buffer)) send({ t: 'ping', a: kini() }); }
-  function pong(a, b) { const r = kini() - a; if (!(r >= 0 && r < 5000)) return; rtt = rtt ? rtt + (r - rtt) * .25 : r; contoh.push([r, b + r / 2 - kini()]); if (contoh.length > 24) contoh.shift(); const m = contoh.reduce((p, q) => q[0] < p[0] ? q : p); selisih = pasti ? selisih + (m[1] - selisih) * .2 : m[1]; if (contoh.length > 3) pasti = true; }
-  function terima(b) { still = 0; const j = new Uint8Array(b, 0, 1)[0]; if (j === 1) { const s = buka(b); if (s && C && C.onGerak) C.onGerak(s); } else if (j === 2 && b.byteLength >= 9) { const d = new DataView(new ArrayBuffer(17)); d.setUint8(0, 3); d.setFloat64(1, new DataView(b).getFloat64(1)); d.setFloat64(9, kini()); kirimGerak(d.buffer); } else if (j === 3 && b.byteLength >= 17) { const d = new DataView(b); pong(d.getFloat64(1), d.getFloat64(9)); } }
-  function jalurCepat(c) { const pc = c.peerConnection; if (!pc || !pc.createDataChannel) return; try { const d = pc.createDataChannel('gerak', { negotiated: true, id: 40, ordered: false, maxRetransmits: 0 }); d.binaryType = 'arraybuffer'; d.onmessage = e => { if (conn === c && e.data instanceof ArrayBuffer) terima(e.data); }; d.onclose = () => { if (jalur === d) jalur = null; }; jalur = d; } catch { jalur = null; } }
-
-  function wire(c, cb) {
-    const old = conn; conn = c; C = cb; still = 0; if (old && old !== c) old.close(); jalurCepat(c); contoh = []; pasti = false;
-    c.on('data', m => { if (conn !== c) return; still = 0; if (!m || typeof m !== 'object' || typeof m.t !== 'string') return; if (m.t === 'ping') { send({ t: 'pong', a: m.a, b: kini() }); return; } if (m.t === 'pong') { pong(+m.a, +m.b); return; } if (m.t === 'gerak') { if (Array.isArray(m.b)) terima(new Uint8Array(m.b.slice(0, buf.byteLength)).buffer); return; } cb.onMsg(m); });
-    c.on('close', () => { if (conn === c) { conn = null; jalur = null; if (redial) redial(800); } });
-    // Hening dihitung hanya saat halaman ini benar-benar berjalan, jadi HP yang baru dibuka kuncinya tidak langsung menuduh temannya putus
-    clearInterval(beat); prev = Date.now(); for (let i = 0; i < 5; i++) setTimeout(() => { if (conn === c) ping(); }, i * 60);
-    beat = setInterval(() => { const now = Date.now(); still += Math.min(.5, (now - prev) / 1000); prev = now; ping(); if (still > 6 && redial && conn) { const d = conn; conn = null; jalur = null; d.close(); redial(0); } }, 250);
-    cb.onConnect();
+  function ping(j) { const d = new DataView(new ArrayBuffer(9)); d.setUint8(0, 2); d.setFloat64(1, kini()); if (!kirimGerak(j, d.buffer)) kirimPesan(j, { t: 'ping', a: kini() }); }
+  function pong(j, a, b) { const r = kini() - a; if (!(r >= 0 && r < 5000)) return; j.rtt = j.rtt ? j.rtt + (r - j.rtt) * .25 : r; j.contoh.push([r, b + r / 2 - kini()]); if (j.contoh.length > 24) j.contoh.shift(); const m = j.contoh.reduce((p, q) => q[0] < p[0] ? q : p); j.selisih = j.pasti ? j.selisih + (m[1] - j.selisih) * .2 : m[1]; if (j.contoh.length > 3) j.pasti = true; }
+  const gerakDari = (b, s) => { const g = buka(b); if (g && C && C.onGerak) C.onGerak(g, s); };
+  function terima(j, b) {
+    j.hening = 0; const v = new Uint8Array(b), k = v[0];
+    if (k === 1) gerakDari(b, j.s); else if (k === 2 && b.byteLength >= 9) { const d = new DataView(new ArrayBuffer(17)); d.setUint8(0, 3); d.setFloat64(1, new DataView(b).getFloat64(1)); d.setFloat64(9, kini()); kirimGerak(j, d.buffer); } else if (k === 3 && b.byteLength >= 17) { const d = new DataView(b); pong(j, d.getFloat64(1), d.getFloat64(9)); }
+    else if (k === 4 && aku === 0 && v[1] !== j.s) { const q = v.slice(); q[0] = 5; q[1] = j.s; kirimGerak(J.get(v[1]), q.buffer); } else if (k === 5 && j.s === 0) gerakDari(b.slice(2), v[1]);
   }
+  function jalurCepat(j) { const c = j.conn, pc = c.peerConnection; if (!pc || !pc.createDataChannel) return; try { const d = pc.createDataChannel('gerak', { negotiated: true, id: 40, ordered: false, maxRetransmits: 0 }); d.binaryType = 'arraybuffer'; d.onmessage = e => { if (J.get(j.s) === j && e.data instanceof ArrayBuffer && e.data.byteLength) terima(j, e.data); }; d.onclose = () => { if (j.jalur === d) j.jalur = null; }; j.jalur = d; } catch { j.jalur = null; } }
+  // m = pesan dari kursi s, langsung ataupun titipan
+  function olah(m, s) { if (!m || typeof m !== 'object' || typeof m.t !== 'string') return; if (m.t === 'gerak') { if (Array.isArray(m.b)) { const b = new Uint8Array(m.b.slice(0, buf.byteLength)).buffer; if (b.byteLength) gerakDari(b, s); } return; } if (C) C.onMsg(m, s); }
+
+  // Sambungan baru ke kursi s
+  function wire(c, s, cb) {
+    const lama = J.get(s), j = { s, conn: c, jalur: null, hening: 0, rtt: 0, selisih: 0, contoh: [], pasti: false, gilir: null }; J.set(s, j); C = cb; if (lama && lama.conn !== c) lama.conn.close(); jalurCepat(j); const ini = () => J.get(s) === j;
+    c.on('data', m => {
+      if (!ini()) return; j.hening = 0; if (!m || typeof m !== 'object') return; if (m.t === 'ping') { kirimPesan(j, { t: 'pong', a: m.a, b: kini() }); return; } if (m.t === 'pong') { pong(j, +m.a, +m.b); return; }
+      if (m.t === 'lewat') { if (aku === 0) { if (m.ke !== s && J.has(m.ke)) kirimPesan(J.get(m.ke), { t: 'lewat', d: s, m: m.m }); } else if (s === 0 && T.has(m.d)) olah(m.m, m.d); return; } olah(m, s);
+    });
+    c.on('close', () => { if (ini()) hilang(j, 800); });
+    // Hening dihitung hanya saat halaman ini benar-benar berjalan, jadi HP yang baru dibuka kuncinya tidak langsung menuduh temannya putus
+    for (let i = 0; i < 5; i++) setTimeout(() => { if (ini()) ping(j); }, i * 60);
+    if (!beat) { prev = Date.now(); beat = setInterval(() => { const now = Date.now(), d = Math.min(.5, (now - prev) / 1000); prev = now; for (const q of [...J.values()]) { q.hening += d; ping(q); if (q.hening > 6 && aku !== 0) { J.delete(q.s); q.conn.close(); hilang(q, 0); } } }, 250); }
+    cb.onConnect(s);
+  }
+  function hilang(j, ms) { if (J.get(j.s) === j) J.delete(j.s); const cb = C; if (aku !== 0) { if (j.s === 0) { if (redial) redial(ms); } else dial2(j.s, ms + 400); } if (cb && cb.onPutus) cb.onPutus(j.s); }
+  // Tamu ke tamu. Yang kursinya lebih besar yang memanggil, diulang sampai tersambung
+  function dial2(s, ms) { clearTimeout(panggil.get(s)); if (!(aku > s) || !T.has(s)) return; panggil.set(s, setTimeout(() => { const p = peer, id = T.get(s); if (!p || p.destroyed || !id || nyambung(J.get(s))) return; dial2(s, 5000); if (p.disconnected) return; const c = p.connect(id, { reliable: true, serialization: 'json', metadata: {} }), cb = C; if (c) c.on('open', () => { if (peer === p && T.get(s) === id && !nyambung(J.get(s))) { clearTimeout(panggil.get(s)); wire(c, s, cb); } else c.close(); }); }, ms)); }
+  // Daftar tamu lain dari pembuat room: [{ s, id }]
+  function tetangga(D) { const ada = new Map(D.map(d => [d.s, d.id])); for (const s of [...T.keys()]) if (T.get(s) !== ada.get(s)) { T.delete(s); clearTimeout(panggil.get(s)); const j = J.get(s); if (j) { J.delete(s); j.conn.close(); } } for (const [s, id] of ada) if (!T.has(s)) { T.set(s, id); dial2(s, 0); } }
+  // Orangnya sudah pergi: kursinya dikosongkan dan tidak dipanggil lagi
+  function lepas(s) { const j = J.get(s); for (const [k, v] of kenal) if (v === s) kenal.delete(k); T.delete(s); clearTimeout(panggil.get(s)); if (s === 0) { redial = null; clearTimeout(timer); } if (j) { J.delete(s); setTimeout(() => j.conn.close(), 200); } }
   function open(id, cb, ready) {
     close();
     if (typeof Peer === 'undefined') { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
@@ -58,14 +80,15 @@ const Net = (() => {
       cb.onError(explain(e.type));
     });
   }
-  function host(cb) {
+  // maks() = paling banyak tamu
+  function host(cb, maks) {
     const code = newCode();
-    open(PREFIX + code, { ...cb, onTaken: () => host(cb) }, p => {
-      cb.onReady(code);
+    open(PREFIX + code, { ...cb, onTaken: () => host(cb, maks) }, p => {
+      aku = 0; cb.onReady(code);
       p.on('connection', c => c.on('open', () => {
-        const id = String((c.metadata || {}).id || '');
-        if (friend && friend !== id) { c.send({ t: 'full' }); setTimeout(() => c.close(), 500); return; }
-        friend = id || '-'; wire(c, cb);
+        if (peer !== p) return; const id = String((c.metadata || {}).id || '-'); let s = kenal.get(id); if (s === undefined) for (s = 1; [...kenal.values()].includes(s);) s++;
+        if (s > maks()) { c.send({ t: 'full' }); setTimeout(() => c.close(), 500); return; }
+        kenal.set(id, s); wire(c, s, cb);
       }));
     });
   }
@@ -73,17 +96,25 @@ const Net = (() => {
     // Pembuat room mungkin sedang di WhatsApp mengirim link, jadi coba beberapa kali dulu
     let tries = 0, p = null;
     const dial = () => {
-      if (!p || peer !== p || conn) return;
+      if (!p || peer !== p || nyambung(J.get(0))) return;
       if (p.disconnected && !p.destroyed) p.reconnect();
       const c = p.disconnected ? null : p.connect(PREFIX + code, { reliable: true, serialization: 'json', metadata: { id } }); clearTimeout(timer);
-      timer = setTimeout(() => { if (peer !== p || conn) return; if (beat) dial(); else cb.onError('HP kalian tidak bisa tersambung langsung. Coba salah satu ganti jaringan (WiFi / data seluler), atau pakai hotspot yang sama.'); }, beat ? 4000 : 20000);
-      if (c) c.on('open', () => { if (peer === p && !conn) { clearTimeout(timer); wire(c, cb); } else if (conn !== c) c.close(); });
+      timer = setTimeout(() => { if (peer !== p || nyambung(J.get(0))) return; if (beat) dial(); else cb.onError('HP kalian tidak bisa tersambung langsung. Coba salah satu ganti jaringan (WiFi / data seluler), atau pakai hotspot yang sama.'); }, beat ? 4000 : 20000);
+      if (c) c.on('open', () => { if (peer === p && !nyambung(J.get(0))) { clearTimeout(timer); wire(c, 0, cb); } else c.close(); });
     };
     const onMissing = () => { if (beat) return true; if (++tries >= 10) return false; cb.onWait(); clearTimeout(timer); timer = setTimeout(dial, 3000); return true; };
-    open(null, { ...cb, onMissing }, q => { p = q; redial = ms => { clearTimeout(timer); timer = setTimeout(dial, ms); }; dial(); });
+    open(null, { ...cb, onMissing }, q => { p = q; p.on('connection', c => c.on('open', () => { const s = [...T].find(([, id]) => id === c.peer); if (peer === p && s) wire(c, s[0], cb); else c.close(); })); redial = ms => { clearTimeout(timer); timer = setTimeout(dial, ms); }; dial(); });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && peer && !peer.destroyed && peer.disconnected) peer.reconnect(); });
-  function send(m) { const c = conn; if (c && c.open) { nantikan(() => { if (c.open) c.send(m); }); return true; } return false; }
-  let selang = 0; function gerak(h, g, t, ack, nyawa) { const b = bungkus(h, g, t, ack, nyawa); if (jalur && jalur.readyState === 'open') return kirimGerak(b); if (selang++ % 3 === 0) send({ t: 'gerak', b: [...new Uint8Array(b)] }); }
-  return { host, join, send, gerak, close, cleanCode, bungkus, buka, uji, quiet: () => still, get live() { return !!(conn && conn.open); }, get ping() { return Math.round(rtt); }, get cepat() { return !!(jalur && jalur.readyState === 'open'); }, get siapJam() { return pasti; }, jamLawan: () => kini() + selisih, drop() { if (conn) conn.close(); } };
+  // Jalan ke kursi s: langsung kalau ada dan tidak sedang hening, kalau tidak lewat pembuat room
+  const langsung = s => { const j = J.get(s); return nyambung(j) && (aku === 0 || s === 0 || j.hening < 1.2); }, titip = s => aku > 0 && s > 0 && nyambung(J.get(0));
+  // Tanpa kursi = ke semuanya
+  function send(m, s) { if (s === undefined) { let n = 0; for (const k of new Set([...J.keys(), ...T.keys()])) n += send(m, k) ? 1 : 0; return n > 0; } if (langsung(s)) return kirimPesan(J.get(s), m); return titip(s) && kirimPesan(J.get(0), { t: 'lewat', ke: s, m }); }
+  function gerak(s, h, g, t, ack, nyawa) {
+    const b = bungkus(h, g, t, ack, nyawa), lurus = langsung(s), j = J.get(lurus ? s : 0); if (!lurus && !titip(s)) return; if (siap(j)) { if (lurus) return kirimGerak(j, b); const q = new Uint8Array(b.byteLength + 2); q[0] = 4; q[1] = s; q.set(new Uint8Array(b), 2); return kirimGerak(j, q.buffer); }
+    j.gilir ||= {}; if ((j.gilir[s] = (j.gilir[s] || 0) + 1) % 3 === 0) send({ t: 'gerak', b: [...new Uint8Array(b)] }, s);
+  }
+  const pingKe = s => Math.round(langsung(s) ? J.get(s).rtt : (J.get(0) || { rtt: 0 }).rtt * 2), jam = () => J.get(0) || (aku === 0 ? [...J.values()].find(j => j.pasti) : null);
+  let selisih = 0; const jamLawan = () => { const j = J.get(0); if (j && j.pasti) selisih = j.selisih; return kini() + selisih; };
+  return { host, join, send, gerak, close, lepas, tetangga, langsung, pingKe, cleanCode, bungkus, buka, uji, duduk(s) { aku = s; }, hidup: s => nyambung(J.get(s)), get idku() { return peer ? peer.id : ''; }, get live() { return [...J.values()].some(nyambung); }, get ping() { return Math.max(0, ...[...J.keys()].map(pingKe)); }, get cepat() { return [...J.values()].some(siap); }, get siapJam() { const j = jam(); return !!(j && j.pasti); }, jamLawan, drop(s = [...J.keys()][0]) { const j = J.get(s); if (j) j.conn.close(); } };
 })();

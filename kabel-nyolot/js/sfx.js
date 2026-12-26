@@ -1,11 +1,14 @@
 // Pemutar suara. File-nya ada di audio/ dan dibuat oleh tools/buat-suara.js, kecuali frog.mp3 (dari pemilik game).
 const Sfx = (() => {
-  const VER = '?v=1', FILES = ['click', 'pop', 'cheer', 'frog', 'go', 'low', 'lose', 'win', 'ooh', 'say1', 'say2', 'say3', 'say4', 'tick', 'ting', 'womp', 'yes', 'kabel', 'kait', 'bilah', 'tebas', 'ulti', 'luka', 'luka2', 'gugur', 'lurus', 'bentur', 'klakson', 'kereta', 'kebo', 'seruput', 'padam'];
+  const VER = '?v=1', FILES = ['click', 'pop', 'cheer', 'frog', 'go', 'low', 'lose', 'win', 'ooh', 'say1', 'say2', 'say3', 'say4', 'tick', 'ting', 'womp', 'yes', 'kabel', 'bilah', 'tebas', 'ulti', 'luka', 'luka2', 'gugur', 'lurus', 'bentur', 'klakson', 'kereta', 'kebo', 'seruput', 'padam'];
   // Suara meme: [nama file, tulisannya di chat]. Urutannya jadi nomor pesan (200 + urutan), jadi tambah di belakang saja. Dibuat oleh ../tools/suara-meme.js
   const MEMES = [['boom', 'DUUUM'], ['airhorn', 'TETOT TETOT!'], ['bruh', 'Bruh'], ['tss', 'Ba dum tss'], ['jangkrik', 'Krik krik'], ['biola', 'Biola sedih'], ['salah', 'Tet tot, salah!'], ['dundun', 'Dun dun DUN'], ['scratch', 'Ngiiik'], ['ngorok', 'Groook'], ['jago', 'Kukuruyuuk'], ['wilhelm', 'AAARGH!'], ['kentut', 'Brooot'], ['braam', 'BRAAAM']];
   // Kalimat chat cepat yang punya suara sendiri
   const GAGS = { 'Sa tampung ko': 'boom', 'Ko semua sa tampung': 'boom', 'Sa tampung demii': 'airhorn', 'Loco': 'scratch', 'Hoki kok bangga': 'tss', 'Gua kasih paham': 'braam', 'Bawak latak': 'dundun', 'Surend dek': 'biola', 'Apa coba': 'bruh', 'Ambatukamm': 'wilhelm' };
-  FILES.push(...MEMES.map(m => m[0]));
+  // Kabel menancap: lima suara yang sekeluarga dan sama kerasnya, jadi cocok untuk kabel keberapa pun. Diacak, tapi tidak pernah sama dua kali berturut-turut
+  const KAIT = ['kait', 'kait2', 'kait3', 'kait4', 'kait5']; let kaitLalu = -1;
+  function pilihKait() { let k = Math.floor(Math.random() * (KAIT.length - (kaitLalu >= 0 ? 1 : 0))); if (kaitLalu >= 0 && k >= kaitLalu) k++; kaitLalu = k; return KAIT[k]; }
+  FILES.push(...KAIT, ...MEMES.map(m => m[0]));
   const LOOP = { mus_malam: 256 * 15 / 142 }; // panjang satu putaran (detik); file punya 0,25 detik tambahan di tiap ujung
   const vol = { mus: .5, sfx: .9 }, ready = {}, wait = {};
   let ac = null, master, sfx, mus, duck, muted = false, hidden = false, loop = null, want = '', dec = null, laugh = null, joke = null, calm = 1;
@@ -59,7 +62,7 @@ const Sfx = (() => {
     volumes(m, s, off) { vol.mus = m; vol.sfx = s; muted = off; levels(); },
     // v = keras, makin jauh dari pemain makin pelan
     // Kabel yang diberondong cukup berbunyi 25 kali per detik
-    kabel(v = 1, meleset) { const n = performance.now(); if (n - bunyiKabel < 40) return; bunyiKabel = n; play('kabel', { v: .55 * v, rate: rnd(.94, 1.08) * (meleset ? .82 : 1) }); }, kait(v = 1, n = 1) { play('kait', { v: .7 * v, rate: rnd(.96, 1.04) * (1 + Math.min(6, n - 1) * .045) }); }, gulung(v = 1) { play('kabel', { v: .3 * v, rate: rnd(1.45, 1.6) }); }, putar(v = 1) { play('bilah', { v: .75 * v, rate: rnd(.95, 1.06) }); }, tebas(v = 1) { play('tebas', { v: .5 * v, rate: rnd(.92, 1.12) }); }, ulti(v = 1) { play('ulti', { v: .95 * v }); dip(.5, .5); },
+    kabel(v = 1, meleset) { const n = performance.now(); if (n - bunyiKabel < 40) return; bunyiKabel = n; play('kabel', { v: .55 * v, rate: rnd(.94, 1.08) * (meleset ? .82 : 1) }); }, kait(v = 1) { play(pilihKait(), { v: .7 * v, rate: rnd(.97, 1.03) }); }, gulung(v = 1) { play('kabel', { v: .3 * v, rate: rnd(1.45, 1.6) }); }, putar(v = 1) { play('bilah', { v: .75 * v, rate: rnd(.95, 1.06) }); }, tebas(v = 1) { play('tebas', { v: .5 * v, rate: rnd(.92, 1.12) }); }, ulti(v = 1) { play('ulti', { v: .95 * v }); dip(.5, .5); },
     luka(besar, v = 1) { play(besar ? 'luka2' : 'luka', { v: (besar ? .85 : .5) * v, rate: rnd(.92, 1.08) }); }, gugur() { play('gugur', { v: 1 }); dip(.25, 1); }, lurus(v = 1) { play('lurus', { v: .6 * v }); }, bentur(v = 1) { play('bentur', { v: .6 * v, rate: rnd(.85, 1.1) }); }, tabrak(v = 1) { play('luka2', { v, rate: .7 }); play('bentur', { v, rate: .75 }); }, klakson(n = 'angkot') { if (n === 'odong') { [0, 4, 7, 4].forEach((d, i) => setTimeout(() => play('ting', { v: .55, rate: .8 * 2 ** (d / 12) }), i * 170)); return; } play(n === 'angkot' ? 'klakson' : n, { v: n === 'kereta' ? .75 : .6 }); }, minum(v = 1) { play('seruput', { v: .8 * v }); }, padam() { play('padam', { v: .8 }); }, nyala() { play('padam', { v: .5, rate: 1.5 }); }, kombo(n) { play('ting', { v: .7, rate: 2 ** (Math.min(9, (n - 2) * 2) / 12) }); },
     cheer() { play('cheer', { v: .7 }); }, ooh() { play('ooh', { v: .9 }); }, pop() { play('pop', { v: .6 }); }, ting() { play('ting', { v: .7 }); }, say(p = 1) { play(one('say1', 'say2', 'say3', 'say4'), { rate: p * rnd(.94, 1.08), v: .8 }); }, tick() { play('tick', { v: .5 }); }, low() { play('low', { v: .8 }); }, go() { play('go', { v: .7 }); }, click() { play('click', { rate: rnd(.95, 1.06) }); }, yes() { play('yes', { v: .8 }); }, womp() { play('womp', { v: .7 }); },
     win() { play('win'); dip(.3, 4); }, lose() { play('lose'); dip(.3, 3.5); },

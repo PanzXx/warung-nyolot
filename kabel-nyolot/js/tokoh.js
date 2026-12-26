@@ -1,7 +1,7 @@
 // Pendekar kabel: gambar tiap bagian tubuh, kerangka, dan gerakannya. Digambar menghadap kanan, lalu dicerminkan.
 // Titik nol = telapak kaki, y ke bawah. Sudut lengan dan kaki: 0 = lurus ke bawah, positif = ke depan.
 const Tokoh = (() => {
-  const { TAU, jepit, K } = Aturan, { gr, bulat, kr, lk, INK } = Lukis, S = 3, AW = 2048, AH = 1024;
+  const { TAU, jepit, K } = Aturan, { gr, bulat, kr, lk, INK } = Lukis, S = 3, AW = 2048; let AH = 1024;
   const DAFTAR = [
     { id: 'kawat', nama: 'Neng Kawat', kulit: '#f4c9a4', gelapK: '#c98a68', rambut: '#2a2e55', kilau: '#6f7fd0', gaya: 'bob', baju: '#1fb8aa', bajuG: '#0d5d62', dalam: '#f5efe2', celana: '#2b2f42', sepatu: '#f0a236', syal: '#ff9f2e', pedang: '#66f0ff', mata: '#1c9aa8' },
     { id: 'sling', nama: 'Bang Sling', kulit: '#d79a6c', gelapK: '#9c6040', rambut: '#231a18', kilau: '#6d4c3e', gaya: 'jabrik', baju: '#e8602a', bajuG: '#8e2b16', dalam: '#2a2c3a', celana: '#3a3f58', sepatu: '#e9e4d8', syal: '#3d63e0', pedang: '#ffb347', mata: '#7a3c1c', cowok: 1 },
@@ -50,8 +50,8 @@ const Tokoh = (() => {
     pedang: [34, 92, 14, 8, (c, d) => { kr(c, 10.500, 1, 7, 19, 3, gr(c, 10, 0, 18, 0, '#7a5a3c', '#33241a'), INK, 2); jalur(c, 'M5 20L24 20 22 25 7 25z', gr(c, 0, 20, 0, 25, '#ffe08a', '#b87a1e'), 2); const p = jalur(c, 'M9 25C6 42 8 60 24 88 31 76 31 62 25 54 31 52 29 46 24 44 29 40 25 34 20 25z', gr(c, 6, 30, 30, 46, '#ffffff', '#c3cde2', '#66718f'), 2.200); dalamnya(c, p, () => { c.strokeStyle = d.pedang; c.lineWidth = 6; c.stroke(new Path2D('M8.500 25C5.500 42 7.500 61 24 89')); c.strokeStyle = '#ffffffc0'; c.lineWidth = 1.600; c.stroke(new Path2D('M13 27C11 44 14 60 23 78')); }); for (const [x, y] of [[21, 60], [20, 50]]) lk(c, x, y, 1.900, '#3a425c'); }],
     kuncir: [40, 74, 30, 8, (c, d) => { jalur(c, 'M24 4C36 4 38 14 32 24 26 38 22 50 8 70 4 52 6 38 14 24 16 14 16 6 24 4z', gr(c, 6, 0, 36, 50, d.kilau, d.rambut, d.rambut)); c.strokeStyle = '#ffffff40'; c.lineWidth = 2.500; c.beginPath(); c.moveTo(22, 12); c.quadraticCurveTo(16, 30, 12, 50); c.stroke(); }]
   };
-  // Tiap pemain mendapat separuh atlas (2048x512). Kepala digambar ulang kalau benjolnya bertambah
-  let kv, ck; const uv = [{}, {}], isi = ['', '']; function susun(i, d, benjol) {
+  // Tiap pemain mendapat satu lajur atlas (2048x512); kursi(n) = banyak lajurnya. Kepala digambar ulang kalau benjolnya bertambah
+  let kv, ck; const uv = [{}, {}, {}], isi = ['', '', '']; function kursi(n) { const t = Math.max(2, n) * 512; if (t === AH) return; AH = t; kv = null; isi.fill(''); } function susun(i, d, benjol) {
     const k = d.id + benjol; if (isi[i] === k) return; isi[i] = k; if (!kv) { kv = Lukis.kanvas(AW, AH); ck = kv.getContext('2d'); } const c = ck, y0 = i * 512; c.clearRect(0, y0, AW, 512); let x = 0, y = y0; const tempel = (n, w, h, f) => { const W = w * S + 6, H = h * S + 6; if (x + W > AW) { x = 0; y += 280; } c.save(); c.beginPath(); c.rect(x, y, W, H); c.clip(); c.translate(x + 3, y + 3); c.scale(S, S); f(); c.restore(); uv[i][n] = [(x + 3) / AW, (y + 3) / AH, (x + 3 + w * S) / AW, (y + 3 + h * S) / AH]; x += W; };
     for (let r = 0; r < 4; r++) tempel('kepala' + r, 72, 88, () => { c.translate(0, 19); kepala(c, d, r, benjol); }); for (const n in BAGIAN) tempel(n, BAGIAN[n][0], BAGIAN[n][1], () => (n === 'pedang' && Gaya.BILAH[d.bilah] || BAGIAN[n][4])(c, d)); Gl.pasang('a1', kv, true);
   }
@@ -64,7 +64,7 @@ const Tokoh = (() => {
   const baruRupa = d => ({ d, syal: null, langkah: 0, arah: 1, lean: 0, raut: 0, kedip: 0, silau: 0, sabet: 1 });
   function syal(r, x, y, dt, vx, vy, t) { const n = 9, j = 9.500; if (!r.syal || Math.hypot(r.syal[0].x - x, r.syal[0].y - y) > 400) r.syal = Array.from({ length: n }, (_, i) => ({ x: x - i * j * r.arah, y })); const P = r.syal; P[0].x = x; P[0].y = y; for (let i = 1; i < n; i++) { const a = P[i - 1], b = P[i]; b.x += (-r.arah * 60 + Math.sin(t * 7 + i) * 22) * dt; b.y += (46 + Math.sin(t * 9 + i * .9) * 60) * dt; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (d > j) { b.x = a.x + dx / d * j; b.y = a.y + dy / d * j; } } }
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), W = {}; const warna = h => W[h] || (W[h] = rgb(h));
-  // h = keadaan dari Aturan, r = baruRupa, i = separuh atlas. Mengembalikan letak ujung pedang untuk jejaknya
+  // h = keadaan dari Aturan, r = baruRupa, i = lajur atlas. Mengembalikan letak ujung pedang untuk jejaknya
   function gambar(h, r, i, t, dt, { pantul = false, alfa = 1, naik = 0 } = {}) {
     const U = uv[i]; if (!U.badan) return null; const v = Math.hypot(h.vx, h.vy), terbang = Aturan.terbang(h) || !!h.ulti, jalan = !terbang && v > 40, L = { lapis: 1, lit: .62, ly0: h.y + 6, ly1: h.y + 6 };
     if (!pantul) { const mau = Math.abs(h.vx) > 30 && v > 60 ? Math.sign(h.vx) : Math.abs(Math.cos(h.hadap)) > .15 ? Math.sign(Math.cos(h.hadap)) : r.arah; r.arah = mau || 1; r.langkah += v * dt * .042; let a = Math.atan2(h.vy, h.vx * r.arah); const ln = h.mati ? 1.500 : h.putar > 0 ? .16 : terbang && v > 200 ? jepit((a + Math.PI / 2) * .74, -.1, 2.100) : jalan ? .2 : 0; r.lean += (ln - r.lean) * (1 - Math.exp(-(h.putar > 0 ? 45 : terbang ? 20 : 14) * dt)); }
@@ -80,5 +80,5 @@ const Tokoh = (() => {
     if (r.d.gaya === 'kuncir' && r.d.topi !== 'kunti') pas(B, 'kuncir', -.35 - Math.min(.9, v / 900) + Math.sin(t * 4) * .06, -13, bahu - 34, .95); kaki(-6, P[8], P[9]); kaki(6, P[6], P[7]); pas(B, 'badan', 0, 0, pinggul + 4); pas(B, 'gulungan', -t * (h.kabel.some(k => !k.kendur) ? 22 : 0), -7, pinggul + 1, .8);
     const raut = h.mati ? 3 : r.raut, tol = terbang ? -r.lean * .5 : 0; pas(B, 'kepala' + raut, -tol + Math.sin(t * 2.600 + i * 2) * .02, 1, bahu + 4, .86); lengan(10, bahu, P[0], P[1], P[2]); return { ujung, pinggang: titik(B, -6, pinggul), dada: titik(B, 0, bahu + 14), kepala: titik(B, 2, bahu - 34) };
   }
-  return { DAFTAR, cari, dandan, kujang: BAGIAN.pedang[4], susun, segarkan, potret, baruRupa, gambar, warna };
+  return { DAFTAR, cari, dandan, kujang: BAGIAN.pedang[4], kursi, susun, segarkan, potret, baruRupa, gambar, warna };
 })();
