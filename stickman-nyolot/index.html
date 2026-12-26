@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Stickman Nyolot: duel hero satu lawan satu</title>
+<meta name="description" content="Duel stickman: tiap hero punya senjata, pasif, dan kombo sendiri. Ultinya membuka dunia lain, dan bisa dibatalin kalau jarimu lebih cepat.">
+<!-- pratinjau link, diisi tools/pratinjau.js -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Warung Nyolot">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Stickman Nyolot: jarimu secepat apa?">
+<meta property="og:description" content="Enam hero, enam ulti, satu lawan satu. Buka link ini kalau berani digebuk bot.">
+<meta property="og:image" content="https://panzxx.github.io/warung-nyolot/stickman-nyolot/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /pratinjau -->
+<meta name="theme-color" content="#0d0e14">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Warung Nyolot">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b9b0b4'/%3E%3Cpath d='M4 27 27 4l1 3L8 28z' fill='%23fff'/%3E%3Ccircle cx='15' cy='13' r='7' fill='%230d0e14'/%3E%3Cpath d='M13.500 12.500l4 1M22 11.500' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M9 19c5 2 9 2 13 0l6 4-7 0c-5 2-9 1-12-1z' fill='%23d3182f'/%3E%3C/svg%3E">
+<script src="../datar.js?v=1"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20!%3F%2C.%3A-%27%2F%25%E2%88%9E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-serang" viewBox="0 0 48 48"><path class="p" d="M7 40C15 20 26 9 43 5 38 23 26 35 7 40z"/><path d="M9 45l8-10M12 34l6 6" stroke-width="4"/></symbol>
+  <symbol id="i-hindar" viewBox="0 0 48 48"><path class="p" d="M21 9l21 15-21 15 6-15z"/><path d="M5 16h11M3 24h15M5 32h11"/></symbol>
+  <symbol id="i-tangkis" viewBox="0 0 48 48"><path class="p" d="M24 5l15 6v12c0 10-6 16-15 20C15 39 9 33 9 23V11z"/><path d="M17 31l14-15" stroke="#0d0e14" stroke-width="4"/></symbol>
+  <symbol id="i-lompat" viewBox="0 0 48 48"><path d="M10 25 24 11l14 14M10 38l14-14 14 14" stroke-width="5"/></symbol>
+  <symbol id="i-merah" viewBox="0 0 48 48"><path class="p" d="M31 4c-24 5-31 28-12 40-5-16 1-30 12-40z"/><path class="p" d="M42 9C28 13 23 29 33 38c-1-12 1-20 9-29z"/></symbol>
+  <symbol id="i-emas" viewBox="0 0 48 48"><path class="p" d="M29 3 9 27h13l-5 18 22-26H25z"/></symbol>
+  <symbol id="i-biru" viewBox="0 0 48 48"><path class="p" d="M24 4l9 14h-5c0 12-5 20-16 25 6-7 8-15 8-25h-5z"/><path d="M33 30c2 4 5 7 9 9" stroke-width="4"/></symbol>
+  <symbol id="i-ulti" viewBox="0 0 48 48"><path class="p" d="M24 2l5 15 16-4-12 11 12 11-16-4-5 15-5-15-16 4 12-11L3 13l16 4z"/></symbol>
+  <symbol id="i-jeda" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></symbol>
+  <symbol id="i-balik" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="h-dp" viewBox="0 0 64 64"><path d="M7 59 58 9M57 59 6 9" stroke="#e8eef8" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M20 38 4 33l5 6-6 5 18-1z" fill="#d3182f"/><path d="M19 30 13 17l10 4 2-13 8 9 7-10 3 13 9-3-5 10 4 5-4 3z" fill="#15161c"/><circle cx="33" cy="35" r="15.500" fill="#15161c"/><path d="M18 30c9 5 21 5 30-1l.4 5.500c-9 5.500-21 6-30.600 1.200z" fill="#e8293c"/><path d="M34 40.500l9-2.500-1.500 5-6.500 1z" fill="#fff"/></symbol>
+  <symbol id="h-kt" viewBox="0 0 64 64"><path d="M3 60C26 55 46 44 61 25" stroke="#e8eef8" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M12 32c-4 8-5 14-3 21M15 33c-2 7-2 12 0 17" stroke="#8d63e8" stroke-width="2.500" stroke-linecap="round" fill="none"/><circle cx="34" cy="36" r="14.500" fill="#f1eff8"/><path d="M36 39l9-1.500-1.500 4.500-6.500.5z" fill="#6d42e6"/><path d="M5 32 33 8l27 22C44 38 22 39 5 32z" fill="#c9a257"/><path d="M33 8 22 35.500M33 8l11 26M33 8 12 33.500M33 8l20 24" stroke="#8d6c33" stroke-width="1.500" fill="none"/></symbol>
+  <symbol id="h-tb" viewBox="0 0 64 64"><path d="M4 61 51 14" stroke="#8a6240" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M62 3 46 9l9 9z" fill="#e8eef8"/><path d="M45 14l6 6" stroke="#e6c069" stroke-width="3.500" stroke-linecap="round"/><path d="M27 20C13 15 4 25 3 45c5-10 12-15 22-15z" fill="#0c2227"/><circle cx="26" cy="18" r="5.500" fill="#0c2227"/><path d="M21 21.500l9-3 1.500 4-9 3z" fill="#2fd3a9"/><circle cx="33" cy="37" r="15" fill="#0c2227"/><path d="M18.500 41c9 3 20 2 29.300-2-1 8-7.500 13-14.800 13-7.500 0-13-4.500-14.500-11z" fill="#2fd3a9"/><path d="M35 35.500l10-2.500-2 5.500-7 1z" fill="#dffff5"/></symbol>
+  <symbol id="h-kp" viewBox="0 0 64 64"><path d="M60 61 13 14" stroke="#8a6240" stroke-width="4.500" stroke-linecap="round" fill="none"/><path d="M1 27C-1 12 10 0 26 2l-2.500 13L15 23z" fill="#e8eef8"/><path d="M24 30C15 28 12 21 14 13c4 6 9 8.500 15 9.500z" fill="#f2e8d0"/><path d="M45 26c8-1 13.500-7 13-17-4 5.500-9 7-15.500 8.500z" fill="#f2e8d0"/><circle cx="35" cy="39" r="15" fill="#2b1c13"/><path d="M19.500 38a15.500 16.500 0 0 1 31 0z" fill="#aaa69c"/><path d="M33 21.600h4V38h-4z" fill="#e3b22c"/><path d="M18.500 35.500h33V40h-33z" fill="#e3b22c"/><path d="M37 43l10-1.500-2 4.500-7 .8z" fill="#ffd95a"/></symbol>
+  <symbol id="h-tj" viewBox="0 0 64 64"><path d="M20 24 3 36l8 .5L8 45l15-15z" fill="#a82565"/><path d="M22 23C8 24 2 14 6 5c10 0 17 7 16 18zM22 23C20 11 27 3 38 3c2 10-5 19-16 20z" fill="#ff86bf" stroke="#2c0a1b" stroke-width="2.500" stroke-linejoin="round"/><circle cx="31" cy="38" r="14.500" fill="#2c0a1b"/><circle cx="22.500" cy="23.500" r="4.500" fill="#d23c84"/><path d="M33 36l10-2-2 5-7 .8z" fill="#fff"/><path d="M43 43h13c4 0 6 2.500 6 6v6c0 4-2.500 6.500-6.500 6.500H45c-4 0-6-2.500-6-6V48c0-3 1.500-5 4-5z" fill="#ff86bf" stroke="#2c0a1b" stroke-width="2.500"/><path d="M47 43v7M52 43v7M57 44v6M39.500 54.500h22" stroke="#ffd3e8" stroke-width="2" fill="none"/></symbol>
+  <symbol id="h-sb" viewBox="0 0 64 64"><path d="M61 61 53 23" stroke="#8a6240" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M59 23C58 9 45 1 28 5c12 1 19 8 21 20z" fill="#e8f8ea"/><path d="M3 9c9 5 14 4 22 5 14 1 24 12 23 26-1 13-9 20-20 20C13 60 7 47 10 34c1-7 0-15-7-25z" fill="#1d4426"/><path d="M27 24c12-2 19 6 18 17-1 9-6 14-14 14 2-9 0-20-4-31z" fill="#0a110b"/><path d="M27 24c12-2 19 6 18 17" stroke="#a8e234" stroke-width="2.500" stroke-linecap="round" fill="none"/><path d="M33 38l9-2.500-1.500 5-6.500 1z" fill="#d6ff57"/><path d="M4 60a3 3 0 1 0 .1 0M11 55a3 3 0 1 0 .1 0" stroke="#cfe0d2" stroke-width="2" fill="none"/></symbol>
+</defs></svg>
+<canvas id="layar" aria-label="Arena duel"></canvas>
+
+<div id="hud" hidden>
+  <div class="sisi kiri" id="s0"><div class="darah"><i class="luka"></i><i class="isi"></i></div><div class="tahan"><i></i></div><div class="ulti"><i></i></div><div class="ket"><b class="nama"></b><span class="senjata"></span><span class="ronde"><i></i><i></i><i></i></span></div></div>
+  <button type="button" id="waktu" aria-label="Jeda"><b>90</b><svg class="ik"><use href="#i-jeda"/></svg></button>
+  <div class="sisi kanan" id="s1"><div class="darah"><i class="luka"></i><i class="isi"></i></div><div class="tahan"><i></i></div><div class="ulti"><i></i></div><div class="ket"><b class="nama"></b><span class="senjata"></span><span class="ronde"><i></i><i></i><i></i></span></div></div>
+  <div class="kombo" id="k0"><b>0</b><span>kena</span><em></em></div><div class="kombo kanan" id="k1"><b>0</b><span>kena</span><em></em></div>
+  <div class="cap" id="c0"></div><div class="cap" id="c1"></div>
+  <div class="balon" id="b0" hidden></div><div class="balon" id="b1" hidden></div>
+  <div id="pita"><div><small></small><b></b></div></div>
+  <div id="pesan" role="status"><b></b></div>
+  <div id="petunjuk" hidden><svg><use/></svg><kbd></kbd><span></span></div>
+  <button type="button" id="lawan-latihan" hidden></button>
+  <div id="adu" hidden><b></b><div class="bar"><i></i><i></i><s></s></div><div class="sisa"><i></i></div></div>
+  <div id="t-adu" hidden><kbd>J</kbd><b></b></div>
+</div>
+
+<div id="tombol" hidden>
+  <div id="area"></div><div id="stik"><i></i></div>
+  <div id="kanan">
+    <button type="button" id="t-serang" data-bit="16" aria-label="Serang"><svg><use href="#i-serang"/></svg><kbd>J</kbd></button>
+    <button type="button" id="t-hindar" data-bit="32" aria-label="Hindar"><svg><use href="#i-hindar"/></svg><s></s><s></s><s></s><kbd>K</kbd></button>
+    <button type="button" id="t-tangkis" data-bit="64" aria-label="Tangkis, tahan untuk bertahan"><svg><use href="#i-tangkis"/></svg><kbd>L</kbd></button>
+    <button type="button" id="t-lompat" data-bit="2048" aria-label="Lompat"><svg><use href="#i-lompat"/></svg><kbd>W</kbd></button>
+    <button type="button" id="t-merah" class="bola" data-bit="128"><svg><use href="#i-merah"/></svg><s></s><s></s><s></s><kbd>U</kbd></button>
+    <button type="button" id="t-emas" class="bola" data-bit="256"><svg><use href="#i-emas"/></svg><s></s><s></s><s></s><kbd>I</kbd></button>
+    <button type="button" id="t-biru" class="bola" data-bit="512"><svg><use href="#i-biru"/></svg><s></s><s></s><s></s><kbd>O</kbd></button>
+    <button type="button" id="t-ulti" data-bit="1024" aria-label="Ulti"><svg><use href="#i-ulti"/></svg><kbd>P</kbd></button>
+  </div>
+</div>
+
+<main id="menu" class="lembar">
+  <h1 aria-label="Stickman Nyolot"><span data-t="STICKMAN"></span><span data-t="NYOLOT"></span></h1>
+  <nav>
+    <button type="button" class="bilah utama" data-ke="pilih">Lawan bot</button>
+    <button type="button" class="bilah" data-ke="latihan">Latihan</button>
+    <button type="button" class="bilah" data-ke="cara">Cara main</button>
+    <button type="button" class="bilah" data-ke="setelan">Setelan</button>
+  </nav>
+  <a class="more" href="../"><svg class="ik"><use href="#i-game"/></svg>Semua game</a>
+</main>
+
+<section id="pilih" class="lembar" hidden>
+  <header><button type="button" class="balik" data-ke="menu" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Pilih hero</h2></header>
+  <div id="hero" role="radiogroup" aria-label="Hero"></div>
+  <div id="info">
+    <h3></h3><p class="sifat"></p>
+    <p class="pasif"><b></b> <span></span></p>
+    <ul><li class="merah"><svg><use href="#i-merah"/></svg><span></span></li><li class="emas"><svg><use href="#i-emas"/></svg><span></span></li><li class="biru"><svg><use href="#i-biru"/></svg><span></span></li><li class="u"><svg><use href="#i-ulti"/></svg><span></span></li></ul>
+  </div>
+  <div id="musuh"><p></p><div class="lawan4" role="radiogroup" aria-label="Lawan"></div><button type="button" class="bilah utama" id="gas">Mulai duel</button></div>
+</section>
+
+<section id="cara" class="lembar lebar" hidden>
+  <header><button type="button" class="balik" data-ke="menu" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header>
+  <dl>
+    <div><dt><svg><use href="#i-serang"/></svg>Serang</dt><dd>Ketuk terus: makin lama kombonya makin gila, sampai teleport. Ditahan, lawannya keangkat. Berhenti sebentar di tengah, lanjutannya beda.</dd></div>
+    <div><dt><svg><use href="#i-tangkis"/></svg>Tangkis</dt><dd>Pencet pas mau kena, senjata lawan mental. Kalau ditahan jadi bertahan biasa, tapi bisa jebol.</dd></div>
+    <div><dt><svg><use href="#i-hindar"/></svg>Hindar</dt><dd>Lolos di detik terakhir bikin lawan melambat, dan jurusmu berikutnya langsung versi kuat.</dd></div>
+    <div><dt class="tiga"><svg><use href="#i-merah"/></svg><svg><use href="#i-emas"/></svg><svg><use href="#i-biru"/></svg>Jurus</dt><dd>Tiap pukulan yang kena mengisi bola. Satu bola sudah bisa dipakai, tiga bola sewarna jadi versi kuat.</dd></div>
+    <div><dt class="u"><svg><use href="#i-ulti"/></svg>Ulti</dt><dd>Penuh dari memukul, dipukul, dan menangkis. Kalau kena, kalian adu cepat ketuk: yang diserang bisa ngebatalin.</dd></div>
+    <div class="laptop"><dt>Laptop</dt><dd><kbd>A</kbd><kbd>D</kbd> gerak <kbd>W</kbd> lompat <kbd>J</kbd> serang <kbd>K</kbd> hindar <kbd>L</kbd> tangkis <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd> jurus <kbd>P</kbd> ulti</dd></div>
+  </dl>
+</section>
+
+<section id="setelan" class="lembar lebar" hidden>
+  <header><button type="button" class="balik" data-ke="menu" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header>
+  <div class="dua"><div>
+    <label class="geser">Suara<input type="range" min="0" max="100" id="v-sfx"></label>
+    <label class="geser">Musik<input type="range" min="0" max="100" id="v-mus"></label>
+    <label class="cek"><input type="checkbox" id="v-tenang"><i></i><span>Kurangi guncangan dan kilatan</span></label>
+    <label class="cek"><input type="checkbox" id="v-tahan"><i></i><span>Adu ulti: cukup tahan, tidak usah ngetuk</span></label>
+    <label class="cek"><input type="checkbox" id="v-singkat"><i></i><span>Percepat adegan ulti yang sudah pernah dilihat</span></label>
+  </div><div>
+    <h3>Grafis</h3><div class="ruas" id="g-mode" role="radiogroup" aria-label="Grafis"></div><p id="g-ket"></p><div id="g-opsi"></div>
+  </div></div>
+</section>
+
+<section id="jeda" class="tengah" hidden><div><h2>Dijeda</h2><button type="button" class="bilah utama" id="lanjut">Lanjut</button><button type="button" class="bilah" id="ulang">Ulang dari awal</button><button type="button" class="bilah" id="keluar">Keluar ke menu</button></div></section>
+
+<section id="hasil" class="tengah" hidden><div><h2></h2><dl><div><dt>Kombo terpanjang</dt><dd id="h-kombo"></dd></div><div><dt>Tangkisan</dt><dd id="h-tangkis"></dd></div><div><dt>Hindaran sempurna</dt><dd id="h-sakti"></dd></div></dl><button type="button" class="bilah utama" id="lagi">Sekali lagi</button><button type="button" class="bilah" id="ganti">Ganti hero atau lawan</button><button type="button" class="bilah" id="pulang">Menu</button></div></section>
+
+<div id="muat"><i></i><p>Mengasah senjata</p></div>
+
+<script src="../jaga.js?v=2" data-dir="stickman-nyolot" defer></script>
+<script src="../ejek.js?v=2" defer></script>
+<script src="js/jurus.js?v=1" defer></script>
+<script src="js/tarung.js?v=1" defer></script>
+<script src="js/bot.js?v=1" defer></script>
+<script src="js/pose.js?v=1" defer></script>
+<script src="js/gl.js?v=1" defer></script>
+<script src="js/latar.js?v=1" defer></script>
+<script src="js/grafis.js?v=1" defer></script>
+<script src="js/gambar.js?v=1" defer></script>
+<script src="js/efek.js?v=1" defer></script>
+<script src="js/hero-tb.js?v=1" defer></script>
+<script src="js/hero-kp.js?v=1" defer></script>
+<script src="js/hero-tj.js?v=1" defer></script>
+<script src="js/hero-sb.js?v=1" defer></script>
+<script src="js/sosok.js?v=1" defer></script>
+<script src="js/panggung.js?v=1" defer></script>
+<script src="js/sahut.js?v=1" defer></script>
+<script src="js/sfx.js?v=1" defer></script>
+<script src="js/tombol.js?v=1" defer></script>
+<script src="js/hud.js?v=1" defer></script>
+<script src="js/utama.js?v=1" defer></script>
+<script src="../layar.js?v=4" data-putar defer></script>
+<script src="../akun.js?v=6" data-game="stickman-nyolot" defer></script>
+<script src="../sosial.js?v=2" data-dir="stickman-nyolot" defer></script>
+</body>
+</html>

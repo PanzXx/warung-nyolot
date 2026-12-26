@@ -9,4 +9,5 @@ const GAMES = [
   { dir: 'ular-tangga', save: 'ular-nyolot', name: 'Ular Tangga Nyolot', line: 'Tinggal selangkah lagi menang, eh temanmu kirim ular. Keluarnya lewat ekor, bonus benjol.', info: 'Lawan bot atau teman, 2 sampai 4 pemain' },
   { dir: 'kabel-nyolot', save: 'kabel-nyolot', name: 'Kabel Nyolot', line: 'Tembak kabel ke tiang, terbang lewat warung, temanmu yang kena gesek. Kadang ditabrak angkot duluan.', info: 'Empat arena, ada hutan tiga jalur yang luas, plus kostum dan kabel aneh-aneh' },
   { dir: 'balap-nyolot', save: 'balap-nyolot', name: 'Balap Nyolot', line: 'Seribu kilometer per jam, nyerempet tiang biar boost-nya keisi. Awas emak-emak sein kiri belok kanan.', info: 'Balapan pesawat 3D, tiga lintasan, lawan bot atau teman sampai 4 orang' },
+  { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Stickman Nyolot', line: 'Ultinya sudah megah, dunianya sudah pindah, eh dibatalin gara-gara jarimu kalah cepat.', info: 'Duel enam hero, tiap hero beda senjata dan ulti, lawan bot empat tingkat' },
 ];
