@@ -36,7 +36,7 @@ const Gambar = (() => {
   }
   function siap(kanvas, namaTema = 'senja') {
     cv = kanvas; g = GL.mulai(kanvas); if (!g) return false; g.disable(g.DEPTH_TEST); g.disable(g.CULL_FACE); 
-    for (const n of ['bentuk', 'pita', 'butir', 'latar', 'bingkai', 'turun', 'naik', 'riak', 'akhir', 'dunia1', 'dunia2', 'dunia3', 'dunia4', 'dunia5', 'dunia6', 'dunia7', 'dunia8', 'dunia9', 'dunia10', 'naga', 'kaca', 'bikinDerau', 'bikinAtlas0', 'bikinAtlas1', 'bikinAtlas2', 'bikinAtlas3', 'bikinJauh']) P[n] = GL.buatProgram(n);
+    for (const n of ['bentuk', 'pita', 'butir', 'latar', 'bingkai', 'turun', 'naik', 'riak', 'akhir', 'dunia1', 'dunia2', 'dunia3', 'dunia4', 'dunia5', 'dunia6', 'dunia7', 'dunia8', 'dunia9', 'dunia10', 'naga', 'kaca', 'tutup', 'bikinDerau', 'bikinAtlas0', 'bikinAtlas1', 'bikinAtlas2', 'bikinAtlas3', 'bikinJauh']) P[n] = GL.buatProgram(n);
     panggang = (n, l, t, o, isi) => { const k = GL.kanvas(l, t, o); [].concat(n).forEach((m, i, S) => { g.viewport(0, 0, l, t); if (S.length > 1) { g.enable(g.SCISSOR_TEST); g.scissor(0, t / S.length * i, l, t / S.length); } g.useProgram(P[m].p); if (isi) isi(P[m]); GL.layarPenuh(); }); g.disable(g.SCISSOR_TEST); g.bindTexture(g.TEXTURE_2D, k.t); g.generateMipmap(g.TEXTURE_2D); g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(k.f); return k.t; };
     g.disable(g.BLEND); T.derau = panggang('bikinDerau', 512, 512, { mip: 1, ulang: 1 }); T.atlas = panggang([0, 1, 2, 3].map(i => 'bikinAtlas' + i), 1024, 1024, { mip: 1 });
     arena(namaTema);
@@ -57,10 +57,15 @@ const Gambar = (() => {
     for (let i = 0; i < J.length - 1; i++) for (let k = 0; k < M; k++) { const n = (k + 1) % M, a = titik[i][k], b = titik[i][n], c = titik[i + 1][k], d = titik[i + 1][n]; if (i) segitiga(a, b, c); segitiga(i ? b : a, c, d); } const f = new Float32Array(X); kaca.n = f.length / 10; g.bindBuffer(g.ARRAY_BUFFER, kaca.vb); g.bufferData(g.ARRAY_BUFFER, f, g.STATIC_DRAW);
   }
   // Dipanggil sekali: layar di akhir gambar berikutnya difoto, retak selama `tahan` langkah, lalu berhamburan. x, y = 0..1 dari kiri bawah
-  function pecahkan(x, y, c = [.8, .9, 1.1], tahan = 9) { kaca.minta = { x: Math.min(.9, Math.max(.1, x)), y: Math.min(.85, Math.max(.15, y)), c, tahan }; }
+  // cara = { mode, lama, arah, kuat }: hilangnya lewat shader S.tutup, bukan berhamburan. mode 0 = kaca
+  function pecahkan(x, y, c = [.8, .9, 1.1], tahan = 9, cara) { kaca.minta = { x: Math.min(.9, Math.max(.1, x)), y: Math.min(.85, Math.max(.15, y)), c, tahan, mode: 0, ...cara }; }
   function serpihanKaca(dt) {
-    if (kaca.minta) { Object.assign(kaca, kaca.minta); kaca.minta = null; kaca.umur = 0; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, kaca.t); g.copyTexImage2D(g.TEXTURE_2D, 0, g.RGB, 0, 0, LW, LH, 0); potongKaca(); return; } if (kaca.umur < 0) return; kaca.umur += dt; const u = Math.max(0, kaca.umur - kaca.tahan) / 60 * 1.7; if (u > 1.75) { kaca.umur = -1; return; }
+    if (kaca.minta) { Object.assign(kaca, kaca.minta); kaca.minta = null; kaca.umur = 0; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, kaca.t); g.copyTexImage2D(g.TEXTURE_2D, 0, g.RGB, 0, 0, LW, LH, 0); if (!kaca.mode) potongKaca(); return; } if (kaca.umur < 0) return; kaca.umur += dt; if (kaca.mode) { hilang(); return; } const u = Math.max(0, kaca.umur - kaca.tahan) / 60 * 1.7; if (u > 1.75) { kaca.umur = -1; return; }
     const p = P.kaca; g.useProgram(p.p); GL.pasang(p, 0, kaca.t, 'foto'); g.uniform1f(p.u.u, u); g.uniform1f(p.u.asp, LW / LH); g.uniform2f(p.u.pusat, kaca.x, kaca.y); g.uniform1f(p.u.retak, kaca.umur / kaca.tahan * 1.5 + .06); g.uniform3fv(p.u.warna, kaca.c); g.enable(g.BLEND); g.blendEquation(g.FUNC_ADD); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.bindVertexArray(kaca.vao); g.drawArrays(g.TRIANGLES, 0, kaca.n); g.disable(g.BLEND);
+  }
+  function hilang() {
+    const t = Math.max(0, kaca.umur - kaca.tahan) / 60; if (t > kaca.lama) { kaca.umur = -1; return; } const p = P.tutup; g.useProgram(p.p); GL.pasang(p, 0, kaca.t, 'foto'); GL.pasang(p, 1, T.derau, 'derau'); g.uniform1i(p.u.mode, kaca.mode); g.uniform1f(p.u.asp, LW / LH); g.uniform1f(p.u.h, Math.min(1, kaca.umur / kaca.tahan)); g.uniform1f(p.u.t, t); g.uniform1f(p.u.arah, kaca.arah); g.uniform1f(p.u.kuat, kaca.kuat); g.uniform2f(p.u.pusat, kaca.x, kaca.y);
+    g.enable(g.BLEND); g.blendEquation(g.FUNC_ADD); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); GL.layarPenuh(); g.disable(g.BLEND);
   }
 
   // Bingkai komik: [latar, sosok, efek, garis memancar]. 0 = kena telak (terang), 1 = tangkis dan adu (gelap)
@@ -69,6 +74,8 @@ const Gambar = (() => {
   // ---------- satu bingkai ----------
   // K = { x, y, w, h, miring }, fx = lihat Panggung.fx
   function lukis(K, fx, waktu, dt = 1) {
+    // Selama ditahan, foto dunianya menutup seluruh layar (kecuali gelang yang mengecil), jadi arenanya tidak usah digambar
+    if (kaca.mode && kaca.mode !== 4 && !kaca.minta && kaca.umur >= 0 && kaca.umur + dt < kaca.tahan) { g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, LW, LH); serpihanKaca(dt); return; }
     const kam = [K.x, K.y, 2 / K.w, 2 / K.h], cs = Math.cos(K.miring), sn = Math.sin(K.miring), px = K.w / W, hor = tinggiKaki(K), kamera = p => { g.useProgram(p.p); g.uniform4fv(p.u.kam, kam); g.uniform2f(p.u.put, cs, sn); };
     const komik = fx.bingkai > 0 ? KOMIK[fx.bingkai > 1 ? 1 : 0] : null, datar = (p, i) => { g.useProgram(p.p); g.uniform4fv(p.u.datar, komik ? [...komik[i], 1] : [0, 0, 0, 0]); };
     g.bindFramebuffer(g.FRAMEBUFFER, A.f); g.viewport(0, 0, W, H); g.disable(g.BLEND); let p; if (komik) { p = P.bingkai; g.useProgram(p.p); GL.pasang(p, 0, T.derau, 'derau'); g.uniform4f(p.u.pusat, fx.kx * .5 + .5, fx.ky * .5 + .5, W / H, fx.benih || 0); g.uniform3fv(p.u.dasar, komik[0]); g.uniform3fv(p.u.garis, komik[3]); GL.layarPenuh(); } else { const D = fx.dunia, ada = D.jenis > 0 && D.buka > .001; if (!ada || D.buka < 1) { p = P.latar; kamera(p); GL.pasang(p, 0, T.jauh, 'jauh'); GL.pasang(p, 1, T.tengah, 'tengah'); GL.pasang(p, 2, T.derau, 'derau'); for (const n of ['atas', 'antara', 'bawah', 'dasarA', 'dasarB', 'kabut']) g.uniform3fv(p.u[n], tema.L ? tema.L[n] : (tema.L = Object.fromEntries(['atas', 'antara', 'bawah', 'dasarA', 'dasarB', 'kabut'].map(k => [k, Latar.lin(tema[k])])))[n]);
