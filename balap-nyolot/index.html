@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Supersonik, Panji Arcade</title>
-<meta name="description" content="Balapan pesawat rendah di gurun, ngarai, dan rimba. Lawan bot atau teman langsung dari HP ke HP.">
+<meta name="description" content="Balapan pesawat rendah di enam medan. Rebut balon tanda tanya, kerjain lawan. Lawan bot atau teman langsung dari HP ke HP.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Panji Arcade">
@@ -24,7 +24,7 @@
 <script src="../datar.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Bungee&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -63,13 +63,15 @@
   <div id="tengah"><div id="bagian"></div><div id="garis"></div><div id="ronde"></div></div>
   <div id="kanan"><div id="jam">00:00.00</div><div id="belah"></div><div class="alat"><span id="ping"><svg class="ik"><use href="#i-sinyal"/></svg><i></i></span><button class="bulat" id="btn-chat" type="button" aria-label="Chat dan emote"><svg class="ik"><use href="#i-chat"/></svg></button><button class="bulat" id="btn-menu" type="button" aria-label="Jeda"><svg class="ik"><use href="#i-jeda"/></svg></button></div></div>
   <div id="kabar" role="status"></div>
+  <div id="awas" role="alert" hidden><b></b><small></small></div>
   <div id="tutor" hidden></div>
   <div id="panel"><div id="laju"><b>0</b><small>km/jam</small></div><div class="ukur" id="energi"><em>BOOST</em><u><i></i></u></div><div class="ukur" id="bodi"><em>BODI</em><u><i></i></u></div></div>
   <div id="panah" aria-hidden="true"><span id="p-kiri"><svg class="ik"><use href="#i-panah"/></svg></span><span id="p-kanan"><svg class="ik"><use href="#i-panah"/></svg></span></div>
   <button id="b-rem" class="pedal" type="button" aria-label="Rem"><svg class="ik"><use href="#i-rem"/></svg></button>
+  <button id="b-skill" type="button" aria-label="Belum punya skill"></button>
   <button id="b-boost" class="pedal" type="button" aria-label="Boost, tahan"><svg class="ik"><use href="#i-api"/></svg></button>
 </div>
-<div id="kilat"></div><div id="sarung" hidden></div><div id="fps" hidden></div>
+<div id="kilat"></div><div id="sarung" hidden></div><div id="tinta" hidden></div><div id="fps" hidden></div>
 <div id="boom" role="status"></div><div id="balon"></div>
 <div id="sinyal" role="alert" hidden><b>Sinyal tuan room hilang</b><small>Kamu tetap jalan, lawan digambar kira-kira</small></div>
 <div id="muat" hidden><div><small></small><b></b><u><i></i></u></div></div>
@@ -94,8 +96,8 @@
   <section id="s-garasi" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Garasi</h2><input class="nama" id="nama1" aria-label="Nama kamu" maxlength="14" autocomplete="nickname" spellcheck="false"></header><div id="lemari" class="kaca"><div class="tab" id="rak"></div><div id="rak-isi"></div></div><p id="pamer" role="status"><b></b><small></small></p></section>
   <section id="s-set" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div class="kaca lebar"><label class="geser"><svg class="ik"><use href="#i-musik"/></svg><span>Musik</span><input type="range" id="v-mus" min="0" max="100" step="5"></label><label class="geser"><svg class="ik"><use href="#i-suara"/></svg><span>Efek</span><input type="range" id="v-sfx" min="0" max="100" step="5"></label><div class="baris"><button class="btn" id="bisu" type="button"></button><button class="btn utama" id="ke-grafis" type="button"><svg class="ik"><use href="#i-layar"/></svg>Grafis</button></div><div id="nyaman"></div></div></section>
   <section id="s-grafis" hidden><header><button class="bulat" id="g-balik" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Grafis</h2></header><div id="g-panel" class="kaca"><div id="g-mode" class="tab" role="group" aria-label="Tingkat grafis"></div><p id="g-ket" role="status"></p><div id="g-opsi"></div></div></section>
-  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kaca"><h3>Kendalinya</h3><dl><dt>Belok</dt><dd>Tahan panah kiri atau kanan. Diketuk = geser dikit. Laptop: A D atau panah.</dd><dt>Gas</dt><dd>Otomatis. Kamu tinggal takut.</dd><dt>Kombo</dt><dd>Makin mepet rintangan makin banyak boost. Nyerempet lagi sebelum 3 detik = kombo.</dd><dt>Boost</dt><dd>Tahan tombol api. Laptop: spasi. Lebih kencang kalau dinyalakan waktu penuh.</dd><dt>Rem</dt><dd>Buat tikungan tajam, beloknya jadi lebih nurut. Laptop: S.</dd></dl></div>
-    <div class="kaca"><h3>Isi boost</h3><ul><li><b>Nyerempet</b> rintangan tanpa nabrak: langsung +15%.</li><li><b>Panah biru</b> di tanah: ngisi terus selama kamu di atasnya.</li><li><b>Nempel di belakang lawan</b>: ngisi, dan lajumu ikut naik.</li><li><b>Start mulus</b>: pencet boost pas hitungan mau habis. Kecepetan, mesinnya batuk.</li></ul><h3>Awas</h3><ul><li>Bodi habis = meledak, hilang 2 detik.</li><li>Emak sein kiri belok kanan. Ayam nyebrang. Jemuran nutupin mata.</li></ul></div></div></section>
+  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kaca"><h3>Kendalinya</h3><dl><dt>Belok</dt><dd>Tahan panah kiri atau kanan. Diketuk = geser dikit. Laptop: A D atau panah.</dd><dt>Gas</dt><dd>Otomatis. Kamu tinggal takut.</dd><dt>Kombo</dt><dd>Makin mepet rintangan makin banyak boost. Nyerempet lagi sebelum 3 detik = kombo.</dd><dt>Boost</dt><dd>Tahan tombol api. Laptop: spasi. Lebih kencang kalau dinyalakan waktu penuh.</dd><dt>Rem</dt><dd>Buat tikungan tajam, beloknya jadi lebih nurut. Laptop: S.</dd><dt>Skill</dt><dd>Tabrak balon tanda tanya, lalu tekan tombol bulat di atas boost. Laptop: E.</dd></dl></div>
+    <div class="kaca"><h3>Isi boost</h3><ul><li><b>Nyerempet</b> rintangan tanpa nabrak: langsung +15%.</li><li><b>Panah biru</b> di tanah: ngisi terus selama kamu di atasnya.</li><li><b>Nempel di belakang lawan</b>: ngisi, dan lajumu ikut naik.</li><li><b>Start mulus</b>: pencet boost pas hitungan mau habis. Kecepetan, mesinnya batuk.</li></ul><h3>Isi balon</h3><ul id="isi-balon"></ul><h3>Awas</h3><ul><li>Bodi habis = meledak, hilang 2 detik.</li><li>Emak sein kiri belok kanan. Ayam nyebrang. Jemuran nutupin mata.</li></ul></div></div></section>
 </main>
 <div id="hasil" class="tirai" hidden><div class="kaca"><h2></h2><ol id="h-daftar"></ol><p id="h-info"></p><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
 <div id="gagal" class="tirai" hidden><div class="kaca"><h2>Gambarnya gagal dibuka</h2><p>Game ini butuh WebGL 2 dan internet waktu pertama dibuka. Muat ulang halaman, atau coba Chrome dan Safari terbaru.</p><button class="btn utama" type="button" onclick="location.reload()">Muat ulang</button><a class="btn" href="../">Pilih game lain</a></div></div>
@@ -105,28 +107,32 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="lib/three.min.js?v=1" defer></script>
 <script src="js/grafis.js?v=1" defer></script>
-<script src="js/lintasan.js?v=1" defer></script>
-<script src="js/aturan.js?v=1" defer></script>
+<script src="js/lintasan.js?v=2" defer></script>
+<script src="js/aturan.js?v=2" defer></script>
 <script src="js/setir.js?v=1" defer></script>
-<script src="js/bot.js?v=1" defer></script>
+<script src="js/bot.js?v=2" defer></script>
 <script src="js/gl.js?v=1" defer></script>
-<script src="js/alam.js?v=2" defer></script>
+<script src="js/alam.js?v=3" defer></script>
 <script src="js/tema-senja.js?v=1" defer></script>
 <script src="js/tema-ngarai.js?v=1" defer></script>
 <script src="js/tema-rimba.js?v=1" defer></script>
-<script src="js/pesawat.js?v=1" defer></script>
+<script src="js/tema-pantai.js?v=1" defer></script>
+<script src="js/tema-beku.js?v=1" defer></script>
+<script src="js/tema-lahar.js?v=1" defer></script>
+<script src="js/pesawat.js?v=2" defer></script>
 <script src="js/efek.js?v=1" defer></script>
-<script src="js/panggung.js?v=1" defer></script>
+<script src="js/panggung.js?v=2" defer></script>
 <script src="js/muka.js?v=2" defer></script>
-<script src="js/gaya.js?v=1" defer></script>
-<script src="js/kata.js?v=1" defer></script>
-<script src="js/sfx.js?v=1" defer></script>
-<script src="js/net.js?v=1" defer></script>
-<script src="js/kontrol.js?v=1" defer></script>
-<script src="js/bayang.js?v=1" defer></script>
+<script src="js/gaya.js?v=2" defer></script>
+<script src="js/kata.js?v=2" defer></script>
+<script src="js/sfx.js?v=2" defer></script>
+<script src="js/net.js?v=2" defer></script>
+<script src="js/kontrol.js?v=2" defer></script>
+<script src="js/bayang.js?v=2" defer></script>
 <script src="js/gangguan.js?v=1" defer></script>
-<script src="js/main.js?v=1" defer></script>
-<script src="js/menu.js?v=2" defer></script>
+<script src="js/kejutan.js?v=1" defer></script>
+<script src="js/main.js?v=2" defer></script>
+<script src="js/menu.js?v=3" defer></script>
 <script src="../layar.js?v=5" data-putar defer></script>
 <script src="../akun.js?v=7" data-game="balap-nyolot" defer></script>
 <script src="../sosial.js?v=3" data-dir="balap-nyolot" defer></script>

@@ -21,6 +21,15 @@ const Lintasan = (() => {
     { id: 'rimba', nama: 'Rimba Basah', ket: 'Banjir, akar, candi, nyamuk', petak: 27, putaran: 3, benih: 37, tepi: 9, naik: 5,
       titik: [[-10.5, 0.0, 0], [-11.5, 4.4, 0], [-9.8, 9.9, -1], [-3.4, 12.1, 1], [2.6, 9.2, 4], [5.9, 5.9, 6], [9.7, 3.7, 3], [14.2, 0.0, 0], [14.4, -5.6, -2], [8.7, -8.8, -1], [2.2, -7.8, 2], [-2.1, -7.4, 3], [-7.8, -7.8, 1], [-12.4, -4.8, 0]],
       bagian: [[0, 'Garis Start'], [560, 'Lorong Akar'], [1480, 'Rawa Becek'], [2380, 'Candi Hilang'], [3400, 'Pohon Simbah'], [4300, 'Kampung Panggung'], [5250, 'Curug Tujuh'], [6150, 'Pulang Kampung']], lebar: (s, n) => 35 + 7 * n },
+    { id: 'pantai', nama: 'Pantai Santuy', ket: 'Liburan, tapi dikejar rudal', petak: 27, putaran: 3, benih: 53, tepi: 8, naik: 4,
+      titik: [[0, 0, 1], [0, 5, 1], [2, 9.5, 2], [6.5, 11.5, 4], [10, 9.8, 5], [13.5, 11, 3], [17.4, 9.8, 1], [18.6, 5.5, 0], [16.4, 1.5, 0], [17, -3, 1], [13.5, -6.3, 3], [8.5, -5.6, 5], [4.5, -7.3, 3], [1, -4.5, 1]],
+      bagian: [[0, 'Garis Start'], [600, 'Payung Berjejer'], [1500, 'Tebing Karang'], [2400, 'Dermaga Reyot'], [3150, 'Laut Dangkal'], [4250, 'Paus Kandas'], [5150, 'Kebun Kelapa'], [6100, 'Pulang Kampung']], lebar: (s, n) => 37 + 7 * n },
+    { id: 'beku', nama: 'Puncak Beku', ket: 'Dingin, licin, bikin pilek', petak: 28, putaran: 3, benih: 71, tepi: 7, naik: 6,
+      titik: [[0, 0, 0], [-.5, 5, 1], [2, 10, 4], [7, 11.4, 8], [10.2, 8.4, 11], [13.4, 7.4, 10], [16.6, 9, 6], [20.4, 7, 2], [20.8, 2, 0], [17, -2, 1], [12, -2.7, 5], [9, -6, 8], [4, -6.8, 5], [.8, -4, 1]],
+      bagian: [[0, 'Garis Start'], [600, 'Hutan Pinus'], [1500, 'Gapura Es'], [2450, 'Puncak Pilek'], [3400, 'Danau Kulkas'], [4350, 'Kampung Iglo'], [5250, 'Lompatan Beku'], [6250, 'Turunan Pulang']], lebar: (s, n) => 36 + 7 * n },
+    { id: 'lahar', nama: 'Kawah Lahar', ket: 'Panasnya kayak chat dibaca doang', petak: 27, putaran: 3, benih: 89, tepi: 5, naik: 5,
+      titik: [[0, 0, 0], [0, 5, 1], [2.8, 9, 3], [7, 9.6, 6], [10.4, 12, 8], [14.6, 12.6, 6], [17.4, 9.4, 3], [16.4, 5, 0], [17.6, .8, -1], [15.2, -3.6, 1], [10.4, -3.8, 4], [6.6, -6.4, 6], [2.4, -6, 3], [.2, -3.2, 1]],
+      bagian: [[0, 'Garis Start'], [620, 'Kali Lahar'], [1500, 'Tiang Neraka'], [2450, 'Tulang Naga'], [3350, 'Bibir Kawah'], [4250, 'Pabrik Gosong'], [5200, 'Lompatan Nekat'], [6150, 'Pulang Gosong']], lebar: (s, n) => 35 + 6 * n },
   ];
 
   function susun(T) {
@@ -33,7 +42,7 @@ const Lintasan = (() => {
     const lunak = (A, r) => { const C = Float64Array.from(A); let t = 0; for (let i = -r; i <= r; i++) t += C[(i + N) % N]; for (let i = 0; i < N; i++) { A[i] = t / (2 * r + 1); t += C[(i + r + 1) % N] - C[(i - r + N) % N]; } A[N] = A[0]; };
     lunak(R.k, 6); for (let i = 0; i <= N; i++) { const a = i % N / N * Math.PI * 2; R.w[i] = T.lebar(i * LANGKAH, derau(Math.cos(a) * 5 + T.benih, Math.sin(a) * 5)); R.mir[i] = jepit(R.k[i] * 75, -.24, .24); R.jx[i] = jepit(R.k[i] * 9000, -.62, .62) * R.w[i] + derau(Math.cos(a) * 9 + 40, Math.sin(a) * 9 + T.benih) * 13; } lunak(R.mir, 14); lunak(R.jx, 22); lunak(R.jx, 22);
     R.rintang = (RINTANG[T.id] || (() => []))(R, acak(T.benih * 977)).sort((a, b) => a.s - b.s); R.petakR = Array.from({ length: T.petak }, () => []); R.rintang.forEach((r, i) => { r.i = i; for (let p = Math.floor((r.s - r.rs - 2) / PETAK); p <= Math.floor((r.s + r.rs + 2) / PETAK); p++) R.petakR[(p + T.petak) % T.petak].push(r); });
-    R.cepat = jalurCepat(R); return R;
+    R.cepat = jalurCepat(R); R.balon = barisBalon(R); return R;
   }
   const bungkus = (s, L) => (s %= L) < 0 ? s + L : s;
   function di(A, s) { const u = bungkus(s, A.length * LANGKAH - LANGKAH) / LANGKAH, i = Math.floor(u); return A[i] + (A[i + 1] - A[i]) * (u - i); }
@@ -43,7 +52,15 @@ const Lintasan = (() => {
 
   // ---------- tinggi tanah ----------
   const O = {}; function tanah(R, s, x) { const d = dunia(R, s, x, O), w = di(R.w, s), m = di(R.mir, s), ax = Math.abs(x); return di(R.py, s) - m * (ax < 70 ? x : Math.sign(x) * (70 + 25 * (1 - Math.exp(-(ax - 70) / 25)))) + PROFIL[R.tema.id](R, s, x, ax - w, d.x, d.z); }
+  // Tinggi mutlak A di (s, x), diubah jadi angka PROFIL
+  const LAUT = -3.2, mutlak = (R, s, x, A) => { const m = di(R.mir, s), a = Math.abs(x); return A - di(R.py, s) + m * (a < 70 ? x : Math.sign(x) * (70 + 25 * (1 - Math.exp(-(a - 70) / 25)))); };
   const PROFIL = {
+    // Pantai: kiri = daratan pulau, kanan = laut. Di Laut Dangkal lintasannya sendiri terendam semata kaki
+    pantai(R, s, x, d, X, Z) { s = bungkus(s, R.L); let h = derau(X / 52, Z / 52) * .8 + derau(X / 15, Z / 15) * .2 * halus(-9, 4, d); if (x > 0) { if (d > -5) h = campur(h, mutlak(R, s, x, LAUT - 1 - 11 * halus(8, 120, d) + derau(X / 26, Z / 26) * .7), halus(-5, 26 + 10 * derau(s / 90, 4), d)); } else if (d > -5) h += halus(-5, 60, d) * (8 + 7 * derau(X / 70, Z / 70)) + halus(45, 140, d) * (26 + 22 * gunung(X / 120, Z / 120, 3)); const t = tengah(s, 3120, 4260) * halus(75, 12, d); return t > 0 ? campur(h, mutlak(R, s, x, LAUT - .8 + .55 * derau(X / 34, Z / 34)), t) : h; },
+    // Puncak: lembah salju, pinggirnya naik jadi gunung. Danau Kulkas datar dan lebar
+    beku(R, s, x, d, X, Z) { s = bungkus(s, R.L); const dn = tengah(s, 3380, 4330); let h = derau(X / 58, Z / 58) * (1 - dn) * .9 + derau(X / 16, Z / 16) * .2 * halus(-10, 4, d); h += 8 * halus(5390, 5520, s) * (1 - halus(5522, 5600, s)) + 6.5 * halus(5760, 5880, s) * (1 - halus(5882, 5950, s)); if (d > -6) { const j = d - 46 * dn; h += halus(-6, 50, j) * (11 + 9 * derau(X / 60, Z / 60)) + halus(18, 110, j) * (38 + 40 * punggung(X / 105, Z / 105, 3)) + halus(-6, 10, d) * 1.4 * (1 - dn); } return h; },
+    // Kawah: pinggirnya parit lahar, lalu tebing hitam
+    lahar(R, s, x, d, X, Z) { s = bungkus(s, R.L); let h = derau(X / 50, Z / 50) * .8 + derau(X / 13, Z / 13) * .22 * halus(-10, 3, d); h += 8.5 * halus(5400, 5530, s) * (1 - halus(5532, 5610, s)) + 7 * halus(5780, 5900, s) * (1 - halus(5902, 5970, s)); if (d > 1) { const p = parit(s, x), j = d - 3 * derau(X / 21, Z / 21); h += -7.5 * p * halus(1.5, 6, d) * halus(27, 21, d) + halus(campur(4, 23, p), campur(20, 40, p), j) * (15 + 9 * derau(X / 44, Z / 44)) + halus(34, 100, j) * (30 + 34 * punggung(X / 90, Z / 90, 3)) + halus(3, 12, d) * (1 - p) * 1.6 * derau(X / 7, Z / 7); } return h; },
     // Gurun: datar bergelombang, pinggirnya naik jadi bukit pasir lalu tebing merah
     senja(R, s, x, d, X, Z) { let h = derau(X / 60, Z / 60) * .9 + derau(X / 17, Z / 17) * .22 * halus(-10, 4, d); if (d > -6) { const g = halus(-6, 78, d), besar = 13 + 13 * derau(X / 260 + 3, Z / 260), batu = halus(12, 70, d) * halus(-.12, .3, derau(X / 330 - 7, Z / 330 + 5)); h += g * besar + batu * (26 + 20 * punggung(X / 70, Z / 70, 3)) + halus(0, 40, d) * 2.4 * gunung(X / 22, Z / 22, 3); } return h; },
     // Ngarai: dasar pasir, dinding tegak berundak. Di Kali Asat dindingnya mundur, di Lompatan Tobat dasarnya melonjak lalu jatuh
@@ -55,7 +72,10 @@ const Lintasan = (() => {
 
   // ---------- rintangan: { s, x, rs, rx, h, j: jenis, p: putar, u: ukuran } ----------
   const bagianDi = (T, s) => { let i = 0; while (i + 1 < T.bagian.length && T.bagian[i + 1][0] <= s) i++; return i; };
-  function sebar(R, r, H, s0, s1, jarak, buat) { for (let s = s0 + jarak * r(); s < s1; s += jarak * (.65 + .7 * r())) { const w = di(R.w, s), jx = di(R.jx, s), b = buat(r); for (let c = 0; c < 9; c++) { const x = (r() * 2 - 1) * (w - 2), sela = Math.abs(x - jx) - b.rx; if (sela < 11 || H.some(o => Math.abs(o.s - s) < 70 && Math.abs(o.x - x) < 15 + b.rx + o.rx)) continue; H.push({ s, x, ...b }); break; } } }
+  // Parit lahar: 0 = tidak ada, 1 = penuh. Selang-seling kiri dan kanan
+  const parit = (s, x) => halus(-.22, .02, derau(s / 230, x > 0 ? 5.5 : 23.5)) * halus(60, 260, s) * (1 - halus(6700, 6860, s));
+  const RENGGANG = 1.45; // permintaan pemilik: rintangan dikurangi. Makin besar makin sepi
+  function sebar(R, r, H, s0, s1, jarak, buat) { jarak *= RENGGANG; for (let s = s0 + jarak * r(); s < s1; s += jarak * (.65 + .7 * r())) { const w = di(R.w, s), jx = di(R.jx, s), b = buat(r); for (let c = 0; c < 9; c++) { const x = (r() * 2 - 1) * (w - 2), sela = Math.abs(x - jx) - b.rx; if (sela < 11 || H.some(o => Math.abs(o.s - s) < 70 && Math.abs(o.x - x) < 15 + b.rx + o.rx)) continue; H.push({ s, x, ...b }); break; } } }
   const RINTANG = {
     senja(R, r) {
       const H = [], puing = r => { const u = .8 + r() * .7; return { j: 'puing', rs: 5 * u, rx: 3.6 * u, h: 6 * u, p: r() * 6.28, u }; }, batu = r => { const u = .8 + r() * .8; return { j: 'batu', rs: 4.6 * u, rx: 4.2 * u, h: 7 * u, p: r() * 6.28, u }; }, peti = r => ({ j: 'peti', rs: 6.3, rx: 2.9, h: 5.4 * (1 + (r() < .4)), p: 0, u: 1 }), pilar = r => { const u = .9 + r() * .7; return { j: 'pilar', rs: 4.4 * u, rx: 4.4 * u, h: 46, p: r() * 6.28, u }; }, tiang = r => ({ j: 'tiang', rs: 1.6, rx: 1.6, h: 40, p: r() * 6.28, u: 1 });
@@ -73,11 +93,28 @@ const Lintasan = (() => {
       return H;
     },
   };
+  const putarAcak = r => r() * 6.28;
+  Object.assign(RINTANG, {
+    pantai(R, r) {
+      const H = [], batu = r => { const u = .75 + r() * .7; return { j: 'batu', rs: 4.6 * u, rx: 4.2 * u, h: 7 * u, p: putarAcak(r), u }; }, payung = r => ({ j: 'payung', rs: 1.8, rx: 1.8, h: 9, p: putarAcak(r), u: 1 }), istana = r => { const u = .9 + r() * .4; return { j: 'istana', rs: 4.4 * u, rx: 4.4 * u, h: 9 * u, p: putarAcak(r), u }; }, perahu = r => ({ j: 'perahu', rs: 6.4, rx: 2.4, h: 4, p: r() * .6 - .3, u: 1 }), pohon = r => ({ j: 'pohon', rs: 1.8, rx: 1.8, h: 40, p: putarAcak(r), u: 1 }), tiang = r => ({ j: 'tiang', rs: 2, rx: 2, h: 26, p: 0, u: 1 });
+      sebar(R, r, H, 420, 1450, 74, r => r() < .55 ? payung(r) : istana(r)); sebar(R, r, H, 1540, 2350, 80, r => r() < .75 ? batu(r) : pohon(r)); sebar(R, r, H, 2450, 3080, 86, r => r() < .6 ? tiang(r) : perahu(r)); sebar(R, r, H, 3220, 4180, 82, r => r() < .55 ? batu(r) : perahu(r)); sebar(R, r, H, 4320, 5080, 84, r => r() < .5 ? istana(r) : batu(r)); sebar(R, r, H, 5200, 6050, 66, r => r() < .75 ? pohon(r) : payung(r)); sebar(R, r, H, 6150, 6680, 92, r => r() < .5 ? istana(r) : perahu(r)); return H;
+    },
+    beku(R, r) {
+      const H = [], batu = r => { const u = .75 + r() * .7; return { j: 'batu', rs: 4.6 * u, rx: 4.2 * u, h: 7 * u, p: putarAcak(r), u }; }, salju = r => { const u = .9 + r() * .5; return { j: 'salju', rs: 3 * u, rx: 3 * u, h: 9.5 * u, p: r() * .8 - .4, u }; }, es = r => { const u = .8 + r() * .7; return { j: 'es', rs: 3.4 * u, rx: 3.4 * u, h: 13 * u, p: putarAcak(r), u }; }, pinus = r => ({ j: 'pinus', rs: 2, rx: 2, h: 22, p: putarAcak(r), u: 1 });
+      sebar(R, r, H, 420, 1440, 70, r => r() < .7 ? pinus(r) : salju(r)); sebar(R, r, H, 1560, 2380, 80, r => r() < .65 ? es(r) : batu(r)); sebar(R, r, H, 2520, 3320, 84, r => r() < .6 ? batu(r) : es(r)); sebar(R, r, H, 3480, 4280, 80, r => r() < .55 ? es(r) : salju(r)); sebar(R, r, H, 4400, 5200, 74, r => r() < .7 ? salju(r) : pinus(r)); sebar(R, r, H, 6020, 6200, 90, batu); sebar(R, r, H, 6300, 6900, 88, r => r() < .6 ? pinus(r) : salju(r)); return H;
+    },
+    lahar(R, r) {
+      const H = [], batu = r => { const u = .8 + r() * .75; return { j: 'batu', rs: 4.6 * u, rx: 4.2 * u, h: 7 * u, p: putarAcak(r), u }; }, kolom = r => { const u = .85 + r() * .6; return { j: 'kolom', rs: 4 * u, rx: 4 * u, h: 24 * u, p: putarAcak(r), u }; }, tungku = r => ({ j: 'tungku', rs: 3.6, rx: 3.6, h: 9, p: putarAcak(r), u: 1 }), gigi = r => { const u = .85 + r() * .6; return { j: 'gigi', rs: 2.6 * u, rx: 2.6 * u, h: 15 * u, p: putarAcak(r), u }; };
+      sebar(R, r, H, 420, 1440, 84, r => r() < .6 ? batu(r) : kolom(r)); sebar(R, r, H, 1560, 2380, 72, kolom); sebar(R, r, H, 2520, 3280, 80, r => r() < .65 ? gigi(r) : batu(r)); sebar(R, r, H, 3420, 4180, 84, r => r() < .6 ? batu(r) : kolom(r)); sebar(R, r, H, 4320, 5140, 76, r => r() < .65 ? tungku(r) : batu(r)); sebar(R, r, H, 6040, 6120, 90, batu); sebar(R, r, H, 6220, 6700, 90, r => r() < .5 ? gigi(r) : batu(r)); return H;
+    },
+  });
+  // Baris balon tanda tanya: delapan baris berisi empat, digeser ke tempat yang depannya kosong dari rintangan
+  function barisBalon(R) { const H = [], n = 8; for (let b = 0; b < n; b++) { const s0 = (b + .55) * R.L / n; let hebat = null, nilai = 1e9; for (let g = 0; g <= 216; g += 12) for (const z of [1, -1]) { const s = s0 + g * z, w = di(R.w, s) - 6, A = [-.72, -.24, .24, .72].map(f => ({ s, x: f * w, i: 0, b })), kena = A.filter(o => R.rintang.some(r => r.s > s - 26 && r.s < s + 60 && Math.abs(r.x - o.x) < r.rx + 8)).length, v = kena * 100 + g * .2 + Math.abs(di(R.k, s)) * 6000; if (v < nilai) { nilai = v; hebat = A; } } for (const o of hebat) if (!R.rintang.some(r => Math.abs(r.s - o.s) < r.rs + 12 && Math.abs(r.x - o.x) < r.rx + 6)) { o.i = H.length; H.push(o); } } return H; }
   // Jalur cepat: ruas garis menyala di tanah yang mengisi boost. [mulai, panjang]
   function jalurCepat(R) { const r = acak(R.tema.benih * 31), H = []; for (let s = 260; s < R.L - 500; s += 480 + r() * 300) H.push([Math.round(s), Math.round(170 + r() * 110)]); return H; }
   const diJalur = (R, s) => { s = bungkus(s, R.L); for (const [a, p] of R.cepat) if (s >= a && s < a + p) return true; return false; };
 
   const jadi = []; const ambil = i => jadi[i] || (jadi[i] = susun(TEMA[i]));
-  return { PETAK, LANGKAH, TEMA, ambil, di, arah, dunia, tanah, bungkus, bagianDi, diJalur, acak, derau, gunung, punggung, jepit, halus, campur, hash };
+  return { PETAK, LANGKAH, TEMA, ambil, di, arah, dunia, tanah, bungkus, bagianDi, diJalur, parit, LAUT, acak, derau, gunung, punggung, jepit, halus, campur, hash };
 })();
 if (typeof module !== 'undefined') module.exports = Lintasan;

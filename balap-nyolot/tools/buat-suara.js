@@ -54,6 +54,34 @@ JOBS.mus_rimba = () => ({ loop: true, b: song(156, 16, 16, -17, { t60: 1.4, damp
   a.solo('flute', M, .2, .2, .4, 0, .3); a.solo('theremin', M, .06, -.2, .4, -1); balap(a, ch, { arpAlat: v => S.marimba(mhz(v + 12)), arp: .12, ekstra(b, c, isi) { drums(a, D, b, 'X..x..X..x..X.x.', .26, -.2, .12); drums(a, T, b, '..xx.x..xx.x..xx', .18, .3, .15); drums(a, BG, b, 'x.x..xx.x.x..xxx', .1, .55, .15); drums(a, SH, b, 'xoxoxoxoxoxoxoxo', .07, -.5, .06); } });
 }) });
 
+// Pantai Santuy: ukulele, sekoci, dan suling bersiul
+JOBS.mus_pantai = () => ({ loop: true, b: song(152, 16, 16, -17, { t60: 1.3, damp: 5600, pre: .02, mix: .7 }, a => {
+  const ch = 'F F Bb C F Dm Bb C F F Bb C Dm Bb C F'.split(' '), M = mel('-:32 D5:3 F5:3 A#5:4 A5:2 F5:4 G5:6 E5:4 C5:6 A5:3 G5:3 F5:4 A5:2 C6:4 A5:6 F5:4 D5:6 D5:3 F5:3 A#5:4 D6:6 C6:8 G5:8 -:32 A#5:3 A5:3 F5:4 D5:6 E5:3 G5:3 C6:10 A5:6 F5:4 D5:6 A#5:4 A5:4 G5:4 F5:4 G5:6 E5:6 C5:4 F5:12 -:4'), BG = S.bongo(260), SH = S.shaker(1);
+  a.solo('flute', M, .25, .1, .4, 0, .3); balap(a, ch, { bas: .23, arpAlat: v => S.uke(mhz(v + 12), .8), arp: .13, kickP: 'X...X...X...X.x.', ekstra(b, c, isi) { drums(a, BG, b, isi ? 'x..xx.x.x..xx.xx' : 'x..x..x.x..x..x.', .15, .45, .15); drums(a, SH, b, 'x.xxx.xxx.xxx.xx', .08, -.45, .06); for (const s of [4, 12]) near(c, 60, 4).forEach((v, i) => a.add(once('u' + v, () => S.uke(mhz(v), .5)), b, s, .1, -.25 + i * .15, .2, .006)); } });
+}) });
+// Puncak Beku: lonceng kecil di atas bas yang menderu
+JOBS.mus_beku = () => ({ loop: true, b: song(148, 16, 16, -17, { t60: 2.4, damp: 6200, pre: .03, mix: .9 }, a => {
+  const ch = 'Am Am F G Am C F E Am Am F G Dm Am E E'.split(' '), M = mel('-:32 C6:6 A5:6 F5:4 D6:6 B5:6 G5:4 E6:12 C6:4 G5:6 E5:6 C6:4 A5:6 C6:6 F5:4 G#5:8 B5:8 -:32 A5:4 C6:4 F6:8 G6:6 D6:6 B5:4 F6:6 D6:6 A5:4 E6:12 C6:4 B5:6 G#5:6 E5:4 E6:12 -:4');
+  a.solo('theremin', M, .12, .1, .5, 0, .35); M.forEach(o => { a.add(once('g' + o.f, () => S.glock(o.f)), 0, o.p, .2, .3, .5); }); balap(a, ch, { bas: .25, arp: .1, arpAlat: v => S.pluck(mhz(v + 24), .3, { bright: .95, t60: .6 }), ekstra(b, c) { if (b % 2 === 0) for (const v of near(c, 52, 3)) a.add(once('p' + v, () => S.pad(mhz(v), 3, { fc: 1500, a: .4 })), b, 0, .07, 0, .5); } });
+}) });
+// Kawah Lahar: genderang dan terompet marah
+JOBS.mus_lahar = () => ({ loop: true, b: song(164, 16, 16, -17, { t60: 1.6, damp: 3900, pre: .02, mix: .8 }, a => {
+  const ch = 'Em F Em G Em F Am B Em F Em G Am F B B'.split(' '), M = mel('-:32 E5:6 G5:6 B5:4 A5:6 G5:6 D5:4 E5:8 F#5:4 G5:4 A5:6 F5:6 C5:4 E5:6 A5:6 C6:4 B5:12 -:4 -:32 B5:6 E6:6 D6:4 B5:6 A5:6 G5:4 C6:8 B5:4 A5:4 A5:6 C6:6 F5:4 D#5:6 F#5:6 A5:4 B5:12 -:4'), TK = S.taiko(62), T = S.tak();
+  a.solo('theremin', M, .12, -.15, .45, -1, .25); M.forEach(o => { a.add(once('t' + o.f + o.n, () => S.brass(hz(o.f) / 2, o.n * a.st * .92)), 0, o.p, .17, .12, .4); }); balap(a, ch, { bas: .3, kickP: 'X..xX...X..xX.x.', ekstra(b, c, isi) { drums(a, TK, b, isi ? 'X..X..X...X.X.xx' : 'X.....X...X.....', .34, 0, .3); drums(a, T, b, '..x..xx...x..xxx', .12, .4, .18); } });
+}) });
+
+// ---------- skill dari balon tanda tanya ----------
+// Pegas tinju: BOING
+JOBS.pegas = () => fx(.75, -13, (d, w) => { const x = norm(env(sum(osc('tri', t => 180 + 420 * smooth(t, 0, .09) + 60 * Math.sin(t * 95) * Math.exp(-t * 5), .7), gain(osc('sin', t => 360 + 840 * smooth(t, 0, .09) + 130 * Math.sin(t * 95) * Math.exp(-t * 5), .7), .35)), t => smooth(t, 0, .005) * Math.exp(-t / .19))); put(d, x, 0, 1); put(d, thud(110, .05, 81), 0, .5); put(w, x, 0, .3); }, { t60: .5, damp: 4200, mix: .3 });
+// Sandal mendarat: PLAK
+JOBS.plak = () => fx(.6, -11, (d, w) => { const x = norm(drive(sum(env(hp(noise(.2, 83), 900), dec(.022)), gain(env(bp(noise(.3, 84), 1500, 1.1), dec(.05)), 1.2), gain(thud(130, .07, 85), .9)), 2.4)); put(d, x, 0, 1); put(w, x, 0, .5); }, { t60: .5, damp: 5200, mix: .4 });
+// Minyak dan tinta: CROT
+JOBS.splat = () => fx(.6, -14, d => { const r = rng(87); put(d, norm(env(lp(noise(.4, 88), t => 3800 * Math.exp(-t * 11) + 260), t => smooth(t, 0, .006) * Math.exp(-t / .07))), 0, 1); for (let i = 0; i < 8; i++) { const f = 240 + r() * 520; put(d, env(osc('sin', t => f * (1 + 2.2 * t / .05), .06), dec(.018)), .05 + r() * .32, .14 + r() * .18, r() - .5); } });
+// Sandal jatuh dari langit: peluit turun
+JOBS.siul = () => fx(1.55, -17, (d, w) => { const x = norm(env(osc('sin', t => 1900 - 1250 * (t / 1.5) ** 1.4 + 14 * Math.sin(t * 40), 1.5), t => smooth(t, 0, .06) * (1 - smooth(t, 1.42, 1.5)) * (.4 + .6 * t / 1.5))); put(d, x, 0, .8); put(w, x, 0, .3); }, { t60: .8, damp: 5000, mix: .35 });
+// Rudal lepas landas
+JOBS.rudal = () => fx(1.2, -13, (d, w) => { const s = norm(env(bp(noise(1.1, 91), t => 700 + 3000 * smooth(t, 0, .3) - 1500 * smooth(t, .4, 1.1), .8), t => smooth(t, 0, .015) * Math.exp(-t / .32))), x = sum(gain(thud(78, .12, 92), .8), s, gain(norm(env(osc('saw', t => 130 + 420 * smooth(t, 0, .4), 1), dec(.2))), .25)); put(d, norm(drive(x, 1.7)), 0, 1); put(w, s, 0, .3); }, { t60: .9, damp: 4600, mix: .35 }, { r: .3 });
+
 // ---------- balapan ----------
 const fx = (dur, target, fn, rv, o = {}) => { const d = stereo(dur), w = stereo(dur); fn(d, w); if (rv) blend(d, reverb(w, rv), rv.mix || 1); return { b: fadeEnds(master(d, target, 'max', o.ceil || .89), .0005, o.r || .06), kbps: o.kbps }; };
 const thud = (f, tau, s) => norm(drive(sum(env(osc('sin', t => f * (1 + .8 * Math.exp(-t * 45)), .4), dec(tau)), env(lp(noise(.2, s), 1100), t => .8 * Math.exp(-t / .022))), 2));
