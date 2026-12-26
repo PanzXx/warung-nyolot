@@ -1,4 +1,4 @@
-/* Balap Nyolot: langit magrib ungu, besi karatan, api. Semua ukuran dihitung untuk HP mendatar, terkecil 568x320. */
+/* Supersonik: langit magrib ungu, besi karatan, api. Semua ukuran dihitung untuk HP mendatar, terkecil 568x320. */
 :root{--malam:#140d28;--kaca:#170f2ee0;--garis:#ffffff2b;--teks:#fbf3ea;--redup:#c3b6d6;--api:#ff6a2b;--api2:#ffb43a;--biru:#38c8ff;--pink:#ff5fa8;--hijau:#63e08d;--merah:#ff3d4f;--l:max(14px,var(--tepi-kiri,env(safe-area-inset-left)));--r:max(14px,var(--tepi-kanan,env(safe-area-inset-right)));--t:max(9px,var(--tepi-atas,env(safe-area-inset-top)));--b:max(12px,var(--tepi-bawah,env(safe-area-inset-bottom)));--judul:italic 800 1em/.9 "Barlow Condensed","Arial Narrow",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--malam);color:var(--teks);font:600 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -9,8 +9,8 @@ body{background:linear-gradient(#2c1f5e,#8a5a86 58%,#6a2f22 60%,#1e0f14)}
 #layar{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity .5s}.siap #layar{opacity:1}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:5px 18px;border:0;border-radius:6px;background:#3a2c62;font-weight:800;font-size:19px;text-decoration:none;color:var(--teks);transition:background .15s,transform .1s}
-.btn:active{transform:scale(.97)}.btn.utama{background:var(--api);color:#210700}.btn.teman{background:var(--pink);color:#2b0216}.btn.bahaya{color:#ffa6ae}.btn:disabled{background:#2a2148;color:#9184ab;cursor:default}
-@media (hover:hover){.btn:not(:disabled):hover{background:#4b3a7c}.btn.utama:not(:disabled):hover{background:#ff8449}.btn.teman:not(:disabled):hover{background:#ff82bc}}
+.btn:active{transform:scale(.97)}.btn.utama{background:var(--api);color:#210700}.btn.teman{background:#fbf3ea;color:#1f1537}.btn.bahaya{color:#ffa6ae}.btn:disabled{background:#2a2148;color:#9184ab;cursor:default}
+@media (hover:hover){.btn:not(:disabled):hover{background:#4b3a7c}.btn.utama:not(:disabled):hover{background:#ff8449}.btn.teman:not(:disabled):hover{background:#fff}}
 .bulat{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:0;background:var(--kaca);font-size:18px;padding:0;flex:none}
 .kaca{background:var(--kaca);border-radius:10px;padding:14px 18px}
 input:not([type=range]){width:100%;min-height:46px;padding:0 13px;border-radius:6px;border:1px solid #ffffff4d;background:#0c0719;font-weight:800;font-size:19px;user-select:text;-webkit-user-select:text}

@@ -19,7 +19,7 @@ Bilyar 8-ball, satu folder berdiri sendiri (path relatif, tanpa build, HTML/CSS/
 | Koin, beli, klaim hadiah | `js/dompet.js` |
 | Room, sinkron tembakan | `js/net.js` |
 | Meja, bola 3D, motif stik, efek, kucing | `js/render.js` (`Gambar`) |
-| Muka pemain dan bot | `js/muka.js` (salinan dari Penalti) |
+| Muka pemain dan bot | `js/muka.js` (sama dengan `muka.js` di folder utama) |
 | Menu, HUD, hasil, kalimat obrolan | `js/ui.js`, `index.html`, `style.css` |
 | Bidikan, tenaga, alur giliran, ejekan, kejadian acak | `js/main.js` (`Game`) |
 | Tombol, room, chat, tanding ulang | `js/app.js` |

@@ -1,30 +1,42 @@
-# Warung Nyolot: panduan untuk AI
+# Panji Arcade: panduan untuk AI
 
-Satu situs GitHub Pages berisi banyak game iseng. **Tiap game berdiri sendiri di foldernya dan punya `CLAUDE.md` sendiri.** Baca `CLAUDE.md` game yang mau diubah saja, jangan seluruh kode.
+Satu situs GitHub Pages berisi tujuh game, dibuat oleh Apri Panji (nama pembuat tampil di halaman depan atas permintaannya). **Tiap game berdiri sendiri di foldernya dan punya `CLAUDE.md` sendiri.** Baca `CLAUDE.md` game yang mau diubah saja, jangan seluruh kode.
 
-- `index.html` = halaman depan, `games.js` = daftar gamenya. Hanya dua file ini yang tahu ada game lain.
+- Halaman depan: `index.html` (kerangka), `games.js` (daftar game; yang pertama ditonjolkan besar), `depan.css` (semua gaya), `depan.js` (menggambar daftar, pindah halaman Game/Teman/Profil, kaca, penyesuaian Android). Hanya berkas ini yang tahu ada game lain. Lihat bagian Halaman depan.
+- **Nama game berbeda dari nama foldernya.** Folder, kunci simpanan, `PREFIX` room, project Firebase, dan alamat situs tetap memakai nama lama (`*-nyolot`) supaya tautan, progres, dan login tidak putus. Jangan diganti, dan jangan menampilkannya ke pemain.
 - `tools/suara-meme.js` = pembuat suara meme untuk semua game; hasilnya disalin ke `audio/` tiap game. Game baru: tambahkan foldernya di `GAMES`, salin pola `MEMES`, `GAGS`, dan `meme()` dari `sfx.js` game lain.
 - `akun.js` = login dan simpan progres, dipakai halaman depan dan semua game. Lihat bagian Akun.
 - `ejek.js` = panggung ejekan besar untuk semua game. Lihat bagian Ejekan.
 - `jaga.js` = laporan error otomatis dan pendaftaran `sw.js` (main tanpa internet). `sosial.js` = level, lencana, teman, undangan, rekor. `profil.js` + `muka.js` = tampilannya, hanya di halaman depan. Lihat bagian Profil dan teman, dan bagian Laporan error dan tanpa internet.
 - `tools/pratinjau.js` = gambar dan tag pratinjau link WhatsApp untuk semua halaman.
 - `datar.js` = game langsung tampil mendatar di HP yang dipegang tegak. `layar.js` = tombol layar penuh untuk semua halaman, `manifest.webmanifest` dan `ikon-*.png` = pasang ke layar utama HP. Lihat bagian Layar penuh.
-- `penalti/` = adu penalti 3D. `catur/` = Catur Nyolot. `tembus-tembok/` = duel sniper 3D. `archery-duel/` = duel panah 2D dan `pool/` = 8-ball pool, keduanya online lewat Firebase (yang lain PeerJS). `layangan/` = Adu Layangan, strategi pilih barengan. `ular-tangga/` = Ular Tangga Nyolot, 2 sampai 4 pemain dengan kartu jahil. `kabel-nyolot/` = Kabel Nyolot, duel kabel waktu nyata dari atas (WebGL2, jalur gerak khusus supaya ping rendah), empat arena, salah satunya tiga jalur di hutan. `balap-nyolot/` = balapan pesawat 3D (Three.js lokal), 1 sampai 4 pemain. `balap-nyolot/` = Balap Nyolot, balapan pesawat 3D HD (Three.js lokal, aset CC0 di `ASET.md`), tiga lintasan, 2 sampai 4 pembalap.
+- `stickman-nyolot/` = **Jurus Pamungkas**, duel enam hero lawan bot. `kabel-nyolot/` = **Kelebat**, duel kabel waktu nyata dari atas (WebGL2, jalur gerak khusus supaya ping rendah), empat arena. `balap-nyolot/` = **Supersonik**, balapan pesawat 3D (Three.js lokal, aset CC0 di `ASET.md`), tiga lintasan, 1 sampai 4 pembalap. `catur/` = **Skakmat**. `archery-duel/` = **Archery Duel** dan `pool/` = **8-Ball Pool**, keduanya online lewat Firebase (yang lain PeerJS). `layangan/` = **Adu Layangan**, strategi pilih barengan.
+- Penalti, Tembus Tembok, dan Ular Tangga dihapus atas permintaan pemilik (salinan terakhir ada di commit `8501e32`). Nama simpanannya masih dibaca `sosial.js` untuk angka lama; `404.html` menangkap tautan lamanya.
 
 ## Menambah game
 1. Folder baru yang berdiri sendiri: semua path relatif, tanpa build, HTML/CSS/JS biasa, gratis penuh.
 2. Kunci `localStorage` dan `PREFIX` room harus beda dari game lain, karena semua game satu alamat situs.
-3. Salin isi `<head>` game lain (izin perpindahan halaman, manifest, ikon) dan pasang `<script src="../datar.js?v=1"></script>` (tanpa `defer`) di `<head>` sebelum font dan `style.css`, `<script src="../ejek.js?v=2" defer></script>` sebelum script game yang pertama, dan `<script src="../layar.js?v=4" data-putar defer></script>` sebelum `akun.js` (`datar.js` dan `data-putar` = wajib mendatar; hanya catur yang tidak memakainya). `<script src="../jaga.js?v=2" data-dir="FOLDER" defer></script>` harus paling awal, dan `<script src="../sosial.js?v=2" data-dir="FOLDER" defer></script>` paling akhir, sesudah `akun.js`.
+3. Salin isi `<head>` game lain (izin perpindahan halaman, manifest, ikon) dan pasang `<script src="../datar.js?v=2"></script>` (tanpa `defer`) di `<head>` sebelum font dan `style.css`, `<script src="../ejek.js?v=2" defer></script>` sebelum script game yang pertama, dan `<script src="../layar.js?v=5" data-putar defer></script>` sebelum `akun.js` (`datar.js` dan `data-putar` = wajib mendatar; hanya catur yang tidak memakainya). `<script src="../jaga.js?v=3" data-dir="FOLDER" defer></script>` harus paling awal, dan `<script src="../sosial.js?v=3" data-dir="FOLDER" defer></script>` paling akhir, sesudah `akun.js`.
 4. Panggil `Sosial.hasil`, `Sosial.kabur`, dan `Sosial.room` (lihat Profil dan teman), lalu tambahkan kalimatnya di `KATA` dalam `tools/pratinjau.js` dan jalankan `node tools/pratinjau.js FOLDER`.
-5. `cover.svg` 800×450, satu baris di `games.js` (naikkan `?v=` di `index.html`), dan tautan "Semua game" (`../`) di menu.
+5. `cover.svg` 800×450 (bergerak), `cover.webp` 960×540 (diam, di bawah 70 KB), `ikon.svg` 100×100 bersudut membulat gaya ikon iOS, satu baris di `games.js` (naikkan `?v=` di `index.html` dan di `sosial.js`), dan tautan "Semua game" (`../`) di menu. Yang ditaruh paling atas di `games.js` butuh `latar.webp` 160×90 yang sudah diburamkan.
 6. Satu `CLAUDE.md` ringkas di folder itu: isi game, tabel "ubah apa, buka mana", hal yang gampang terlewat, keputusan pemilik, cara mengetes.
 
 ## Ejekan
 - Permintaan pemilik: ejekan harus besar, punya waktunya sendiri, dan langsung terpampang waktu pemain kalah. `Ejek.show(teks, { who, face, bad, at, light, delay, sec })`; `bad` = aku yang diejek (merah, lebih lama), `light` = komentar kecil, `at` = `atas`/`bawah` supaya yang joget tetap kelihatan.
-- **Game wajib menahan giliran berikutnya selama panggungnya tampil.** Tembus Tembok dan Catur tidak memakai panggung ini: keduanya memakai popup biasa (`pop`/`big`, `#boom`) seperti versi awal.
+- **Game wajib menahan giliran berikutnya selama panggungnya tampil.** Skakmat tidak memakai panggung ini, tetapi popup biasa (`pop`/`big`, `#boom`) seperti versi awal.
 - Layar hasil: `Ejek.verdict(h2, judul, ejekan)` menaruh ejekannya sebagai judul besar untuk yang kalah.
 - Kosakata tambahan untuk semua game (permintaan pemilik): woilah, weladalah, amboy, ousit, cik, wak, rek, "loh ya", "gak beres", "lucu banget loh ya", "hamba penat", "hanya bisa tersenyum", "unjuk kebolehan", "gila kamu, kamu yang gila", blukutuk, Ngawi. Dicampur dengan ejekan lama, jangan di setiap kalimat. Situsnya publik: kata baru dicek dulu artinya, jangan yang seksual, menghina golongan, atau memakai nama orang sungguhan.
 - Keterangan biasa ("Ronde 1", "Kamu nendang") bukan ejekan dan tetap memakai `#boom`.
+
+## Halaman depan dan jendela bersama
+- **Permintaan pemilik: rasa iPhone/Liquid Glass, profesional, ringan di Android, tanpa kesan buatan AI (neon, gradasi ungu, kartu berpendar).** Tidak ada kata "Nyolot" atau istilah warung di tampilan situs.
+- Kaca (`.kaca`) hanya untuk yang melayang: bilah atas dan bilah tab. Isi halaman polos. Jangan menaruh kaca di atas kaca. Di atas gambar gelap, bilahnya diberi kelas `gelap` oleh `depan.js`.
+- Hurufnya huruf bawaan perangkat, tanpa font web. Biru `#0071e3` hanya untuk yang bisa ditekan. Terang dan gelap mengikuti perangkat; semua warna di `:root` `depan.css`.
+- Tiga tingkat di `<html>`: `lensa` (Chrome laptop, pembiasan lewat filter SVG), `android` (buram hanya di bilah tab), `ringan` (memori kecil, hemat data, atau geseran terukur tersendat: tanpa buram sama sekali). Safari memakai `backdrop-filter` biasa.
+- Pindah halaman lewat `#game`, `#teman`, `#profil`, `#laporan`; `depan.js` mengirim event `hal` dan `profil.js` mengisinya. Di atas 700px bilah tab pindah ke atas.
+- Aturan `header` di `depan.css` harus diawali `body>`, karena jendela akun juga punya `<header>`.
+- Jendela yang juga muncul di dalam game (`akun.js`, `sosial.js`, `layar.js`, `jaga.js`, `datar.js`) membawa gayanya sendiri dan hampir pekat, tanpa `backdrop-filter`, supaya kanvas game tidak melambat.
+- Gambar tokoh dan ejekan di dalam game tetap kocak; yang dibuat tenang hanya situsnya.
 
 ## Layar penuh dan perpindahan halaman
 - **Semua game wajib mendatar kecuali catur, dan pemain tidak perlu memutar HP** (permintaan pemilik). `datar.js` membuka gamenya di dalam `<iframe>` seukuran layar yang diputar 90 derajat selama HP tegak; kalau HP dimiringkan, putarannya dilepas. Di dalamnya `innerWidth`, media query, dan letak sentuhan sudah versi mendatar, jadi kode game tidak perlu tahu.
@@ -32,11 +44,11 @@ Satu situs GitHub Pages berisi banyak game iseng. **Tiap game berdiri sendiri di
 - Supaya HP-nya sendiri ikut mendatar (bilah notifikasi, baterai), `layar.js` meminta layar penuh lalu `screen.orientation.lock('landscape')` dari halaman luar, dan mengulanginya tiap sentuhan selama HP masih tegak. Hanya Android. Pilihannya di `warung-layar-datar`; keluar dari layar penuh tanpa menekan "Layar biasa" tidak dihitung menolak. **iPhone tidak mengizinkan situs memutar layarnya**, jadi di sana hanya ada petunjuk sekali (`#miring`).
 - Atribut `data-layar` pada `<button>` = tombol layar penuh. Ketukan di situ tidak menyalakan layar penuh otomatis.
 - `data-putar` di `layar.js` hanya menutup game di laptop: jendela yang lebih tinggi daripada lebar menutup gamenya dan memberi kelas `tegak` di `<html>`; lawan bot harus berhenti selama kelas itu ada, online tetap jalan.
-- Di HP, layar penuh menyala sendiri pada sentuhan pertama di dalam game; di laptop hanya kalau tombolnya ditekan. Pilihan pemain ada di `warung-layar` (`1` / `0`). Tombolnya dibuat sendiri oleh `layar.js` di sebelah tautan "Semua game" (`a.more`), atau menggantikan `#layarbtn` di halaman depan.
+- Di HP, layar penuh menyala sendiri pada sentuhan pertama di dalam game; di laptop hanya kalau tombolnya ditekan. Pilihan pemain ada di `warung-layar` (`1` / `0`). Tombolnya dibuat sendiri oleh `layar.js` di sebelah tautan "Semua game" (`a.more`), atau menggantikan `#layarbtn` di halaman depan (di sana hanya ikon).
 - **iPhone tidak mengizinkan layar penuh lewat tombol.** Gantinya petunjuk "Tambah ke Layar Utama".
 - **Di iPhone, aplikasi dari Layar Utama punya simpanan sendiri, terpisah dari Safari.** Pemain harus masuk akun sekali lagi di sana, dan progres tanpa akun tidak ikut pindah.
 - Perpindahan halus memakai `@view-transition`. Izinnya harus di `<style>` paling atas di `<head>` tiap game, sebelum font; kalau di `style.css`, browser keburu membatalkannya. Sampul yang ditekan bernama `sampul`.
-- Sampul bergerak: animasi CSS di dalam `cover.svg` (kelas berawalan `k`). Setelah mengubah sampul, naikkan `cover.svg?v=` di `index.html`.
+- Sampul bergerak: animasi CSS di dalam `cover.svg` (kelas berawalan `k`). Hanya perangkat kuat yang memuatnya; yang lain memakai `cover.webp`. Setelah mengubah sampul, buat ulang `cover.webp` lalu naikkan `V` di `depan.js` dan `?v=` ikon di `profil.js`.
 
 ## Profil dan teman (`sosial.js`)
 - Simpanannya `warung-profil` = `{ muka, xp, kini, owned: [id lencana], stat }`, ikut akun otomatis. `stat` hanya boleh naik, karena dua perangkat digabung dengan mengambil angka terbesar.
@@ -64,11 +76,12 @@ Satu situs GitHub Pages berisi banyak game iseng. **Tiap game berdiri sendiri di
 - `Akun.api(jalur, metode, isi)` = REST ke jalur mana pun memakai akun yang sedang masuk (`e.status` 401 = ditolak aturan). Event `akun-ganti` = baru masuk atau keluar.
 - `Akun.name` = username yang sedang masuk (atau `null`), `Akun.login()` = buka jendela masuk dari dalam game, `Akun.live()` = database real-time untuk game online (`{ D, db, uid, name }`). `live()` memakai jatah 100 sambungan, jadi panggil hanya saat main online dan putuskan (`goOffline`) sesudahnya.
 - **Aturan database** di `firebase-rules.json`: `players` dan `roles` untuk akun, `archery` untuk room Archery Duel, `pool` untuk room 8-Ball Pool, `players/{uid}/pool` untuk koin dan kulit pool, `publik`, `nama`, `kawan`, `masuk`, `undang`, dan `duel` untuk teman, serta `lapor` untuk laporan error. Mengubah file itu saja tidak cukup, harus diterbitkan lagi di Firebase Console → Realtime Database → Rules. Pola di aturan Firebase tidak mengenal `{3,14}`.
-- **Game baru:** isi `save` di `games.js`, dan pasang `<script src="../akun.js?v=6" data-game="KUNCI" defer></script>` sebelum `sosial.js`. Yang digabung otomatis hanya `rec`, `owned`, `cash`, `xp`, `stat`; selain itu data akun yang menang. `mute`, `mus`, `sfx`, `gfx`, `gfxFix` tetap milik perangkat.
-- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 6). Sama untuk `datar.js` (sekarang 1), `layar.js` (4), `ejek.js`, `jaga.js`, `sosial.js` (2), dan `profil.js` (1, hanya di halaman depan).
+- **Game baru:** isi `save` di `games.js`, dan pasang `<script src="../akun.js?v=7" data-game="KUNCI" defer></script>` sebelum `sosial.js`. Yang digabung otomatis hanya `rec`, `owned`, `cash`, `xp`, `stat`; selain itu data akun yang menang. `mute`, `mus`, `sfx`, `gfx`, `gfxFix` tetap milik perangkat.
+- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 7). Sama untuk `datar.js` (2), `layar.js` (5), `ejek.js` (2), `jaga.js` (3), dan `sosial.js` (3). Hanya di halaman depan: `profil.js` (2), `muka.js` (2), `depan.js` dan `depan.css` (1).
 
 ## Selera pemilik
-- Bahasa Indonesia santai, gaya bercanda dan saling ejek. Ikon antarmuka SVG, emoji hanya untuk emote dan chat.
+- Di dalam game: bahasa Indonesia santai, bercanda, saling ejek. Di situsnya: singkat, tenang, profesional. Ikon antarmuka SVG, emoji hanya untuk emote dan chat.
+- Nama game singkat dan keren. Jangan memakai "Nyolot" lagi (pemilik: terasa lebay).
 - Semua suara ketawa dan nangis memakai `frog.mp3`.
 - Tiap game punya suara meme dan papan suara di menu chat. Rekaman dari luar harus CC0 atau domain publik (sumbernya dicatat di `tools/suara-meme.js`), karena situsnya publik.
 - Kosakata ejekan yang dipakai di semua game: lihat bagian keputusan pemilik di `CLAUDE.md` tiap game.

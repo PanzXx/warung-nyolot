@@ -1,4 +1,4 @@
-# Kabel Nyolot: panduan untuk AI
+# Kelebat: panduan untuk AI
 
 Duel 1 lawan 1 waktu nyata dilihat dari atas, terinspirasi cara main Fanny di Mobile Legends: tembak kabel ke benda, ketarik, terbang, lalu pedang memutar sendiri waktu nabrak musuh. Duluan 5 tebasan, menang. Tokoh, nama, dan gambarnya buatan sendiri; **jangan memakai nama, gambar, atau suara milik Moonton**, karena situsnya publik.
 

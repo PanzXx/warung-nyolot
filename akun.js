@@ -1,4 +1,4 @@
-// Akun Warung Nyolot: username + PIN, dan progres semua game disimpan di Firebase.
+// Akun Panji Arcade: username + PIN, dan progres semua game disimpan di Firebase.
 // Dipakai halaman depan (login) dan tiap game (menyimpan; game online bisa membuka jendela masuk dan database langsung).
 // Kalau file ini gagal dimuat, game tetap jalan seperti biasa.
 // Konfigurasi ini memang publik. Yang menjaga data adalah aturan database (firebase-rules.json).
@@ -92,22 +92,24 @@ const Akun = (() => {
 
   // ---------- jendela masuk ----------
   const CSS = `
-#akun{--ink:#24140f;--disp:"Lilita One","Arial Black",sans-serif;box-sizing:border-box;margin:auto;width:min(390px,100% - 28px);max-height:calc(100dvh - 24px);padding:18px;border:4px solid var(--ink);border-radius:20px;background:#fff6e2;color:var(--ink);box-shadow:0 7px 0 var(--ink);overflow:auto;font:700 17px/1.4 Nunito,system-ui,sans-serif}#akun::backdrop{background:#24140fa8}#akun *{box-sizing:border-box;margin:0}
-#akun header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}#akun h2{font:400 28px/1.1 var(--disp);color:var(--ink);text-shadow:none;overflow-wrap:anywhere}#akun #akunx{min-width:46px;padding:0;background:#fff}
-#akun form,#akunin{display:grid;gap:12px}#akun [hidden]{display:none!important}#akun .dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}#akun .dua button{background:#fff;padding:4px 6px}#akun .dua [aria-pressed=true]{background:#ffc526}
-#akun button{min-height:46px;padding:4px 18px;border:3px solid var(--ink);border-radius:14px;background:#ffc526;color:var(--ink);font:400 19px var(--disp);box-shadow:0 4px 0 var(--ink);cursor:pointer}#akun button:active{transform:translateY(4px);box-shadow:none}#akun button:disabled{opacity:.6}
-#akun label{display:grid;gap:4px;font-size:17px}#akun input:not([type=checkbox]){width:100%;min-height:48px;padding:4px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:900 19px Nunito,sans-serif}#akun .cek{display:flex;align-items:center;gap:10px}#akun .cek input{width:24px;height:24px;min-height:0;flex:none}
-#akun small{font-size:15px;color:#6b4022}#akunmsg{min-height:1.4em}#akun #akunmsg{margin-top:12px}#akunmsg.bad{color:#b3142a}#akun :focus-visible{outline:4px solid #1f63d8;outline-offset:2px}`;
+#akun{--p:#f5f5f8fa;--k:#fff;--t:#1d1d1f;--t2:#66666c;--i:#7676801f;--g:#3c3c4324;--s:#fff;color-scheme:light dark;box-sizing:border-box;margin:auto;width:min(400px,100% - 24px);max-height:calc(100dvh - 20px);padding:20px;border:0;border-radius:34px;background:var(--p);color:var(--t);box-shadow:inset 0 0 0 1px #ffffff40,0 24px 70px #00000059;overflow:auto;scrollbar-width:none;font:400 16px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;text-align:left;text-shadow:none;letter-spacing:normal}@media (prefers-color-scheme:dark){#akun{--p:#242428fa;--k:#38383c;--t:#f5f5f7;--t2:#a8a8ae;--i:#7676803d;--g:#ffffff24;--s:#636368}}#akun::backdrop{background:#0006}#akun *{box-sizing:border-box;margin:0;font-family:inherit;text-transform:none;letter-spacing:inherit}
+#akun header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-left:4px}#akun h2{color:var(--t);font-size:25px;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-shadow:none;-webkit-text-stroke:0;overflow-wrap:anywhere}#akun #akunx{flex:none;width:44px;min-height:44px;padding:0;background:var(--i);color:var(--t);font-weight:500}
+#akun form,#akunin{display:grid;gap:12px}#akun [hidden]{display:none!important}#akun .dua{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:99px;background:var(--i)}#akun .dua button{min-height:40px;padding:0 6px;background:none;color:var(--t);font-size:15px}#akun .dua [aria-pressed=true]{background:var(--s);box-shadow:0 2px 8px #0000001f}
+#akun button{min-height:50px;padding:0 20px;border:0;border-radius:99px;background:#0071e3;color:#fff;font-size:17px;font-weight:600;box-shadow:none;text-shadow:none;cursor:pointer;transition:transform .2s}#akun button:active{transform:scale(.97)}#akun button:disabled{opacity:.5}
+#akun label{display:grid;gap:5px;padding:0 4px;font-size:14px;color:var(--t2)}#akun input:not([type=checkbox]){width:calc(100% + 8px);min-height:50px;margin:0 -4px;padding:0 17px;border:0;border-radius:17px;background:var(--k);color:var(--t);font-size:18px;font-weight:400;box-shadow:inset 0 0 0 1px var(--g)}#akun .cek{display:flex;align-items:center;gap:11px;font-size:15px;color:var(--t)}#akun .cek input{width:24px;height:24px;min-height:0;flex:none;accent-color:#0071e3}
+#akun small{padding:0 4px;font-size:14px;line-height:1.4;color:var(--t2)}#akun #akunmsg{margin:12px 4px 0;font-size:15px}#akun #akunmsg:empty{margin:0}#akun #akunmsg.bad{color:#d70015}#akun :focus-visible{outline:3px solid #0071e3;outline-offset:2px}@media (prefers-color-scheme:dark){#akun #akunmsg.bad{color:#ff6961}}
+@media (max-height:480px) and (min-width:560px){#akun{width:min(560px,100% - 24px);padding:14px 18px}#akun header{margin-bottom:9px}#akun form{grid-template-columns:1fr 1fr;gap:9px 12px}#akun form>*{grid-column:1/-1}#akun form>label:not(.cek){grid-column:auto}#akun input:not([type=checkbox]){min-height:44px}#akun form>button{min-height:46px}#akun #akunmsg{margin-top:8px}}
+@media (max-width:560px) and (orientation:portrait){#akun{margin-bottom:max(12px,env(safe-area-inset-bottom))}}`;
   const HTML = `<header><h2 id="akuntitle"></h2><button id="akunx" type="button" aria-label="Tutup">✕</button></header>
   <form id="akunform" novalidate>
-    <div class="dua"><button type="button" data-fresh="1">Bikin akun</button><button type="button" data-fresh="0">Sudah punya</button></div>
+    <div class="dua"><button type="button" data-fresh="1">Buat akun</button><button type="button" data-fresh="0">Sudah punya</button></div>
     <label>Username<input id="akunuser" maxlength="14" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label>PIN 6 angka<input id="akunpin" type="password" inputmode="numeric" maxlength="6"></label>
     <label class="cek" id="akunbringbox"><input id="akunbring" type="checkbox" checked>Gabungkan progres di perangkat ini ke akunku</label>
     <small id="akunwarn">Tidak perlu email. Jangan pakai PIN ATM atau PIN HP. Catat PIN-nya, karena kalau lupa tidak bisa dipulihkan.</small>
     <button id="akungo"></button>
   </form>
-  <div id="akunin"><p>Main seperti biasa. Koin, kostum, dan rekormu ikut ke perangkat mana pun yang masuk dengan akun ini.</p><button id="akunout" type="button">Keluar</button></div>
+  <div id="akunin"><p>Koin, kostum, dan rekormu ikut ke perangkat mana pun yang masuk dengan akun ini.</p><button id="akunout" type="button">Keluar</button></div>
   <p id="akunmsg" role="status"></p>`;
   // keys = nama simpanan semua game; done = dipanggil setelah berhasil masuk; look = dipanggil tiap tampilan berubah
   function panel(keys, { done = () => {}, look = () => {} } = {}) {
@@ -117,9 +119,9 @@ const Akun = (() => {
     const has = () => keys.some(k => { const d = obj(read(k)); return d.cash > 0 || d.xp > 0 || (d.owned || []).length > 1 || Object.keys(d.rec || {}).length > 0; });
     const tell = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
     const draw = () => {
-      look(); $('#akunin').hidden = !me; form.hidden = !!me; $('#akuntitle').textContent = me ? `Halo, ${me.name}` : fresh ? 'Bikin akun' : 'Masuk';
+      look(); $('#akunin').hidden = !me; form.hidden = !!me; $('#akuntitle').textContent = me ? `Halo, ${me.name}` : fresh ? 'Buat akun' : 'Masuk';
       for (const b of box.querySelectorAll('[data-fresh]')) b.setAttribute('aria-pressed', fresh === (b.dataset.fresh === '1'));
-      $('#akungo').textContent = fresh ? 'Bikin akun' : 'Masuk'; pin.autocomplete = fresh ? 'new-password' : 'current-password'; $('#akunbringbox').hidden = fresh || !has(); $('#akunwarn').hidden = !fresh;
+      $('#akungo').textContent = fresh ? 'Buat akun' : 'Masuk'; pin.autocomplete = fresh ? 'new-password' : 'current-password'; $('#akunbringbox').hidden = fresh || !has(); $('#akunwarn').hidden = !fresh;
     };
     const expired = () => { me = rank = null; localStorage.removeItem(KEY); draw(); tell('Sesi habis. Masuk lagi, ya.', true); };
     const all = async () => { if (!me) return; tell('Menyimpan progres…'); try { for (const k of keys) await sync(k); tell('Progres semua game tersimpan.'); } catch (e) { if (e.code === 'keluar') expired(); else tell('Progres belum tersimpan. Cek internetmu.', true); } };

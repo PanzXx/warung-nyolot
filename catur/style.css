@@ -62,8 +62,8 @@ input[type=range]{border:0;padding:0;background:none;accent-color:var(--brick);m
 #hero{position:fixed;left:50%;bottom:386px;width:min(88vw,400px);height:min(100vh - 548px,210px);transform:translateX(-50%);pointer-events:none}
 #menu:not([data-at=home]):not([data-at=invite]) #hero{display:none}
 #hero i{position:absolute;bottom:0;height:100%;aspect-ratio:1;background-size:100% 100%;filter:drop-shadow(0 6px 0 #0003)}
-#hero .h1{height:74%;right:0;bottom:-4%;transform:rotate(84deg)}#hero .h2{left:-3%;height:92%}#hero .h5{left:18%;height:68%;z-index:-1;bottom:14%}#hero .h3{left:33%;height:86%;animation:nyolot 2.4s infinite}#hero .h4{left:52%;height:94%;animation:gemeter .16s infinite alternate}
-@keyframes nyolot{0%,70%,100%{transform:none}78%{transform:translateY(-16%) rotate(6deg)}86%{transform:translateX(9%) rotate(12deg)}}
+#hero .h1{height:74%;right:0;bottom:-4%;transform:rotate(84deg)}#hero .h2{left:-3%;height:92%}#hero .h5{left:18%;height:68%;z-index:-1;bottom:14%}#hero .h3{left:33%;height:86%;animation:lompat 2.4s infinite}#hero .h4{left:52%;height:94%;animation:gemeter .16s infinite alternate}
+@keyframes lompat{0%,70%,100%{transform:none}78%{transform:translateY(-16%) rotate(6deg)}86%{transform:translateX(9%) rotate(12deg)}}
 @keyframes gemeter{from{transform:translateX(-1px)}to{transform:translateX(1.5px)}}
 
 /* pertandingan */

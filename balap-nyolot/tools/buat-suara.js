@@ -1,4 +1,4 @@
-// Membuat musik dan suara khusus Balap Nyolot. Butuh Node.js dan ffmpeg. Suara mesin tidak ada di sini: dibuat langsung di js/sfx.js.
+// Membuat musik dan suara khusus Supersonik. Butuh Node.js dan ffmpeg. Suara mesin tidak ada di sini: dibuat langsung di js/sfx.js.
 // Suara lain di folder audio/ disalin dari game lain di situs ini; frog.mp3 dari pemilik game.
 //   node tools/buat-suara.js            semua
 //   node tools/buat-suara.js mus        hanya yang namanya diawali mus (boleh beberapa)

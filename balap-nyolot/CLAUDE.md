@@ -1,4 +1,4 @@
-# Balap Nyolot: panduan untuk AI
+# Supersonik: panduan untuk AI
 
 Balapan pesawat melayang 3D sekitar 1.000 km/jam, tiga lintasan (Gurun Rongsokan, Ngarai Kapur, Rimba Basah). Lawan bot, teman online sampai 4 orang, atau Sendirian melawan bayangan rekor. Terinspirasi video sebuah game browser; jangan memakai nama atau asetnya.
 

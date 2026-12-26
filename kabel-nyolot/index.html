@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Kabel Nyolot: duel pendekar kabel di gang malam</title>
-<meta name="description" content="Tembak kabel ke tiang, terbang di antara warung, lalu gesek temanmu. Kabel tanpa cooldown dan tanpa mana, lawan bot atau teman langsung dari HP ke HP.">
+<title>Kelebat, Panji Arcade</title>
+<meta name="description" content="Tembakkan kabel, melesat lurus melintasi arena, dan tebas lawan lebih dulu. Lawan bot atau teman langsung dari HP ke HP.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Warung Nyolot">
+<meta property="og:site_name" content="Panji Arcade">
 <meta property="og:locale" content="id_ID">
-<meta property="og:title" content="Kabel Nyolot: berani duel kabel?">
-<meta property="og:description" content="Temanmu sudah nyantolin kabel ke tiang. Buka link ini untuk duel.">
+<meta property="og:title" content="Kelebat">
+<meta property="og:description" content="Temanmu sudah menancapkan kabel. Buka untuk duel satu lawan satu.">
 <meta property="og:image" content="https://panzxx.github.io/warung-nyolot/kabel-nyolot/pratinjau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,12 +19,12 @@
 <meta name="theme-color" content="#0b0e1a">
 <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Warung Nyolot">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e1a'/%3E%3Cpath d='M4 28c7 0 5-8 10-9s4-6 8-8' fill='none' stroke='%23ffb347' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M19 13l-3-6 8 2 5-6v11l-7 4z' fill='%239ff2ff'/%3E%3C/svg%3E">
-<script src="../datar.js?v=1"></script>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Panji Arcade">
+<link rel="icon" href="ikon.svg?v=5" type="image/svg+xml">
+<script src="../datar.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Bungee&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -78,7 +78,7 @@
 
 <main id="menu">
   <section id="s-utama">
-    <header id="logo"><h1><span>Kabel</span><span>Nyolot</span></h1><p>Kabel tanpa cooldown. Tanpa mana. Tanpa ampun.</p></header>
+    <header id="logo"><h1><span>Kelebat</span></h1><p>Kabel tanpa cooldown. Tanpa mana. Tanpa ampun.</p></header>
     <nav><button class="btn utama besar" data-ke="bot" type="button"><svg class="ik"><use href="#i-bot"/></svg>Lawan bot</button><button class="btn teman besar" data-ke="teman" type="button"><svg class="ik"><use href="#i-teman"/></svg>Lawan teman</button><button class="btn besar" id="latihan" type="button"><svg class="ik"><use href="#i-target"/></svg>Latihan kabel</button></nav>
     <div class="kecil"><button class="btn" data-ke="cara" type="button"><svg class="ik"><use href="#i-buku"/></svg>Cara main</button><button class="btn" data-ke="set" type="button"><svg class="ik"><use href="#i-gerigi"/></svg>Setelan</button></div>
     <button id="chip" data-ke="profil" type="button"><i class="muka"></i><span><b class="nm"></b><small id="gelar"></small></span></button>
@@ -98,13 +98,13 @@
 <div id="hasil" class="tirai" hidden><div class="kaca"><div class="adu"><i class="muka"></i><b id="h-skor"></b><i class="muka"></i></div><h2></h2><dl></dl><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
 <div id="gagal" class="tirai" hidden><div class="kaca"><h2>Browser ini belum kuat</h2><p>Game ini butuh WebGL 2. Perbarui browsermu, atau coba Chrome dan Safari terbaru.</p><a class="btn utama" href="../">Pilih game lain</a></div></div>
 
-<script src="../jaga.js?v=2" data-dir="kabel-nyolot" defer></script>
+<script src="../jaga.js?v=3" data-dir="kabel-nyolot" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="js/aturan.js?v=13" defer></script>
 <script src="js/gl.js?v=13" defer></script>
 <script src="js/alas.js?v=13" defer></script>
-<script src="js/lukis.js?v=13" defer></script>
+<script src="js/lukis.js?v=14" defer></script>
 <script src="js/gaya.js?v=13" defer></script>
 <script src="js/tokoh.js?v=13" defer></script>
 <script src="js/panggung.js?v=13" defer></script>
@@ -114,10 +114,10 @@
 <script src="js/net.js?v=13" defer></script>
 <script src="js/kontrol.js?v=13" defer></script>
 <script src="js/main.js?v=13" defer></script>
-<script src="js/menu.js?v=13" defer></script>
+<script src="js/menu.js?v=14" defer></script>
 <script src="js/extra.js?v=2" defer></script>
-<script src="../layar.js?v=4" data-putar defer></script>
-<script src="../akun.js?v=6" data-game="kabel-nyolot" defer></script>
-<script src="../sosial.js?v=2" data-dir="kabel-nyolot" defer></script>
+<script src="../layar.js?v=5" data-putar defer></script>
+<script src="../akun.js?v=7" data-game="kabel-nyolot" defer></script>
+<script src="../sosial.js?v=3" data-dir="kabel-nyolot" defer></script>
 </body>
 </html>

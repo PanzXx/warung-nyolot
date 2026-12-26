@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Balap Nyolot: balapan pesawat rongsok 1.000 km/jam</title>
-<meta name="description" content="Balapan pesawat melayang di gurun rongsokan, ngarai, dan rimba. Nyerempet rintangan supaya boost keisi, lawan bot atau teman langsung dari HP ke HP.">
+<title>Supersonik, Panji Arcade</title>
+<meta name="description" content="Balapan pesawat rendah di gurun, ngarai, dan rimba. Lawan bot atau teman langsung dari HP ke HP.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Warung Nyolot">
+<meta property="og:site_name" content="Panji Arcade">
 <meta property="og:locale" content="id_ID">
-<meta property="og:title" content="Balap Nyolot: berani seribu km/jam?">
-<meta property="og:description" content="Temanmu sudah manasin mesin. Buka link ini kalau SIM-mu masih berlaku.">
+<meta property="og:title" content="Supersonik">
+<meta property="og:description" content="Temanmu sudah di garis start. Buka untuk balapan pesawat.">
 <meta property="og:image" content="https://panzxx.github.io/warung-nyolot/balap-nyolot/pratinjau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,12 +19,12 @@
 <meta name="theme-color" content="#170f2e">
 <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Warung Nyolot">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23170f2e'/%3E%3Cpath d='M16 5l4 12h7l3 6-10-2-1 5h-6l-1-5-10 2 3-6h7z' fill='%23ff5a2a'/%3E%3Cpath d='M13 27h6l-3 4z' fill='%239db4ff'/%3E%3C/svg%3E">
-<script src="../datar.js?v=1"></script>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Panji Arcade">
+<link rel="icon" href="ikon.svg?v=5" type="image/svg+xml">
+<script src="../datar.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Bungee&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -80,7 +80,7 @@
 
 <main id="menu">
   <section id="s-utama">
-    <header id="logo"><h1>Balap<br>Nyolot</h1><p>Seribu kilometer per jam. SIM tidak diperiksa.</p></header>
+    <header id="logo"><h1>Super<br>sonik</h1><p>Seribu kilometer per jam. SIM tidak diperiksa.</p></header>
     <nav><button class="btn utama besar" data-ke="bot" type="button"><svg class="ik"><use href="#i-bot"/></svg>Lawan bot</button><button class="btn teman besar" data-ke="teman" type="button"><svg class="ik"><use href="#i-teman"/></svg>Lawan teman</button><button class="btn besar" data-ke="garasi" type="button"><svg class="ik"><use href="#i-garasi"/></svg>Garasi</button></nav>
     <div class="kecil"><button class="btn" data-ke="cara" type="button"><svg class="ik"><use href="#i-buku"/></svg>Cara main</button><button class="btn" data-ke="set" type="button"><svg class="ik"><use href="#i-gerigi"/></svg>Setelan</button></div>
     <button id="chip" data-ke="garasi" type="button"><i class="muka"></i><span><b class="nm"></b><small id="gelar"></small></span></button>
@@ -100,7 +100,7 @@
 <div id="hasil" class="tirai" hidden><div class="kaca"><h2></h2><ol id="h-daftar"></ol><p id="h-info"></p><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
 <div id="gagal" class="tirai" hidden><div class="kaca"><h2>Gambarnya gagal dibuka</h2><p>Game ini butuh WebGL 2 dan internet waktu pertama dibuka. Muat ulang halaman, atau coba Chrome dan Safari terbaru.</p><button class="btn utama" type="button" onclick="location.reload()">Muat ulang</button><a class="btn" href="../">Pilih game lain</a></div></div>
 
-<script src="../jaga.js?v=2" data-dir="balap-nyolot" defer></script>
+<script src="../jaga.js?v=3" data-dir="balap-nyolot" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script src="lib/three.min.js?v=1" defer></script>
@@ -110,14 +110,14 @@
 <script src="js/setir.js?v=1" defer></script>
 <script src="js/bot.js?v=1" defer></script>
 <script src="js/gl.js?v=1" defer></script>
-<script src="js/alam.js?v=1" defer></script>
+<script src="js/alam.js?v=2" defer></script>
 <script src="js/tema-senja.js?v=1" defer></script>
 <script src="js/tema-ngarai.js?v=1" defer></script>
 <script src="js/tema-rimba.js?v=1" defer></script>
 <script src="js/pesawat.js?v=1" defer></script>
 <script src="js/efek.js?v=1" defer></script>
 <script src="js/panggung.js?v=1" defer></script>
-<script src="js/muka.js?v=1" defer></script>
+<script src="js/muka.js?v=2" defer></script>
 <script src="js/gaya.js?v=1" defer></script>
 <script src="js/kata.js?v=1" defer></script>
 <script src="js/sfx.js?v=1" defer></script>
@@ -126,9 +126,9 @@
 <script src="js/bayang.js?v=1" defer></script>
 <script src="js/gangguan.js?v=1" defer></script>
 <script src="js/main.js?v=1" defer></script>
-<script src="js/menu.js?v=1" defer></script>
-<script src="../layar.js?v=4" data-putar defer></script>
-<script src="../akun.js?v=6" data-game="balap-nyolot" defer></script>
-<script src="../sosial.js?v=2" data-dir="balap-nyolot" defer></script>
+<script src="js/menu.js?v=2" defer></script>
+<script src="../layar.js?v=5" data-putar defer></script>
+<script src="../akun.js?v=7" data-game="balap-nyolot" defer></script>
+<script src="../sosial.js?v=3" data-dir="balap-nyolot" defer></script>
 </body>
 </html>

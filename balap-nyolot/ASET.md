@@ -1,4 +1,4 @@
-# Asal aset Balap Nyolot
+# Asal aset Supersonik
 
 Semua aset luar berlisensi **CC0** (bebas dipakai tanpa syarat) dari [Poly Haven](https://polyhaven.com), diunduh dari situs resminya tanpa akun, lalu dikecilkan dan digabung. Alamat tiap aset: `https://polyhaven.com/a/NAMA`. Lisensinya: https://polyhaven.com/license
 

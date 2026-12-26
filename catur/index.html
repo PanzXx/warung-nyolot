@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Catur Nyolot: catur yang mengejekmu</title>
-<meta name="description" content="Catur 2D gratis di browser. Lawan bot atau teman lewat link, bisa 2, 3, atau 4 pemain, lengkap dengan pre-move dan ejekan tiap bidakmu dimakan.">
+<title>Skakmat, Panji Arcade</title>
+<meta name="description" content="Catur gratis di browser untuk dua sampai empat pemain, lengkap dengan pre-move. Lawan bot atau teman lewat tautan.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Warung Nyolot">
+<meta property="og:site_name" content="Panji Arcade">
 <meta property="og:locale" content="id_ID">
-<meta property="og:title" content="Catur Nyolot: menterimu aman gak?">
-<meta property="og:description" content="Temanmu sudah menata bidaknya. Buka link ini kalau berani.">
+<meta property="og:title" content="Skakmat">
+<meta property="og:description" content="Temanmu sudah menata bidaknya. Buka untuk main catur.">
 <meta property="og:image" content="https://panzxx.github.io/warung-nyolot/catur/pratinjau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,11 +19,11 @@
 <meta name="theme-color" content="#1f5a4c">
 <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Warung Nyolot">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffc526'/%3E%3Cpath d='M31 82c-1-13 13-20 15-32-6 5-11 8-17 9-7 1-12-5-9-12l12-18c1-6 4-9 8-11l3-10 9 9c19 3 28 25 24 65z' fill='%2324140f'/%3E%3Ccircle cx='43' cy='32' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Panji Arcade">
+<link rel="icon" href="ikon.svg?v=5" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <main id="play" hidden>
@@ -48,7 +48,7 @@
 <main id="menu">
   <div id="hero" aria-hidden="true"><i data-man="bqx" class="h1"></i><i data-man="wnn" class="h2"></i><i data-man="wpn" class="h3"></i><i data-man="bkp" class="h4"></i><i data-man="wrn" class="h5"></i></div>
   <section id="s-home">
-    <h1>Catur <br>Nyolot</h1>
+    <h1>Skakmat</h1>
     <div class="panel">
       <div class="profile"><button class="ava" data-go="look" aria-label="Ganti foto profil"></button><label>Nama kamu<input class="name" maxlength="14" autocomplete="nickname" spellcheck="false"></label></div>
       <button class="btn main" data-go="friend"><i data-i="users" data-s="30"></i>Lawan teman</button>
@@ -88,7 +88,7 @@
   </div></section>
 </main>
 <div id="over" hidden><div class="panel"><h2></h2><p></p><canvas id="card" hidden aria-label="Kartu hasil"></canvas><button class="btn main" id="again"><i data-i="again" data-s="26"></i><span></span></button><button class="btn" id="sharecard" hidden><i data-i="image"></i>Kirim kartu hasil</button><div class="two"><button class="btn small" id="look"><i data-i="board" data-s="20"></i>Lihat papan</button><button class="btn small" id="tomenu"><i data-i="home" data-s="20"></i>Menu</button></div></div></div>
-<script src="../jaga.js?v=2" data-dir="catur" defer></script>
+<script src="../jaga.js?v=3" data-dir="catur" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script>var exports = {}; // chess.js dibuat untuk Node; di browser class Chess langsung jadi global</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -101,16 +101,16 @@
 <script src="js/engine.js?v=17" defer></script>
 <script src="js/net.js?v=18" defer></script>
 <script src="js/taunt.js?v=18" defer></script>
-<script src="js/card.js?v=17" defer></script>
-<script src="js/main.js?v=17" defer></script>
+<script src="js/card.js?v=18" defer></script>
+<script src="js/main.js?v=18" defer></script>
 <script src="js/many/rules.js?v=17" defer></script>
 <script src="js/many/bot.js?v=17" defer></script>
 <script src="js/many/stage.js?v=17" defer></script>
 <script src="js/many/hub.js?v=17" defer></script>
-<script src="js/many/game.js?v=17" defer></script>
+<script src="js/many/game.js?v=18" defer></script>
 <script src="js/extra.js?v=17" defer></script>
-<script src="../layar.js?v=4" defer></script>
-<script src="../akun.js?v=6" data-game="catur-nyolot" defer></script>
-<script src="../sosial.js?v=2" data-dir="catur" defer></script>
+<script src="../layar.js?v=5" defer></script>
+<script src="../akun.js?v=7" data-game="catur-nyolot" defer></script>
+<script src="../sosial.js?v=3" data-dir="catur" defer></script>
 </body>
 </html>

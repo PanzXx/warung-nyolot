@@ -1,4 +1,4 @@
-// Membuat suara khusus Catur Nyolot. Butuh Node.js dan ffmpeg.
+// Membuat suara khusus Skakmat. Butuh Node.js dan ffmpeg.
 //   node tools/buat-suara.js            semua
 //   node tools/buat-suara.js mus        hanya yang namanya diawali mus (boleh beberapa)
 // Sisanya di audio/ disalin dari Tembus Tembok (say1-4, click, whoosh, thud, boing, tick, low, go, yes, womp, win, lose, frog).

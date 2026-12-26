@@ -1,4 +1,4 @@
-// Foto profil: tujuh tokoh, empat raut (biasa, panik, sombong, nangis), dan benjol 0-3. Salinan dari penalti/js/icons.js.
+// Foto profil: tujuh tokoh, empat raut (biasa, panik, sombong, nangis), dan benjol 0-3. Isinya sama dengan muka.js di folder utama.
 const AVATARS = [
   { id: 'kasual', name: 'Kasual', skin: '#f2bd94', hair: '#2b1a17', top: '#fbfaf5', shoe: '#ffffff' },
   { id: 'jelajah', name: 'Penjelajah', skin: '#eab088', hair: '#b5702c', top: '#fff3d6', shoe: '#5b2f1c' },

@@ -12,7 +12,7 @@
 // Sisanya dibuat di sini: gayanya meniru meme, isinya bukan rekaman orang lain.
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
-const ROOT = path.join(__dirname, '..'), GAMES = ['archery-duel', 'catur', 'penalti', 'tembus-tembok', 'pool', 'layangan', 'ular-tangga', 'kabel-nyolot', 'balap-nyolot'], S = require('../archery-duel/tools/synth.js');
+const ROOT = path.join(__dirname, '..'), GAMES = ['archery-duel', 'catur', 'pool', 'layangan', 'kabel-nyolot', 'balap-nyolot'], S = require('../archery-duel/tools/synth.js');
 const { SR, TAU, secs, rng, mhz, mix, smooth, noise, env, gain, drive, norm, sum, dec, lp, hp, bp, osc, modal, stereo, put, reverb, blend, master, fadeEnds, line, brass, strings, taiko } = S;
 const [SRC = '-', ...want] = process.argv.slice(2);
 // Potongan rekaman: [mulai, lama] dalam detik. rate < 1 = lebih rendah dan lebih lambat

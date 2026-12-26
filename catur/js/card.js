@@ -29,7 +29,7 @@ const Card = (() => {
       const box = (x, y, w, h, r, f, line = 8) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = f; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = ink; g.stroke(); } };
       const label = (icon, s, y, z, max) => { while (F(s, z) > max && z > 20) z--; const w = F(s, z), k = z * 1.25, im = Icons.image(icon); g.drawImage(im, W / 2 - (w + k + 16) / 2, y - z * .98, k, k); text(s, W / 2 + (k + 16) / 2, y, z, '#fff', 12, max); };
       g.lineJoin = 'round'; g.textAlign = 'center'; g.fillStyle = '#2f7a64'; g.fillRect(0, 0, W, H); g.fillStyle = '#00000018'; for (let i = 0; i < 1400; i += 120) { g.fillRect(i, 0, 60, H); g.fillRect(0, i, W, 60); }
-      text('CATUR NYOLOT', W / 2, 92, 60, '#ffc526', 14); text((even ? 'REMIS!' : `${names[0]} MENANG!`).toUpperCase(), W / 2, 200, 96, '#fff', 20);
+      text('SKAKMAT', W / 2, 92, 60, '#ffc526', 14); text((even ? 'REMIS!' : `${names[0]} MENANG!`).toUpperCase(), W / 2, 200, 96, '#fff', 20);
       const S = 640, X = 54, Y = 250, q = S / 8; box(X - 10, Y - 10, S + 20, S + 20, 22, '#6d3f1f');
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? dark : light; g.fillRect(X + x * q, Y + y * q, q, q); }
       const at = s => { const x = 'abcdefgh'.indexOf(s[0]), y = 8 - s[1]; return me === 'b' ? [7 - x, 7 - y] : [x, y]; }; g.fillStyle = '#ffd23c80'; if (last) for (const s of [last.from, last.to]) { const [x, y] = at(s); g.fillRect(X + x * q, Y + y * q, q, q); }
@@ -56,7 +56,7 @@ const Card = (() => {
   }
   function hide() { turn++; $('#card').hidden = $('#sharecard').hidden = true; }
   document.querySelector('#sharecard').onclick = async () => {
-    if (!blob) return; const file = new File([blob], 'hasil-catur-nyolot.png', { type: 'image/png' });
+    if (!blob) return; const file = new File([blob], 'hasil-skakmat.png', { type: 'image/png' });
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch { /* batal */ } return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };

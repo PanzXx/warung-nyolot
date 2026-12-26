@@ -25,7 +25,7 @@ const Skin = (() => {
     { id: 'emas', nama: 'Emas Sultan Warung', tier: 'legendary', harga: 25000, bahan: 'emas', cerita: 'Berat dan mahal. Pemiliknya pasti bilang "saya dulu".' },
     { id: 'es-kristal', nama: 'Es Kristal Kulkas', tier: 'legendary', harga: 25000, bahan: 'es', cerita: 'Dingin, uapnya ikut ke bola.' },
     { id: 'naga-batu', nama: 'Naga Batu', tier: 'legendary', harga: 26000, bahan: 'naga', cerita: 'Sisiknya dari batu candi, dapatnya dari kebun belakang.' },
-    { id: 'ultima', nama: 'Ultima Nyolot', tier: 'ultimate', harga: 67000, bahan: 'ultima', cerita: 'Satu-satunya. Dapatnya dengan kerja keras, bukan dengan saldo ibu.',
+    { id: 'ultima', nama: 'Ultima Mahkota', tier: 'ultimate', harga: 67000, bahan: 'ultima', cerita: 'Satu-satunya. Dapatnya dengan kerja keras, bukan dengan saldo ibu.',
       efek: ['Jejak percikan di stik', 'Gelombang tiap bola kena', 'Pusaran saat bola masuk', 'Partikel emas', 'Aura di sekitar bola putih', 'Jejak cahaya bola putih', 'Dentingan khusus'] }
   ];
   const BY = Object.fromEntries(DAFTAR.map(s => [s.id, s]));

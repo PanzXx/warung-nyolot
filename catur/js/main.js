@@ -343,7 +343,7 @@ $('#create').onclick = () => { if (save.many > 2) { Many.host(); return; } $('#l
 $('#joinform').onsubmit = e => { e.preventDefault(); joinRoom($('#code').value); };
 async function copyLink() { try { await navigator.clipboard.writeText(link); setText('#roommsg', 'Link tersalin. Tempel ke chat temanmu.'); } catch { setText('#roommsg', 'Salin manual: ' + link); } }
 $('#copy').onclick = copyLink;
-$('#share').onclick = async () => { if (!navigator.share) return copyLink(); try { await navigator.share({ title: 'Catur Nyolot', text: `${save.name} menantangmu main Catur Nyolot. Berani?`, url: link }); } catch { /* batal */ } };
+$('#share').onclick = async () => { if (!navigator.share) return copyLink(); try { await navigator.share({ title: 'Skakmat', text: `${save.name} menantangmu main Skakmat. Berani?`, url: link }); } catch { /* batal */ } };
 const invited = Net.cleanCode(new URLSearchParams(location.search).get('room'));
 $('#accept').onclick = () => { history.replaceState(null, '', location.pathname); joinRoom(invited); };
 addEventListener('pagehide', () => { kabur(); if (M.mode === 'net') Net.send({ t: 'bye' }); });

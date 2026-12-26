@@ -1,4 +1,4 @@
-// Membuat semua suara Stickman Nyolot: ayunan, bilah beradu, pukulan, jurus, dan musik. Butuh Node.js dan ffmpeg. Semuanya sintetis, tidak ada rekaman orang lain.
+// Membuat semua suara Jurus Pamungkas: ayunan, bilah beradu, pukulan, jurus, dan musik. Butuh Node.js dan ffmpeg. Semuanya sintetis, tidak ada rekaman orang lain.
 // Pengecualian: frog.mp3 (ketawa) dari pemilik game, disalin dari game lain di situs ini.
 //   node tools/buat-suara.js            semua
 //   node tools/buat-suara.js kena mus   hanya yang namanya diawali kena atau mus

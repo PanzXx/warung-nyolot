@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Halaman tidak ditemukan, Panji Arcade</title>
+<style>
+/* Muncul untuk alamat yang sudah tidak ada, misalnya tautan lama ke game yang dihapus. Berdiri sendiri, karena bisa terbuka dari folder mana pun. */
+:root{color-scheme:light dark;--l:#f2f2f7;--t:#1d1d1f;--r:#66666c}
+@media (prefers-color-scheme:dark){:root{--l:#000;--t:#f5f5f7;--r:#a8a8ae}}
+body{display:grid;align-content:center;justify-items:center;gap:12px;min-height:100dvh;margin:0;padding:24px;box-sizing:border-box;background:var(--l);color:var(--t);text-align:center;font:400 17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif}
+h1{margin:0;font-size:32px;line-height:1.15;letter-spacing:-.025em}
+p{margin:0;max-width:24em;color:var(--r)}
+a{display:grid;place-items:center;min-height:50px;margin-top:10px;padding:0 28px;border-radius:99px;background:#0071e3;color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>Halaman ini tidak ada</h1>
+<p>Game atau tautan yang kamu buka sudah tidak tersedia.</p>
+<a href="/">Buka Panji Arcade</a>
+<script>
+// Situsnya ada di dalam folder (nama.github.io/folder/), jadi tautannya menuju folder pertama. Di domain sendiri tetap "/"
+if (/\.github\.io$/.test(location.hostname)) document.querySelector('a').href = '/' + location.pathname.split('/')[1] + '/';
+</script>
+</body>
+</html>

@@ -81,8 +81,8 @@ function hasilRonde(I, pukul, jujur) {
 }
 // Ejekan besar di akhir duel, tampil bersamaan dengan foto tempat layangannya nyasar
 function ejekDuel(o, I, seed, penuh) {
-  const h = o.S.hasil, m = lokalMenang(h.menang), k = 1 - m; let jenis = h.menang < 0 ? 'seri' : h.sebab === 'magrib' ? 'magrib' : h.sebab === 'sendiri' ? 'sendiri' : 'putus'; const sisaMenang = m < 0 ? 0 : lokalS(o.S).pem[m].benang; if (jenis === 'sendiri' && sisaMenang <= 40) jenis = 'nyolot';
-  const t = Kata.ambil(jenis, seed, 7, m < 0 ? '' : namaDi(k), sisaMenang), bad = m === 1; M.ejekSampai = performance.now() + Ejek.time(t, bad) * 1000 + 250; Ejek.show(t, { who: m < 0 ? 'Wasit kampung' : namaDi(m), face: Muka.face(m < 0 ? 'hansip' : mukaDi(m), 'sombong'), bad, at: penuh ? '' : 'bawah' }); Sfx.meme(Kata.gag(jenis, seed, 7)); if (jenis === 'nyolot' || jenis === 'sendiri') nanti(1300, () => Sfx.frog(.7));
+  const h = o.S.hasil, m = lokalMenang(h.menang), k = 1 - m; let jenis = h.menang < 0 ? 'seri' : h.sebab === 'magrib' ? 'magrib' : h.sebab === 'sendiri' ? 'sendiri' : 'putus'; const sisaMenang = m < 0 ? 0 : lokalS(o.S).pem[m].benang; if (jenis === 'sendiri' && sisaMenang <= 40) jenis = 'nyaris';
+  const t = Kata.ambil(jenis, seed, 7, m < 0 ? '' : namaDi(k), sisaMenang), bad = m === 1; M.ejekSampai = performance.now() + Ejek.time(t, bad) * 1000 + 250; Ejek.show(t, { who: m < 0 ? 'Wasit kampung' : namaDi(m), face: Muka.face(m < 0 ? 'hansip' : mukaDi(m), 'sombong'), bad, at: penuh ? '' : 'bawah' }); Sfx.meme(Kata.gag(jenis, seed, 7)); if (jenis === 'nyaris' || jenis === 'sendiri') nanti(1300, () => Sfx.frog(.7));
 }
 function lanjut(o, I, seed) {
   if (!M.on || M.akhir) return; $('#kartu0').hidden = $('#kartu1').hidden = true; if (!o.S.hasil) { $('#kabar').hidden = true; rondeBaru(); return; }

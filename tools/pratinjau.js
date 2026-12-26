@@ -6,32 +6,28 @@
 const ALAMAT = 'https://panzxx.github.io/warung-nyolot/';
 const { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const AKAR = path.join(__dirname, '..'), CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', GAMES = new Function(fs.readFileSync(path.join(AKAR, 'games.js'), 'utf8') + ';return GAMES')();
-// [judul di chat, kalimat di bawahnya, 'bawah' kalau label "Kamu ditantang!" di pojok atas menutupi muka]
+// [judul di chat, kalimat di bawahnya]
 const KATA = {
-  depan: ['Warung Nyolot: game buat ngeselin teman', 'Sepuluh game gratis di browser. Kirim linknya, lalu bikin temanmu kesal.'],
-  'archery-duel': ['Archery Duel: bisa main gak lu?', 'Temanmu sudah narik busur. Buka link ini untuk duel panah.'],
-  penalti: ['Penalti Nyolot: berani adu penalti?', 'Temanmu nunggu di titik putih. Buka link ini untuk adu penalti.'],
-  catur: ['Catur Nyolot: menterimu aman gak?', 'Temanmu sudah menata bidaknya. Buka link ini kalau berani.'],
-  'tembus-tembok': ['Tembus Tembok: berani 1 lawan 1?', 'Sembunyi di balik tembok, tapi pelurunya tembus. Buka link ini untuk duel.'],
-  pool: ['8-Ball Pool: berani satu meja?', 'Temanmu sudah megang stik. Buka link ini untuk bilyar online.', 'bawah'],
-  layangan: ['Adu Layangan: benangmu setipis apa?', 'Temanmu sudah di atas genteng. Buka link ini untuk adu layangan.'],
-  'ular-tangga': ['Ular Tangga Nyolot: awas ditelan', 'Temanmu sudah nyiapin ular buat kamu. Buka link ini untuk main.', 'bawah'],
-  'kabel-nyolot': ['Kabel Nyolot: berani duel kabel?', 'Temanmu sudah nyantolin kabel ke tiang. Buka link ini untuk duel.'],
-  'balap-nyolot': ['Balap Nyolot: berani seribu km/jam?', 'Temanmu sudah manasin mesin. Buka link ini kalau SIM-mu masih berlaku.'],
-  'stickman-nyolot': ['Stickman Nyolot: jarimu secepat apa?', 'Enam hero, enam ulti, satu lawan satu. Buka link ini kalau berani digebuk bot.']
+  depan: ['Panji Arcade', 'Tujuh game gratis langsung di browser, sendirian atau bersama teman. Dibuat oleh Apri Panji.'],
+  'archery-duel': ['Archery Duel', 'Temanmu sudah menarik busur. Buka untuk duel panah.'],
+  catur: ['Skakmat', 'Temanmu sudah menata bidaknya. Buka untuk main catur.'],
+  pool: ['8-Ball Pool', 'Temanmu sudah memegang stik. Buka untuk biliar online.'],
+  layangan: ['Adu Layangan', 'Temanmu sudah di atas genteng. Buka untuk adu layangan.'],
+  'kabel-nyolot': ['Kelebat', 'Temanmu sudah menancapkan kabel. Buka untuk duel satu lawan satu.'],
+  'balap-nyolot': ['Supersonik', 'Temanmu sudah di garis start. Buka untuk balapan pesawat.'],
+  'stickman-nyolot': ['Jurus Pamungkas', 'Enam hero, enam jurus, satu lawan satu melawan bot.']
 };
-const GAYA = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=block"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f6deb0;font-family:"Lilita One";color:#24140f}
-.tenda{position:absolute;inset:0 0 auto;height:128px;background:repeating-linear-gradient(90deg,#dc2038 0 60px,#fff6e2 60px 120px);border-bottom:7px solid #24140f}.besar{position:absolute;left:0;top:0;width:1200px;height:675px}
-.papan{position:absolute;left:34px;bottom:34px;padding:12px 34px 16px;border:8px solid #24140f;border-radius:30px;background:#fff6e2;box-shadow:0 11px 0 #24140f;transform:rotate(-1.5deg);font-size:92px;line-height:1}.cap{position:absolute;left:34px;top:34px;padding:7px 24px 10px;border:7px solid #24140f;border-radius:20px;background:#dc2038;color:#fff;font-size:42px;line-height:1.1;transform:rotate(-3deg)}.cap.bawah{left:56px;top:auto;bottom:184px}
-.rak{position:absolute;inset:135px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#24140f}.rak img{width:100%;height:100%;object-fit:cover;display:block}.tengah{left:50%;bottom:auto;top:80px;transform:translate(-50%,-50%) rotate(-1.5deg);white-space:nowrap;font-size:98px;padding:8px 44px 14px}</style>`;
-const gambar = d => 'file:///' + path.join(AKAR, d, 'cover.svg').replace(/\\/g, '/');
+const GAYA = `<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#000;color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.025em}
+.besar{position:absolute;left:0;top:-22px;width:1200px;height:675px}.bawah{position:absolute;inset:auto 0 0;height:360px;background:linear-gradient(#0000,#000000a6 55%,#000000e6)}.nama{position:absolute;left:52px;bottom:46px;display:flex;align-items:center;gap:30px}.nama img{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 30px #0006}.nama b{display:block;font-size:80px;line-height:1.05;font-weight:700}.nama small{font-size:32px;letter-spacing:-.01em;opacity:.82}
+.depan{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;background:radial-gradient(120% 90% at 50% 0,#2c2c30,#000 75%)}.depan b{font-size:124px;line-height:1.05;font-weight:700}.depan small{margin-top:12px;font-size:36px;letter-spacing:-.01em;color:#a8a8ae}.depan div{display:flex;gap:24px;margin-bottom:54px}.depan img{width:124px;height:124px;border-radius:28px;display:block}</style>`;
+const gambar = (d, f) => 'file:///' + path.join(AKAR, d, f).replace(/\\/g, '/');
 function buat(dir) {
   const depan = dir === 'depan', map = depan ? '' : dir, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pratinjau-')), html = path.join(tmp, 'a.html'), png = path.join(tmp, 'a.png'), jadi = path.join(AKAR, map, 'pratinjau.jpg');
-  fs.writeFileSync(html, `<!doctype html><meta charset="utf-8">${GAYA}` + (depan ? `<div class="tenda"></div><div class="rak">${GAMES.slice(0, 6).map(g => `<img src="${gambar(g.dir)}">`).join('')}</div><div class="papan tengah">Warung Nyolot</div>` : `<img class="besar" src="${gambar(dir)}"><div class="cap ${KATA[dir][2] || ''}">Kamu ditantang!</div><div class="papan">${GAMES.find(g => g.dir === dir).name}</div>`));
+  fs.writeFileSync(html, `<!doctype html><meta charset="utf-8">${GAYA}` + (depan ? `<div class="depan"><div>${GAMES.map(g => `<img src="${gambar(g.dir, 'ikon.svg')}">`).join('')}</div><b>Panji Arcade</b><small>Game browser gratis oleh Apri Panji</small></div>` : `<img class="besar" src="${gambar(dir, 'cover.svg')}"><div class="bawah"></div><div class="nama"><img src="${gambar(dir, 'ikon.svg')}"><div><b>${GAMES.find(g => g.dir === dir).name}</b><small>Panji Arcade</small></div></div>`));
   execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--allow-file-access-from-files', '--no-first-run', '--user-data-dir=' + path.join(tmp, 'p'), '--window-size=1200,630', '--virtual-time-budget=2600', '--screenshot=' + png, 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore', timeout: 40000 });
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', 'crop=1200:630:0:0', '-q:v', '4', jadi]); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   const file = path.join(AKAR, map, 'index.html'), [judul, isi] = KATA[dir], src = ALAMAT ? ALAMAT + (map && map + '/') + 'pratinjau.jpg' : 'pratinjau.jpg', M = (k, v) => `<meta property="og:${k}" content="${v}">`;
-  const blok = ['<!-- pratinjau link, diisi tools/pratinjau.js -->', M('type', 'website'), M('site_name', 'Warung Nyolot'), M('locale', 'id_ID'), M('title', judul), M('description', isi), M('image', src), M('image:width', 1200), M('image:height', 630), '<meta name="twitter:card" content="summary_large_image">', '<!-- /pratinjau -->'].join('\n');
+  const blok = ['<!-- pratinjau link, diisi tools/pratinjau.js -->', M('type', 'website'), M('site_name', 'Panji Arcade'), M('locale', 'id_ID'), M('title', judul), M('description', isi), M('image', src), M('image:width', 1200), M('image:height', 630), '<meta name="twitter:card" content="summary_large_image">', '<!-- /pratinjau -->'].join('\n');
   let s = fs.readFileSync(file, 'utf8').replace(/<!-- pratinjau link[\s\S]*?<!-- \/pratinjau -->\n/, '').replace(/<meta (?:property="og:|name="twitter:)[^>]*>\n/g, ''); s = s.replace(/(<meta name="description"[^>]*>\n)/, (_, a) => a + blok + '\n'); fs.writeFileSync(file, s);
   console.log(dir.padEnd(14), Math.round(fs.statSync(jadi).size / 1024) + ' KB', ALAMAT ? src : '(ALAMAT masih kosong)');
 }

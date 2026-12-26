@@ -1,4 +1,4 @@
-// Membuat musik dan suara khusus Kabel Nyolot. Butuh Node.js dan ffmpeg.
+// Membuat musik dan suara khusus Kelebat. Butuh Node.js dan ffmpeg.
 // Suara lain di folder audio/ disalin dari game lain di situs ini; frog.mp3 dari pemilik game.
 //   node tools/buat-suara.js            semua
 //   node tools/buat-suara.js mus        hanya yang namanya diawali mus (boleh beberapa)

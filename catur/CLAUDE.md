@@ -1,4 +1,4 @@
-# Catur Nyolot: rangkuman untuk AI
+# Skakmat: rangkuman untuk AI
 
 Baca file ini dulu, lalu buka **hanya** file yang perlu diubah. Jangan membaca seluruh kode, apalagi isi `lib/`.
 Status: game kedua, selesai dibuat Desember 2026, lalu ditambah mode 3 dan 4 pemain. Teks di layar memakai bahasa Indonesia santai.

@@ -5,7 +5,7 @@ const NAMA = 'warung-1', AKAR = new URL('./', self.location).href;
 const LUAR = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net\/npm|www\.gstatic\.com\/firebasejs)\//, TETAP = /\.(mp3|wasm|png|jpg|woff2)$/;
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('warung-') && n !== NAMA) await caches.delete(n); await self.clients.claim(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('warung-') && n !== NAMA) await caches.delete(n); { const c = await caches.open(NAMA); for (const k of await c.keys()) if (/\/(penalti|tembus-tembok|ular-tangga)\//.test(k.url)) await c.delete(k); } /* game yang sudah dihapus */ await self.clients.claim(); })()));
 
 const polos = u => { const x = new URL(u); x.search = x.hash = ''; x.pathname = x.pathname.replace(/index\.html$/, ''); return x.href; }; // ?room= dan sejenisnya bukan halaman yang berbeda
 const boleh = u => u.startsWith(AKAR) && !/\/sw\.js/.test(u) || LUAR.test(u);
@@ -18,7 +18,7 @@ async function simpan(kunci, res) {
 async function halaman(e) {
   const k = polos(e.request.url), lama = caches.match(k), baru = fetch(e.request).then(r => { if (r.status === 200) e.waitUntil(simpan(k, r.clone())); return r; });
   try { return await Promise.race([baru, new Promise((_, gagal) => setTimeout(async () => { if (await lama) gagal(new Error('lambat')); }, 4000))]); } catch {
-    baru.catch(() => {}); return await lama || new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Belum tersimpan</title><body style="min-height:100vh;margin:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;box-sizing:border-box;background:#ffc526;color:#24140f;text-align:center;font:700 18px/1.4 system-ui,sans-serif"><h1 style="margin:0;font-size:34px">Belum tersimpan</h1><p style="margin:0;max-width:22em">Buka game ini sekali waktu ada internet. Setelah itu bisa dimainkan tanpa sinyal.</p><a style="color:inherit" href="' + AKAR + '">Balik ke Warung</a>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
+    baru.catch(() => {}); return await lama || new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Belum tersimpan</title><body style="min-height:100vh;margin:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;box-sizing:border-box;background:#1c1c1e;color:#f5f5f7;text-align:center;font:400 17px/1.45 system-ui,sans-serif"><h1 style="margin:0;font-size:32px;letter-spacing:-.02em">Belum tersimpan</h1><p style="margin:0;max-width:22em;color:#a8a8ae">Buka game ini sekali saat ada internet. Setelah itu bisa dimainkan tanpa sinyal.</p><a style="color:#409cff" href="' + AKAR + '">Kembali ke Panji Arcade</a>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
   }
 }
 async function berkas(e) {

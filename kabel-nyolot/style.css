@@ -1,4 +1,4 @@
-/* Kabel Nyolot: kaca gelap, lampu natrium, dan neon warung. Semua ukuran dihitung untuk HP mendatar, terkecil 568x320. */
+/* Kelebat: kaca gelap, lampu natrium, dan neon warung. Semua ukuran dihitung untuk HP mendatar, terkecil 568x320. */
 :root{--malam:#0b0e1a;--kaca:#0d1222d9;--garis:#ffffff24;--teks:#f3f1ea;--redup:#aab2c8;--ambar:#ffb347;--cyan:#4fe3f2;--pink:#ff5fa8;--hijau:#5fe08a;--merah:#ff4657;--l:max(14px,var(--tepi-kiri,env(safe-area-inset-left)));--r:max(14px,var(--tepi-kanan,env(safe-area-inset-right)));--t:max(10px,var(--tepi-atas,env(safe-area-inset-top)));--b:max(12px,var(--tepi-bawah,env(safe-area-inset-bottom)));--judul:Bungee,"Arial Black",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--malam);color:var(--teks);font:600 16px/1.35 "Barlow Semi Condensed",system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -9,8 +9,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--malam);color:var
 
 /* tombol dan kaca */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:6px 18px;border:1px solid var(--garis);border-radius:10px;background:#1a2138e6;font-weight:800;font-size:17px;text-decoration:none;color:var(--teks);transition:background .15s,transform .1s}
-.btn:active{transform:scale(.97)}.btn.utama{background:var(--ambar);border-color:#ffd9a0;color:#241300}.btn.teman{background:var(--pink);border-color:#ffc1dc;color:#2b0216}.btn.bahaya{color:#ff9aa4}.btn:disabled{background:#1a2138;border-color:var(--garis);color:#7d86a0;cursor:default}
-@media (hover:hover){.btn:not(:disabled):hover{background:#27304f}.btn.utama:not(:disabled):hover{background:#ffc570}.btn.teman:not(:disabled):hover{background:#ff82bc}}
+.btn:active{transform:scale(.97)}.btn.utama{background:var(--ambar);border-color:#ffd9a0;color:#241300}.btn.teman{background:#f3f1ea;border-color:#fff;color:#161a2b}.btn.bahaya{color:#ff9aa4}.btn:disabled{background:#1a2138;border-color:var(--garis);color:#7d86a0;cursor:default}
+@media (hover:hover){.btn:not(:disabled):hover{background:#27304f}.btn.utama:not(:disabled):hover{background:#ffc570}.btn.teman:not(:disabled):hover{background:#fff}}
 .bulat{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--garis);background:var(--kaca);font-size:18px;padding:0}
 .kaca{background:var(--kaca);border:1px solid var(--garis);border-radius:14px;padding:16px 18px}
 input:not([type=range]){width:100%;min-height:46px;padding:0 13px;border-radius:10px;border:1px solid #ffffff3d;background:#060914;font-weight:800;font-size:18px;user-select:text;-webkit-user-select:text}
@@ -22,7 +22,7 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--ambar)}
 #menu{position:fixed;inset:0;z-index:5}#menu section{position:absolute;inset:0;padding:var(--t) var(--r) var(--b) var(--l);display:flex;flex-direction:column;gap:12px;overflow:auto;background:linear-gradient(90deg,#070a16f2,#070a16cc 60%,#070a1699)}
 #menu section>header:not(#logo){display:flex;align-items:center;gap:14px;flex:none}h2{font:400 24px/1.1 var(--judul);text-wrap:balance}h3{font:400 17px/1.2 var(--judul);color:var(--ambar);margin-bottom:8px}
 #menu #s-utama{background:linear-gradient(90deg,#070a16f5 8%,#070a16c7 38%,#070a1600 66%);justify-content:center;gap:clamp(8px,2.6dvh,18px)}
-#logo h1{font:400 clamp(38px,15dvh,92px)/.86 var(--judul);letter-spacing:-.02em}#logo span{display:block}#logo span:first-child{color:#fff}#logo span:last-child{color:var(--ambar);text-shadow:0 0 26px #ff9d2e8c}#logo p{margin-top:9px;color:var(--redup);font-size:clamp(14px,3.9dvh,18px)}
+#logo h1{font:400 clamp(38px,15dvh,92px)/.86 var(--judul);letter-spacing:-.02em}#logo span{display:block}#logo span:first-child{color:#fff}#logo span:last-child{color:var(--ambar)}#logo p{margin-top:9px;color:var(--redup);font-size:clamp(14px,3.9dvh,18px)}
 #s-utama nav{display:flex;flex-direction:column;gap:clamp(6px,2dvh,10px);width:min(290px,42vw)}#s-utama nav .btn{justify-content:flex-start;min-height:clamp(42px,13dvh,54px);font-size:19px}#s-utama .kecil{display:flex;gap:8px;width:min(290px,42vw)}#s-utama .kecil .btn{flex:1;padding:6px 8px;font-size:15px;min-height:42px;white-space:nowrap}
 #chip{position:absolute;top:var(--t);right:var(--r);display:flex;align-items:center;gap:10px;padding:4px 16px 4px 5px;min-height:52px;border-radius:26px;border:1px solid var(--garis);background:var(--kaca);text-align:left}#chip .muka{width:44px;height:44px}#chip b,#chip small{display:block;line-height:1.15}#chip small{color:var(--ambar);font-size:14px}
 .tautan{position:absolute;right:var(--r);bottom:var(--b);display:flex;gap:8px;align-items:center}.tautan a,.tautan button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid var(--garis);background:var(--kaca);color:var(--teks);font-weight:800;font-size:15px;text-decoration:none}
