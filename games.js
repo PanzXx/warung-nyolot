@@ -1,7 +1,7 @@
 // Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman.
 // save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas dan butuh latar.webp.
 const GAMES = [
-  { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Enam hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Lawan bot' },
+  { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Enam hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Bot dan online', online: true },
   { dir: 'kabel-nyolot', save: 'kabel-nyolot', name: 'Kelebat', jenis: 'Duel aksi', line: 'Tembakkan kabel, melesat lurus melintasi arena, dan tebas lawan sebelum sempat membalas.', info: 'Bot dan online', online: true },
   { dir: 'balap-nyolot', save: 'balap-nyolot', name: 'Supersonik', jenis: 'Balapan 3D', line: 'Balapan pesawat rendah di seribu kilometer per jam. Makin dekat ke rintangan, makin cepat boost terisi.', info: 'Bot dan online', online: true },
   { dir: 'archery-duel', save: 'archery-duel', name: 'Archery Duel', jenis: 'Olahraga', line: 'Duel panah bergiliran. Hitung angin dan sudutnya, lalu jatuhkan lawan dari seberang lapangan.', info: 'Bot dan online', online: true },

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Jurus Pamungkas, Panji Arcade</title>
-<meta name="description" content="Duel satu lawan satu dengan enam hero. Tiap hero punya senjata, kombo, dan jurus pamungkasnya sendiri.">
+<meta name="description" content="Duel satu lawan satu dengan enam hero. Tiap hero punya senjata, kombo, dan jurus pamungkasnya sendiri. Lawan bot atau teman.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Panji Arcade">
 <meta property="og:locale" content="id_ID">
 <meta property="og:title" content="Jurus Pamungkas">
-<meta property="og:description" content="Enam hero, enam jurus, satu lawan satu melawan bot.">
+<meta property="og:description" content="Temanmu sudah mengasah senjata. Buka untuk duel satu lawan satu.">
 <meta property="og:image" content="https://panzxx.github.io/warung-nyolot/stickman-nyolot/pratinjau.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20!%3F%2C.%3A-%27%2F%25%E2%88%9E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -53,6 +53,7 @@
   <div class="sisi kiri" id="s0"><div class="darah"><i class="luka"></i><i class="isi"></i></div><div class="tahan"><i></i></div><div class="ulti"><i></i></div><div class="ket"><b class="nama"></b><span class="senjata"></span><span class="ronde"><i></i><i></i><i></i></span></div></div>
   <button type="button" id="waktu" aria-label="Jeda"><b>90</b><svg class="ik"><use href="#i-jeda"/></svg></button>
   <div class="sisi kanan" id="s1"><div class="darah"><i class="luka"></i><i class="isi"></i></div><div class="tahan"><i></i></div><div class="ulti"><i></i></div><div class="ket"><b class="nama"></b><span class="senjata"></span><span class="ronde"><i></i><i></i><i></i></span></div></div>
+  <div id="ping" hidden></div>
   <div class="kombo" id="k0"><b>0</b><span>kena</span><em></em></div><div class="kombo kanan" id="k1"><b>0</b><span>kena</span><em></em></div>
   <div class="cap" id="c0"></div><div class="cap" id="c1"></div>
   <div class="balon" id="b0" hidden></div><div class="balon" id="b1" hidden></div>
@@ -61,6 +62,7 @@
   <div id="petunjuk" hidden><svg><use/></svg><kbd></kbd><span></span></div>
   <button type="button" id="lawan-latihan" hidden></button>
   <div id="adu" hidden><b></b><div class="bar"><i></i><i></i><s></s></div><div class="sisa"><i></i></div></div>
+  <div id="sinyal" hidden><b>Sinyal lawan hilang</b><small></small></div>
   <div id="t-adu" hidden><kbd>J</kbd><b></b></div>
 </div>
 
@@ -82,6 +84,7 @@
   <h1 aria-label="Jurus Pamungkas"><span data-t="JURUS"></span><span data-t="PAMUNGKAS"></span></h1>
   <nav>
     <button type="button" class="bilah utama" data-ke="pilih">Lawan bot</button>
+    <button type="button" class="bilah utama terang" data-ke="online">Lawan teman</button>
     <button type="button" class="bilah" data-ke="latihan">Latihan</button>
     <button type="button" class="bilah" data-ke="cara">Cara main</button>
     <button type="button" class="bilah" data-ke="setelan">Setelan</button>
@@ -98,6 +101,20 @@
     <ul><li class="merah"><svg><use href="#i-merah"/></svg><span></span></li><li class="emas"><svg><use href="#i-emas"/></svg><span></span></li><li class="biru"><svg><use href="#i-biru"/></svg><span></span></li><li class="u"><svg><use href="#i-ulti"/></svg><span></span></li></ul>
   </div>
   <div id="musuh"><p></p><div class="lawan4" role="radiogroup" aria-label="Lawan"></div><button type="button" class="bilah utama" id="gas">Mulai duel</button></div>
+</section>
+
+<section id="online" class="lembar lebar" hidden>
+  <header><button type="button" class="balik" data-ke="menu" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Lawan teman</h2></header>
+  <div data-di="awal undang"><label class="isian">Nama kamu<input id="nama" maxlength="14" autocomplete="nickname" spellcheck="false" placeholder="Pendekar"></label></div>
+  <div class="dua" data-di="awal">
+    <div><h3>Buat room</h3><p>Kirim link-nya, temanmu tinggal buka.</p><button type="button" class="bilah utama" id="buat">Buat room</button></div>
+    <form id="gabung"><h3>Punya kode?</h3><label class="isian">Kode dari temanmu<input id="kode" maxlength="5" placeholder="ABC23" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="bilah">Gabung</button></form>
+  </div>
+  <div data-di="undang"><h3>Kamu ditantang duel</h3><div class="baris"><button type="button" class="bilah utama" id="terima">Terima tantangan</button><button type="button" class="bilah" id="o-nanti">Nanti saja</button></div></div>
+  <div data-di="sambung room"><h3 id="o-judul"></h3></div>
+  <div data-di="room"><output id="o-kode"></output><div class="baris"><button type="button" class="bilah utama" id="bagi" data-ajak="bilah">Kirim link</button><button type="button" class="bilah" id="salin">Salin link</button></div></div>
+  <p id="o-pesan" role="status"></p><p data-di="awal" id="o-rekor"></p>
+  <div data-di="sambung room"><button type="button" class="bilah" id="o-batal">Batal</button></div>
 </section>
 
 <section id="cara" class="lembar lebar" hidden>
@@ -134,7 +151,8 @@
 <script src="../jaga.js?v=3" data-dir="stickman-nyolot" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script src="js/jurus.js?v=1" defer></script>
-<script src="js/tarung.js?v=1" defer></script>
+<script src="js/tarung.js?v=2" defer></script>
+<script src="js/gulung.js?v=1" defer></script>
 <script src="js/bot.js?v=1" defer></script>
 <script src="js/pose.js?v=1" defer></script>
 <script src="js/gl.js?v=1" defer></script>
@@ -146,13 +164,15 @@
 <script src="js/hero-kp.js?v=1" defer></script>
 <script src="js/hero-tj.js?v=1" defer></script>
 <script src="js/hero-sb.js?v=1" defer></script>
-<script src="js/sosok.js?v=1" defer></script>
-<script src="js/panggung.js?v=1" defer></script>
+<script src="js/sosok.js?v=2" defer></script>
+<script src="js/panggung.js?v=2" defer></script>
 <script src="js/sahut.js?v=1" defer></script>
 <script src="js/sfx.js?v=1" defer></script>
 <script src="js/tombol.js?v=1" defer></script>
 <script src="js/hud.js?v=1" defer></script>
-<script src="js/utama.js?v=1" defer></script>
+<script src="js/utama.js?v=2" defer></script>
+<script src="js/net.js?v=1" defer></script>
+<script src="js/online.js?v=1" defer></script>
 <script src="../layar.js?v=5" data-putar defer></script>
 <script src="../akun.js?v=7" data-game="stickman-nyolot" defer></script>
 <script src="../sosial.js?v=3" data-dir="stickman-nyolot" defer></script>

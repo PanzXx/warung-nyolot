@@ -101,7 +101,7 @@ const Tarung = (() => {
       if (!kejarY) atur(f, null, Math.max(-K.VYMAX, f.vy - K.G * (m.ud ? f.gr : .22))); f.y += f.vy;
       if (f.y <= 0) { const v = -f.vy; darat(S, f); if (m.jatuh && t >= m.b[m.b.length - 1].a) { if (!f.lj) { f.lj = 40; S.ev.push({ t: 'hantam', i: f.i, x: f.x, no: f.j }); } } else if (m.ud === 1) { S.ev.push({ t: 'darat', i: f.i, x: f.x, v }); if (t < m.b[0].a) { ubah(f, DIAM); return; } f.f = Math.max(t, m.n - 11); } }
     }
-    for (const [kapan, no] of m.pr) if (kapan === t) { const p = PL[no], x = p.sasar ? jepit(ox + f.h * p.dx, 30 - K.L, K.L - 30) : f.x + f.h * p.dx, y = p.sasar ? p.y : f.y + p.y; S.tb.push({ i: f.i, k: no, x, y, vx: f.h * p.vx, vy: p.vy, n: p.n, lv: m.lv, h: f.h, gd: f.gd, d: p.tunda, m: p.kali, j: 0 }); S.ev.push({ t: 'tembak', i: f.i, x: p.sasar ? x : f.x, y, k: no }); }
+    for (const [kapan, no] of m.pr) if (kapan === t) { const p = PL[no], x = p.sasar ? jepit(ox + f.h * p.dx, 30 - K.L, K.L - 30) : f.x + f.h * p.dx, y = p.sasar ? p.y : f.y + p.y; S.tb.push({ i: f.i, k: no, x, y, vx: f.h * p.vx, vy: p.vy, n: p.n, lv: m.lv, h: f.h, gd: f.gd, d: p.tunda, m: p.kali, j: 0, u: S.t }); S.ev.push({ t: 'tembak', i: f.i, x: p.sasar ? x : f.x, y, k: no }); }
     if (m.susul && f.ke === 2 && m.susul.includes(t) && (o.st === KENA || o.st === TERBANG)) kenai(S, f, o, t === m.susul[m.susul.length - 1] && m.ba ? m.ba : m.bs, { lv: m.lv, x: o.x, y: o.y + 80, arah: f.h, gaib: 1 });
     // sambungan
     if (S.fs === 1 && m.lv < 4) {

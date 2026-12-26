@@ -15,7 +15,7 @@ const KATA = {
   layangan: ['Adu Layangan', 'Temanmu sudah di atas genteng. Buka untuk adu layangan.'],
   'kabel-nyolot': ['Kelebat', 'Temanmu sudah menancapkan kabel. Buka untuk duel satu lawan satu.'],
   'balap-nyolot': ['Supersonik', 'Temanmu sudah di garis start. Buka untuk balapan pesawat.'],
-  'stickman-nyolot': ['Jurus Pamungkas', 'Enam hero, enam jurus, satu lawan satu melawan bot.']
+  'stickman-nyolot': ['Jurus Pamungkas', 'Temanmu sudah mengasah senjata. Buka untuk duel satu lawan satu.']
 };
 const GAYA = `<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#000;color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.025em}
 .besar{position:absolute;left:0;top:-22px;width:1200px;height:675px}.bawah{position:absolute;inset:auto 0 0;height:360px;background:linear-gradient(#0000,#000000a6 55%,#000000e6)}.nama{position:absolute;left:52px;bottom:46px;display:flex;align-items:center;gap:30px}.nama img{width:132px;height:132px;border-radius:30px;box-shadow:0 10px 30px #0006}.nama b{display:block;font-size:80px;line-height:1.05;font-weight:700}.nama small{font-size:32px;letter-spacing:-.01em;opacity:.82}
