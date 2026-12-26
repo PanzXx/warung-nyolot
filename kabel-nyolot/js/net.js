@@ -10,7 +10,7 @@ const Net = (() => {
   const J = new Map(), T = new Map(), kenal = new Map(), panggil = new Map(); // J = kursi -> sambungan, T = kursi tamu lain -> id PeerJS-nya, kenal = id pemain -> kursinya, panggil = jam memanggil ulang tamu lain
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname); // delay buatan, hanya untuk pengetesan di laptop
   const kini = () => performance.now(), newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % ABC.length]).join(''), cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-  function close() { clearTimeout(timer); clearInterval(beat); panggil.forEach(clearTimeout); panggil.clear(); beat = 0; const p = peer; peer = null; J.clear(); T.clear(); kenal.clear(); redial = null; C = null; aku = -1; if (p) p.destroy(); }
+  function close() { antri++; clearTimeout(timer); clearInterval(beat); panggil.forEach(clearTimeout); panggil.clear(); beat = 0; const p = peer; peer = null; J.clear(); T.clear(); kenal.clear(); redial = null; C = null; aku = -1; if (p) p.destroy(); }
   function explain(type) {
     return ({
       'peer-unavailable': 'Room tidak ditemukan. Cek ID-nya, dan pastikan temanmu masih membuka halaman room.',
@@ -66,9 +66,12 @@ const Net = (() => {
   function tetangga(D) { const ada = new Map(D.map(d => [d.s, d.id])); for (const s of [...T.keys()]) if (T.get(s) !== ada.get(s)) { T.delete(s); clearTimeout(panggil.get(s)); const j = J.get(s); if (j) { J.delete(s); j.conn.close(); } } for (const [s, id] of ada) if (!T.has(s)) { T.set(s, id); dial2(s, 0); } }
   // Orangnya sudah pergi: kursinya dikosongkan dan tidak dipanggil lagi
   function lepas(s) { const j = J.get(s); for (const [k, v] of kenal) if (v === s) kenal.delete(k); T.delete(s); clearTimeout(panggil.get(s)); if (s === 0) { redial = null; clearTimeout(timer); } if (j) { J.delete(s); setTimeout(() => j.conn.close(), 200); } }
+  // PeerJS dimuat waktu menu Lawan teman dibuka, bukan di awal: menyiapkannya bisa makan beberapa detik di perangkat lemah
+  let pustaka = null, antri = 0;
+  const siapkan = () => typeof Peer !== 'undefined' ? Promise.resolve() : pustaka ||= new Promise((ok, no) => { const s = document.createElement('script'), gagal = () => { pustaka = null; s.remove(); no(); }, batas = setTimeout(gagal, 20000); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => { clearTimeout(batas); if (typeof Peer === 'undefined') gagal(); else ok(); }; s.onerror = () => { clearTimeout(batas); gagal(); }; document.head.append(s); });
   function open(id, cb, ready) {
-    close();
-    if (typeof Peer === 'undefined') { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
+    close(); const n = antri;
+    if (typeof Peer === 'undefined') { siapkan().then(() => { if (n === antri) open(id, cb, ready); }, () => { if (n === antri) cb.onError('Komponen online gagal dimuat. Cek internet lalu coba lagi.'); }); return; }
     const p = peer = id ? new Peer(id, { config: ES }) : new Peer({ config: ES }); let opened = false;
     p.on('open', () => { if (peer === p && !opened) { opened = true; ready(p); } });
     p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
@@ -116,5 +119,5 @@ const Net = (() => {
   }
   const pingKe = s => Math.round(langsung(s) ? J.get(s).rtt : (J.get(0) || { rtt: 0 }).rtt * 2), jam = () => J.get(0) || (aku === 0 ? [...J.values()].find(j => j.pasti) : null);
   let selisih = 0; const jamLawan = () => { const j = J.get(0); if (j && j.pasti) selisih = j.selisih; return kini() + selisih; };
-  return { host, join, send, gerak, close, lepas, tetangga, langsung, pingKe, cleanCode, bungkus, buka, uji, duduk(s) { aku = s; }, hidup: s => nyambung(J.get(s)), get idku() { return peer ? peer.id : ''; }, get live() { return [...J.values()].some(nyambung); }, get ping() { return Math.max(0, ...[...J.keys()].map(pingKe)); }, get cepat() { return [...J.values()].some(siap); }, get siapJam() { const j = jam(); return !!(j && j.pasti); }, jamLawan, drop(s = [...J.keys()][0]) { const j = J.get(s); if (j) j.conn.close(); } };
+  return { siapkan, host, join, send, gerak, close, lepas, tetangga, langsung, pingKe, cleanCode, bungkus, buka, uji, duduk(s) { aku = s; }, hidup: s => nyambung(J.get(s)), get idku() { return peer ? peer.id : ''; }, get live() { return [...J.values()].some(nyambung); }, get ping() { return Math.max(0, ...[...J.keys()].map(pingKe)); }, get cepat() { return [...J.values()].some(siap); }, get siapJam() { const j = jam(); return !!(j && j.pasti); }, jamLawan, drop(s = [...J.keys()][0]) { const j = J.get(s); if (j) j.conn.close(); } };
 })();

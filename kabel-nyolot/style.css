@@ -71,3 +71,5 @@ div.ejek p b{font-family:var(--judul);letter-spacing:-.02em}div.ejek p small{fon
 @media (max-width:640px){#lemari{width:68%;padding:8px 9px}#rak{gap:3px}#rak button{font-size:14px;padding:0 2px}#rak-isi small{font-size:13.500px}.pihak{width:116px;gap:5px}.pihak img{width:38px;height:38px}#atas{gap:5px;left:calc(50% - 14px)}#papan-skor{padding:3px 9px 4px;font-size:21px}.tiga #atas{left:calc(50% - 26px)}.tiga .pihak{width:112px;gap:3px;padding:1px 4px 1px 2px}.tiga .pihak img{width:25px;height:25px}.tiga .pihak b{font-size:14px}.tiga .pihak u{font-size:19px;min-width:16px}}
 @media (max-height:350px){.kaca{padding:11px 14px}#tombol{scale:.88;transform-origin:100% 100%}h2{font-size:21px}#hasil .kaca{gap:6px}.adu.tiga .muka{width:42px!important}#hasil .btn{min-height:42px}.duo p{margin-bottom:8px}#gabung{margin-top:8px}}
 @media (prefers-reduced-motion:reduce){.btn,#layar,#toast{transition:none}}
+/* Tingkat ringan: bayangan huruf yang diburamkan mahal selama tulisannya bergerak */
+.ringan #boom b,.ringan #kombo{text-shadow:0 3px 0 #05070f}.ringan #b-kabel{box-shadow:none}

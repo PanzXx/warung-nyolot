@@ -41,6 +41,8 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi. Tiap gesekan menambah darah penggesek 15% dari lukanya (`K.hisap`, `Aturan.hisapan`); darahnya ditambah di perangkat penggesek sendiri dan sampai ke lawan lewat paket gerak.
 - Suara kabel menancap ada lima (`kait` sampai `kait5`), diacak tanpa pernah sama dua kali berturut-turut, dan harus cocok untuk kabel keberapa pun (permintaan pemilik): panjang, keras, dan awalnya sama, jadi nadanya tidak lagi naik menurut jumlah kabel.
 - **Kedua sisi tiap menara harus bisa dilewati**: celah ke batu terdekat paling sedikit 140 di tiap sisi (badan 68). Batu yang menjorok ke jalur tengah pernah dimundurkan karena keluhan pemilik.
+- **Harus kuat di HP kentang** (permintaan pemilik). `Panggung.tingkat`: 2 = HD, 1 = hemat, 0 = ringan (shader `ALAS0`, `TANAH0`, `AKHIR0`, tekstur separuh, percikan dikurangi, layar 0,9 lalu 0,68). Otomatis menebak dari kartu grafis dan memori, turun sendiri kalau tersendat, dan mengingatnya dua hari di `kabel-nyolot-tingkat`. Shader atau efek baru harus dicek di ketiga tingkat.
+- Yang dulu membuat berat dan jangan diulang: `isVertexArray`/`getParameter` tiap bingkai, membaca `clientWidth` sesudah HUD berubah, dan memuat PeerJS di awal. PeerJS sekarang dimuat `Net.siapkan()` waktu menu Lawan teman dibuka.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
 
 ## Online

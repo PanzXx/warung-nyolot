@@ -56,7 +56,7 @@ const Tokoh = (() => {
     for (let r = 0; r < 4; r++) tempel('kepala' + r, 72, 88, () => { c.translate(0, 19); kepala(c, d, r, benjol); }); for (const n in BAGIAN) tempel(n, BAGIAN[n][0], BAGIAN[n][1], () => (n === 'pedang' && Gaya.BILAH[d.bilah] || BAGIAN[n][4])(c, d)); Gl.pasang('a1', kv, true);
   }
   const segarkan = () => { if (kv) Gl.pasang('a1', kv, true); };
-  const simpanan = {}; function potret(id, raut = 0, benjol = 0) { const d = typeof id === 'string' ? cari(id) : id, k = [d.id, d.topi ? '' : 0, raut, benjol].join(); if (!simpanan[k]) { const c = Lukis.kanvas(168, 168), g = c.getContext('2d'), z = d.topi && d.topi !== 'asli' ? 86 : 72; g.scale(168 / z, 168 / z); g.translate((z - 72) / 2, z - 69); kepala(g, d, raut, benjol); simpanan[k] = c.toDataURL(); } return simpanan[k]; }
+  const simpanan = {}; function potret(id, raut = 0, benjol = 0) { const d = typeof id === 'string' ? cari(id) : id, k = [d.id, d.topi ? '' : 0, raut, benjol].join(); if (!simpanan[k]) { const c = Lukis.kanvas(168, 168), g = c.getContext('2d', { willReadFrequently: true }), z = d.topi && d.topi !== 'asli' ? 86 : 72; g.scale(168 / z, 168 / z); g.translate((z - 72) / 2, z - 69); kepala(g, d, raut, benjol); simpanan[k] = c.toDataURL(); } return simpanan[k]; }
 
   // ---------- kerangka ----------
   const kali = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]], putar = a => [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0], geser = (x, y) => [1, 0, 0, 1, x, y], titik = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
