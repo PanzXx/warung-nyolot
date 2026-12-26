@@ -34,7 +34,7 @@ bagian.acak = (n = 300) => {
   }
   console.log('  ' + n + ' pertarungan');
 };
-bagian.bot = (n = 60 * NW * NW) => {
+bagian.bot = (n = 24 * NW * NW) => {
   const menang = W.map(() => W.map(() => [0, 0])), lama = [], ev = {};
   for (let g = GS; g < GS + n; g++) {
     const a = g % NW, b = Math.floor(g / NW) % NW, lv = 1 + g % 3, S = T.buat({ w: [a, b], seed: g + 1, target: 1, an: [B.TINGKAT[lv].aba, B.TINGKAT[lv].aba] }), H = catatan(), p = B.buat(lv, g + 3), q = B.buat(lv, g + 77777); let t = 0;

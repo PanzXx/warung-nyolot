@@ -26,7 +26,11 @@ const Sahut = (() => {
     tb: { mulai: ['Dari sini aja nyampe', 'Jangan dekat-dekat, gerah'], memukul: ['Kecolok, kan?', 'Itu baru ujungnya'], ulti: ['Titip salam ke awan, wak', 'Naik bentar, ya'], menang: ['Habis ini buat sate', 'Kamu kurang tinggi, rek'], kalah: ['Kepanjangan, rek'] },
     kp: { mulai: ['Aku lambat, kamu telat', 'Berat ini, sabar ya'], memukul: ['Ambruk, kan?', 'Maap, keberatan'], ulti: ['Lantainya nanti kuganti', 'Pak RT, maap ya!'], menang: ['Tumbang juga, wak'], kalah: ['Kapaknya jatuh duluan'] },
     tj: { mulai: ['Cuma bawa tangan, cik', 'Sini, pipimu mana'], memukul: ['Plak!', 'Masih ada yang kiri', 'Lima jari, satu tujuan'], ulti: ['Istirahat dulu, semuanya', 'Jamnya aku stop, ya'], menang: ['Tanganku yang pegel'], kalah: ['Kena keplak balik'] },
-    sb: { mulai: ['Sini, kutarik', 'Jangan jauh-jauh, cik'], memukul: ['Nyangkut, kan?', 'Dapat ikan besar, rek'], ulti: ['Jalan-jalan yuk, wak', 'Kuantar ke alam sebelah'], menang: ['Ongkirnya kamu yang bayar'], kalah: ['Kesandung rantai sendiri'] }
+    sb: { mulai: ['Sini, kutarik', 'Jangan jauh-jauh, cik'], memukul: ['Nyangkut, kan?', 'Dapat ikan besar, rek'], ulti: ['Jalan-jalan yuk, wak', 'Kuantar ke alam sebelah'], menang: ['Ongkirnya kamu yang bayar'], kalah: ['Kesandung rantai sendiri'] },
+    lm: { mulai: ['Awas licin, cik', 'Aku kenyal, kamu yang mental'], memukul: ['Lengket, kan?', 'Kesamber juga akhirnya'], ulti: ['Masuk dulu, wak, adem', 'Nyam!'], menang: ['Kenyang, rek', 'Rasanya kayak agar-agar'], kalah: ['Meleleh aku, wak'] },
+    gb: { mulai: ['Hoaam...', 'Buruan, mau nyuci sarung'], memukul: ['Segitu aja kok', 'Baru satu, loh ya'], ulti: ['Sekali doang, janji', 'Niat dikit, deh'], menang: ['Udah? Gitu aja?', 'Lanjut tidur'], kalah: ['Lupa bangun tadi'] },
+    gr: { mulai: ['Gelangku banyak, cik', 'Berdua aja, yuk'], memukul: ['Gelangnya nyusul, ya', 'Ketinggalan satu tuh'], ulti: ['Pintunya aku kunci, wak', 'Gak ada yang nolong, rek'], menang: ['Kembalikan gelangku', 'Itu baru separuh tenaga'], kalah: ['Gelangnya kekecilan'] },
+    ng: { mulai: ['Khodamku belum sarapan', 'Aku gak sendirian, cik'], memukul: ['Digigit, kan?', 'Itu nagaku yang bungsu'], ulti: ['Keluar semua, nak!', 'Rombongan datang, wak'], menang: ['Naganya kenyang, rek', 'Khodam aman terkendali'], kalah: ['Khodamnya lagi cuti'] }
   };
   // Ejekan besar di akhir duel (panggung Ejek). {a} = nama yang menang
   const BESAR = {
