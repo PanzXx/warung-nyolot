@@ -92,8 +92,8 @@
   <section id="s-room" class="tengah" hidden><div class="kaca"><h2 id="room-judul"></h2><div id="room-siap" hidden><output id="room-kode"></output><div class="baris"><button class="btn utama" id="bagi" data-ajak="btn teman" type="button"><svg class="ik"><use href="#i-kirim"/></svg>Kirim link</button><button class="btn" id="salin" type="button"><svg class="ik"><use href="#i-salin"/></svg>Salin link</button></div></div><p id="room-pesan" role="status"></p><button class="btn" id="room-batal" type="button">Batal</button></div></section>
   <section id="s-profil" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Pendekarmu</h2><input class="nama" id="nama1" aria-label="Nama kamu" maxlength="14" autocomplete="nickname" spellcheck="false"></header><div id="lemari" class="kaca"><div class="tab" id="rak"></div><div id="rak-isi"></div></div><p id="pamer" role="status"><b></b><small></small></p></section>
   <section id="s-set" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div class="kaca lebar"><label class="geser"><svg class="ik"><use href="#i-musik"/></svg><span>Musik</span><input type="range" id="v-mus" min="0" max="100" step="5"></label><label class="geser"><svg class="ik"><use href="#i-suara"/></svg><span>Efek</span><input type="range" id="v-sfx" min="0" max="100" step="5"></label><div class="geser"><svg class="ik"><use href="#i-layar"/></svg><span>Grafik</span><div class="tab" id="gfx"></div></div><button class="btn" id="bisu" type="button"></button></div></section>
-  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kaca"><h3>Jurusnya</h3><dl id="jurus"><dt><svg><use href="#j-kabel"/></svg></dt><dd><b>Kabel</b> Narik kamu ke tiang, tembok, warung, pohon, bahkan angkot. Tanpa cooldown dan tanpa batas jumlah: sambung terus selama terbang, semuanya lepas begitu kamu mendarat. Ketuk = searah jalan, tahan lalu geser = membidik, atau ketuk langsung tempatnya di arena.</dd><dt><svg><use href="#j-putar"/></svg></dt><dd><b>Putar</b> Pedang memutar di sekitarmu. Cooldown 3,5 detik. Waktu terbang nabrak musuh, ini jalan sendiri gratis.</dd><dt><svg><use href="#j-ulti"/></svg></dt><dd><b>Ulti</b> Menerjang musuh terdekat. Cooldown 14 detik. Tiap silang merah menambah 30% luka.</dd><dt><svg><use href="#j-tebas"/></svg></dt><dd><b>Tebas</b> Pukulan biasa. Tahan supaya terus menebas.</dd></dl></div>
-    <div class="kaca"><h3>Yang bikin jago</h3><ul><li><b>Duluan 5 tebasan, menang.</b> Yang tumbang bangun lagi 3 detik kemudian.</li><li><b>Makin cepat, makin sakit.</b> Terbang menambah luka 10 sampai 20% dan menempelkan silang merah, paling banyak dua.</li><li><b>Straight cable:</b> kabel ke benda jauh, lalu susul ke benda dekat sebelum mendarat. Dua tarikan itu jadi satu garis lurus dan lebih kencang.</li><li><b>Ganti arah:</b> satu kabel baru sudah cukup membelokkanmu di udara.</li><li><b>Es teh</b> menambah darah, <b>angkot</b> menguranginya.</li></ul></div></div></section>
+  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kaca"><h3>Jurusnya</h3><dl id="jurus"><dt><svg><use href="#j-kabel"/></svg></dt><dd><b>Kabel</b> Narik kamu ke tiang, tembok, warung, pohon, bahkan angkot. Tanpa cooldown dan tanpa batas jumlah. Satu kabel narik lurus ke kaitnya. Kabel kedua bikin laju dobel, terbang lurus di tengah keduanya. Jaraknya habis, kamu berhenti dan semua kabel tergulung balik. Ketuk = searah jalan, tahan lalu geser = membidik, atau ketuk langsung tempatnya di arena.</dd><dt><svg><use href="#j-putar"/></svg></dt><dd><b>Putar</b> Pedang memutar di sekitarmu. Cooldown 3,5 detik. Waktu terbang nabrak musuh, ini jalan sendiri gratis.</dd><dt><svg><use href="#j-ulti"/></svg></dt><dd><b>Ulti</b> Menerjang musuh terdekat. Cooldown 14 detik. Tiap silang merah menambah 30% luka.</dd><dt><svg><use href="#j-tebas"/></svg></dt><dd><b>Tebas</b> Pukulan biasa. Tahan supaya terus menebas.</dd></dl></div>
+    <div class="kaca"><h3>Yang bikin jago</h3><ul><li><b>Duluan 5 tebasan, menang.</b> Yang tumbang bangun lagi 3 detik kemudian.</li><li><b>Makin cepat, makin sakit.</b> Terbang menambah luka 10 sampai 20% dan menempelkan silang merah, paling banyak dua.</li><li><b>Straight cable:</b> susul kabel kedua ke arah yang mirip. Kedua kaitnya terlewati, terbangnya paling jauh.</li><li><b>Ganti arah:</b> kabel baru selalu dipasangkan dengan kabel terakhir, di depan atau di belakangmu. Belok sampai 100 derajat tetap dobel.</li><li><b>Rem:</b> kabel ke arah berlawanan bikin pelan dan geser ke samping. Susul satu kabel lagi, langsung melesat.</li><li><b>Es teh</b> menambah darah, <b>angkot</b> menguranginya.</li></ul></div></div></section>
 </main>
 <div id="hasil" class="tirai" hidden><div class="kaca"><div class="adu"><i class="muka"></i><b id="h-skor"></b><i class="muka"></i></div><h2></h2><dl></dl><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
 <div id="gagal" class="tirai" hidden><div class="kaca"><h2>Browser ini belum kuat</h2><p>Game ini butuh WebGL 2. Perbarui browsermu, atau coba Chrome dan Safari terbaru.</p><a class="btn utama" href="../">Pilih game lain</a></div></div>
@@ -101,19 +101,19 @@
 <script src="../jaga.js?v=3" data-dir="kabel-nyolot" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
-<script src="js/aturan.js?v=13" defer></script>
+<script src="js/aturan.js?v=14" defer></script>
 <script src="js/gl.js?v=13" defer></script>
 <script src="js/alas.js?v=13" defer></script>
 <script src="js/lukis.js?v=14" defer></script>
 <script src="js/gaya.js?v=13" defer></script>
 <script src="js/tokoh.js?v=13" defer></script>
-<script src="js/panggung.js?v=13" defer></script>
-<script src="js/kata.js?v=13" defer></script>
-<script src="js/bot.js?v=13" defer></script>
-<script src="js/sfx.js?v=13" defer></script>
-<script src="js/net.js?v=13" defer></script>
+<script src="js/panggung.js?v=14" defer></script>
+<script src="js/kata.js?v=14" defer></script>
+<script src="js/bot.js?v=14" defer></script>
+<script src="js/sfx.js?v=14" defer></script>
+<script src="js/net.js?v=14" defer></script>
 <script src="js/kontrol.js?v=13" defer></script>
-<script src="js/main.js?v=13" defer></script>
+<script src="js/main.js?v=14" defer></script>
 <script src="js/menu.js?v=14" defer></script>
 <script src="js/extra.js?v=2" defer></script>
 <script src="../layar.js?v=5" data-putar defer></script>
