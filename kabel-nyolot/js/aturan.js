@@ -38,7 +38,7 @@ const Aturan = (() => {
       ...baris(610, 420, 930, 1520, 2180, 2660)] },
     // Arena besar tiga jalur. Letak jalur, sungai, gardu, dan batunya mengikuti denah MOBA tiga jalur, pemain 1 dari pojok kiri bawah. Angkanya hasil ukur, jangan digeser asal.
     // jalur = garis tengah tiga jalur, air = sungai dan rawa [x, y, jari-jari]..., semak = rumput tinggi [x, y, setengah lebar, setengah tinggi]: ketiganya cuma gambar
-    susut(.55, .66, { id: 'alas', nama: 'Alas Subuh', ket: '3 jalur, hutan', luas: [7200, 7200], kabel: 1000, laju: 2700, bantu: .16, naik: 700, jauh: .9, mini: true, pajang: [2560, 4680], teh: [4875, 5188], lahir: [1164, 6327], latih: [1500, 5950, 260, 350], lewat: { w: 620, h: 104, laju: 900, tiap: 24, awal: 12, luka: 300, jenis: 'odong', y: [6700, 500], dari: 1500, sampai: 6350 },
+    susut(.65, .7, { id: 'alas', nama: 'Alas Subuh', ket: '3 jalur, hutan', luas: [7200, 7200], kabel: 1100, laju: 2850, bantu: .16, naik: 780, jauh: .88, mini: true, pajang: [2560, 4680], teh: [4875, 5188], lahir: [1164, 6327], latih: [1500, 5950, 260, 350], lewat: { w: 620, h: 104, laju: 900, tiap: 24, awal: 12, luka: 300, jenis: 'odong', y: [6700, 500], dari: 1500, sampai: 6350 },
       jalur: [[[620, 6560], [480, 5155], [400, 3357], [370, 1842], [470, 1130], [1010, 520], [1868, 290], [3885, 302], [5212, 354], [6580, 640]], [[620, 6560], [1528, 5714], [2100, 4919], [2824, 4126], [3600, 3600]]],
       air: [[[2325, 2012, 620], [2700, 2520, 330], [3180, 3130, 330], [3600, 3600, 360]], [[2050, 2350, 430], [1860, 3000, 330], [1800, 3640, 480]]],
       semak: [[4568, 7020, 210, 60], [6960, 4650, 60, 200], [6260, 6980, 330, 90], [6960, 6200, 90, 330], [5480, 5900, 190, 90], [4830, 5960, 150, 100], [3500, 6120, 230, 90], [2760, 5400, 100, 140], [3900, 5110, 110, 90], [4390, 4790, 120, 80], [4330, 4350, 260, 80], [5690, 4960, 130, 90], [5890, 4040, 170, 110], [4860, 4120, 130, 80]],
@@ -94,7 +94,9 @@ const Aturan = (() => {
     h.kabel.push(k); return k;
   }
   function dorong(h, x, y) { const n = Math.hypot(x, y) || 1, vn = h.vx * x / n + h.vy * y / n; h.x += x; h.y += y; if (vn < 0) { h.vx -= vn * x / n; h.vy -= vn * y / n; return -vn; } return 0; }
-  function tabrak(h, ang) { // mengembalikan kerasnya benturan
+  // Diulang selama masih terdorong, karena di celah dua batu yang sempit sekali dorong saja masih masuk ke batu sebelahnya. Kembalian: kerasnya benturan
+  function tabrak(h, ang) { let keras = 0; for (let n = 0; n < 6; n++) { const { x, y } = h; keras = Math.max(keras, dorongSekali(h, ang)); if (Math.abs(h.x - x) + Math.abs(h.y - y) < .5) break; } return keras; }
+  function dorongSekali(h, ang) {
     let keras = 0; for (const b of ang ? [...BENDA, ang] : BENDA) {
       if (b.qr !== undefined && Math.max(Math.abs(h.x - b.qx), Math.abs(h.y - b.qy)) > b.qr + R) continue;
       if (b.r) { let { x, y } = b; if (b.x2 !== undefined) { const ex = b.x2 - x, ey = b.y2 - y, k = jepit(((h.x - x) * ex + (h.y - y) * ey) / (ex * ex + ey * ey), 0, 1); x += ex * k; y += ey * k; } const dx = h.x - x, dy = h.y - y, d = Math.hypot(dx, dy) || .01, m = b.r + R; if (d < m) keras = Math.max(keras, dorong(h, dx / d * (m - d), dy / d * (m - d))); }
