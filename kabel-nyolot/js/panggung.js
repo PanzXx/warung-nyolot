@@ -79,7 +79,10 @@ const Panggung = (() => {
   }
 
   // ---------- kamera ----------
-  function kamera(S, dt) { const f = S.fokus, w = cv.clientWidth, h = cv.clientHeight, dasar = h / VH, v = f ? Math.hypot(f.vx || 0, f.vy || 0) : 0, zt = (f && f.zoom || 1 - jepit((v - 300) / 1100, 0, 1) * .12) * (luas && !S.menu ? Aturan.PETA[Aturan.peta].jauh : 1); kam.zoom += (zt - kam.zoom) * (1 - Math.exp(-3 * dt)); const z = dasar * kam.zoom, tx = f.x + (f.vx || 0) * .16, ty = f.y - 30 + (f.vy || 0) * .13, m = S.langsung ? 1 : 1 - Math.exp(-(v > 400 ? 11 : 7) * dt); kam.x += (tx - kam.x) * m; kam.y += (ty - kam.y) * m; const lw = w / z / 2, lh = h / z / 2; kam.x = lw * 2 > L ? L / 2 : jepit(kam.x, lw, L - lw); kam.y = lh * 2 > T + 60 ? T / 2 - 30 : jepit(kam.y, lh - 60, T - lh); goyang = Math.max(0, goyang - dt * 3.200); const g = goyang * goyang * 24; kam.z = z; Gl.kamera(kam.x + Math.sin(waktu * 71) * g, kam.y + Math.cos(waktu * 83) * g, z); }
+  // Titik tengah yang masih boleh dilihat, supaya layar tidak keluar dari arena
+  function batas(x, y, z = kam.z) { const lw = cv.clientWidth / z / 2, lh = cv.clientHeight / z / 2; return [lw * 2 > L ? L / 2 : jepit(x, lw, L - lw), lh * 2 > T + 60 ? T / 2 - 30 : jepit(y, lh - 60, T - lh)]; }
+  // S.intip = pemain sedang menggeser arena { dx, dy } atau peta kecil { x, y }: kamera meninggalkan tokohnya sampai jarinya dilepas
+  function kamera(S, dt) { const f = S.fokus, p = S.intip, w = cv.clientWidth, h = cv.clientHeight, dasar = h / VH, v = f ? Math.hypot(f.vx || 0, f.vy || 0) : 0, zt = (f && !p && f.zoom || 1 - jepit((v - 300) / 1100, 0, 1) * .12) * (luas && !S.menu ? Aturan.PETA[Aturan.peta].jauh : 1); kam.zoom += (zt - kam.zoom) * (1 - Math.exp(-3 * dt)); const z = dasar * kam.zoom, tx = p ? p.x ?? f.x + p.dx : f.x + (f.vx || 0) * .16, ty = p ? p.y ?? f.y - 30 + p.dy : f.y - 30 + (f.vy || 0) * .13, m = S.langsung ? 1 : 1 - Math.exp(-(p ? 26 : v > 400 ? 11 : 7) * dt); kam.x += (tx - kam.x) * m; kam.y += (ty - kam.y) * m; [kam.x, kam.y] = batas(kam.x, kam.y, z); goyang = Math.max(0, goyang - dt * 3.200); const g = goyang * goyang * 24; kam.z = z; Gl.kamera(kam.x + Math.sin(waktu * 71) * g, kam.y + Math.cos(waktu * 83) * g, z); }
   const layar = (x, y) => [(x - kam.x) * kam.z + cv.clientWidth / 2, (y - kam.y) * kam.z + cv.clientHeight / 2], dunia = (x, y) => [(x - cv.clientWidth / 2) / kam.z + kam.x, (y - cv.clientHeight / 2) / kam.z + kam.y];
 
   // ---------- satu bingkai ----------
@@ -109,7 +112,7 @@ const Panggung = (() => {
   // Kalau HP-nya tidak kuat, ketajaman diturunkan sendiri
   function ukurBerat(dt) { if (hd !== null || sembunyi()) return; berat += ((dt > .027 ? 1 : 0) - berat) * .012; if (berat > .62 && bagus) { bagus = false; berat = 0; } }
   return {
-    mulai(c) { cv = c; if (!Gl.mulai(c)) return false; Lukis.semua(); siapkan(); Gl.saatPulih(() => { Lukis.semua(); Tokoh.segarkan(); }); return true; }, peta(i) { if (i === Aturan.peta) return; Aturan.pakai(i); if (Gl.siap()) Lukis.semua(); siapkan(); }, gambar, layar, dunia, percik, debu, cincin, kilat, angka, tulis, jurus, belah, daun, goyang(v) { goyang = Math.min(1.100, Math.max(goyang, v)); }, sakit(v) { sakit = Math.max(sakit, v); }, bersih() { butir.length = 0; jejak.forEach(j => { j.length = 0; }); sakit = goyang = 0; }, lompat(x, y) { kam.x = x; kam.y = y; },
+    mulai(c) { cv = c; if (!Gl.mulai(c)) return false; Lukis.semua(); siapkan(); Gl.saatPulih(() => { Lukis.semua(); Tokoh.segarkan(); }); return true; }, peta(i) { if (i === Aturan.peta) return; Aturan.pakai(i); if (Gl.siap()) Lukis.semua(); siapkan(); }, gambar, layar, dunia, batas, get skala() { return kam.z; }, get tengah() { return kam; }, percik, debu, cincin, kilat, angka, tulis, jurus, belah, daun, goyang(v) { goyang = Math.min(1.100, Math.max(goyang, v)); }, sakit(v) { sakit = Math.max(sakit, v); }, bersih() { butir.length = 0; jejak.forEach(j => { j.length = 0; }); sakit = goyang = 0; }, lompat(x, y) { kam.x = x; kam.y = y; },
     mutu(v) { hd = v; if (v !== null) bagus = v; }, get bagus() { return bagus; }, get kam() { return kam; }
   };
 })();
