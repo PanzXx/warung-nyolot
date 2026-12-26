@@ -1,5 +1,5 @@
 // Main tanpa internet. File yang pernah dibuka disimpan di perangkat, jadi game yang pernah dimainkan bisa dibuka lagi tanpa sinyal.
-// Halaman: internet dulu, simpanan kalau gagal atau lebih dari 4 detik. File lain: simpanan dulu, lalu diperbarui diam-diam di belakang.
+// Halaman: internet dulu, simpanan kalau gagal atau lebih dari 4 detik. File lain: simpanan dulu, lalu diperbarui diam-diam di belakang. Halaman selalu ditanyakan ulang ke server (no-cache), karena GitHub menyuruh browser menahannya 10 menit.
 // Database, login, dan sambungan antarpemain tidak pernah disimpan. Kalau cara menyimpannya berubah, naikkan angka di NAMA.
 const NAMA = 'warung-1', AKAR = new URL('./', self.location).href;
 const LUAR = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net\/npm|www\.gstatic\.com\/firebasejs)\//, TETAP = /\.(mp3|wasm|png|jpg|woff2)$/;
@@ -16,7 +16,7 @@ async function simpan(kunci, res) {
   if (kunci.startsWith(AKAR) && kunci.includes('?')) for (const k of await c.keys(kunci, { ignoreSearch: true })) if (k.url !== kunci) await c.delete(k); // versi lama dibuang
 }
 async function halaman(e) {
-  const k = polos(e.request.url), lama = caches.match(k), baru = fetch(e.request).then(r => { if (r.status === 200) e.waitUntil(simpan(k, r.clone())); return r; });
+  const k = polos(e.request.url), lama = caches.match(k), baru = fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.status === 200) e.waitUntil(simpan(k, r.clone())); return r; });
   try { return await Promise.race([baru, new Promise((_, gagal) => setTimeout(async () => { if (await lama) gagal(new Error('lambat')); }, 4000))]); } catch {
     baru.catch(() => {}); return await lama || new Response('<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Belum tersimpan</title><body style="min-height:100vh;margin:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;box-sizing:border-box;background:#1c1c1e;color:#f5f5f7;text-align:center;font:400 17px/1.45 system-ui,sans-serif"><h1 style="margin:0;font-size:32px;letter-spacing:-.02em">Belum tersimpan</h1><p style="margin:0;max-width:22em;color:#a8a8ae">Buka game ini sekali saat ada internet. Setelah itu bisa dimainkan tanpa sinyal.</p><a style="color:#409cff" href="' + AKAR + '">Kembali ke Panji Arcade</a>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
   }
