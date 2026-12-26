@@ -34,8 +34,8 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - **Kabel pertama sengaja pelan** (`tarik`, `hentak`, `cepat` = urutan kabel ke-1, 2, 3) supaya jempol sempat membidik kabel kedua: jarak 440 harus ditempuh sedikit di atas 1 detik.
 - Angkot dan mati lampu dihitung dari jam pertandingan dan `seed`, tidak dikirim. Jam tamu mengikuti jam pembuat room (`Net.jamLawan`).
 - **Jumlah kabel tanpa batas selama terbang.** Kabel yang sudah dilewati, sampai, atau berlawanan arah dengan kabel baru jadi `kendur` (tidak menarik, digambar tipis); semuanya hilang waktu mendarat (kejadian `darat`: tidak ada kabel yang menarik dan laju di bawah `K.terbang`, atau tertahan benda selama `K.macet`). Pakai `Aturan.menarik(k)`, jangan `k.kait`, untuk menanyakan kabel yang masih menarik.
-- **Arah terbang berbelok halus ke garis tarikan, bukan dipatahkan** (`K.lentur`; keluhan pemilik: kaku). Makin dekat ke kaitnya makin tegas, jadi tidak pernah mengitari kaitnya seperti bandul. Laju terbawa ke kabel berikutnya, naik pelan selama terus ditarik (`naik`), dan lebih tinggi kalau dua kabelnya rapat. Lewat di antara dua kabel = meluncur lepas sejauh jarak datangnya (`h.luncur`).
-- **Tarikan menuju garis lurus, tidak pernah mengayun.** Yang menarik (`k.tarik`) paling banyak dua kabel terbaru: satu kabel = lurus ke kaitnya, dua kabel = lurus ke titik tengah keduanya, lalu lepas dan meluncur terus. Kabel lama yang masih di depan menunggu giliran. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
+- **Arah terbang dikunci waktu kabel menancap (`h.arah`) dan tidak berubah sederajat pun sampai kabel berikutnya menancap** (keluhan pemilik: masih mengayun; belokan halus yang dulu dibuang). Diukur, bukan dikira: di antara dua kabel perubahannya harus 0 derajat, kecuali badannya menyenggol benda atau kabelnya menancap di `angkot` yang bergerak. Laju terbawa ke kabel berikutnya, naik pelan selama terus ditarik (`naik`), dan lebih tinggi kalau dua kabelnya rapat. Lewat di antara dua kabel = meluncur lepas sejauh jarak datangnya (`h.luncur`), joystick tidak membelokkan selama terbang.
+- **Tarikan menuju garis lurus, tidak pernah mengayun.** Yang menarik (`k.tarik`) paling banyak dua kabel terbaru: satu kabel = lurus ke kaitnya, dua kabel = lurus ke titik tengah keduanya, lalu lepas dan meluncur terus. Kabel yang lebih lama langsung kendur, dan kalau salah satu pasangan selesai pasangannya ikut, supaya arahnya tidak pindah sendiri. Dua kabel yang searah laju memunculkan "STRAIGHT!" dan bonus laju.
 - Di `kontrol.js` tiap jari punya bidikan sendiri (`jari`), letak lepasnya ikut dibaca, sentuhan di dekat tombol dihitung menekan tombol, dan `pointercancel` tetap menembak. Mouse memakai `mousedown`, karena `pointerdown` tidak datang untuk tombol kedua.
 - Gesekan hanya sekali tiap kabel (`izin`), jadi menyambung kabel = menggesek lagi.
 - Presisi shader harus `highp`; `mediump` membuat gambar pecah di HP.
@@ -47,7 +47,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
 - Relay PeerJS sudah tidak ada. Kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung; pesannya menyuruh ganti jaringan.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
-- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v11) supaya versi lama tidak bertemu versi baru.
+- Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v12) supaya versi lama tidak bertemu versi baru.
 
 ## Keputusan pemilik
 - Kabel pertama tidak boleh sudah sampai tembok sebelum kabel kedua sempat dikeluarkan (keluhan pemilik). Arena dilebarkan dan dibuat tiga atas permintaannya.
