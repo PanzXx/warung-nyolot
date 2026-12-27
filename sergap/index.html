@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sergap, Panji Arcade</title>
+<meta name="description" content="Tembak-tembakan cepat di arena sempit. Bidik, tarik kabel, lalu tebas. Lawan bot atau 2 sampai 4 teman langsung dari HP ke HP.">
+<!-- pratinjau link, diisi tools/pratinjau.js -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Panji Arcade">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Sergap">
+<meta property="og:description" content="Temanmu sudah mengokang senjata. Buka untuk tembak-tembakan di arena.">
+<meta property="og:image" content="https://panzxx.github.io/warung-nyolot/sergap/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /pratinjau -->
+<meta name="theme-color" content="#17191d">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../ikon-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Panji Arcade">
+<link rel="icon" href="ikon.svg?v=1" type="image/svg+xml">
+<script src="../datar.js?v=2"></script>
+<link rel="preload" href="huruf/saira-semi-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-balik" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4.500" y="8" width="15" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M2 12v3M22 12v3"/></symbol>
+  <symbol id="i-teman" viewBox="0 0 24 24"><circle cx="8.500" cy="8.500" r="3.500"/><path d="M2.500 19.500c0-4 2.500-6 6-6s6 2 6 6M15.500 5.500a3.500 3.500 0 0 1 0 6.500M17.500 14c2.500.7 4 2.500 4 5.500"/></symbol>
+  <symbol id="i-orang" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4.500 3-7 7.500-7s7.500 2.500 7.500 7"/></symbol>
+  <symbol id="i-buku" viewBox="0 0 24 24"><path d="M12 6.500C10 4.700 7 4.500 3.500 5v13.500c3.500-.5 6.500-.3 8.500 1.500 2-1.800 5-2 8.500-1.500V5C17 4.500 14 4.700 12 6.500zM12 6.500V20"/></symbol>
+  <symbol id="i-gerigi" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11.500H11L6.500 20v-3.500H4z"/></symbol>
+  <symbol id="i-jeda" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-masuk" viewBox="0 0 24 24"><path d="M10 4h9v16h-9M4 12h10M10.500 8l4 4-4 4"/></symbol>
+  <symbol id="i-kirim" viewBox="0 0 24 24"><path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 12v8h14v-8"/></symbol>
+  <symbol id="i-salin" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol>
+  <symbol id="i-lagi" viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M19.500 3.500V8.500h-5"/></symbol>
+  <symbol id="i-rumah" viewBox="0 0 24 24"><path d="M4 11.500 12 4l8 7.500M6 10v10h12V10M10 20v-5.500h4V20"/></symbol>
+  <symbol id="i-suara" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-bisu" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-musik" viewBox="0 0 24 24"><path d="M9 17.500V5l10-2v12.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
+  <symbol id="i-layar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 20.500h6M7.500 13.500l3-3 2.500 2 3.500-4"/></symbol>
+  <symbol id="i-kunci" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.500" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-sinyal" viewBox="0 0 24 24"><path d="M5 18v-3M10 18v-6M15 18V9M20 18V5"/></symbol>
+  <symbol id="i-bendera" viewBox="0 0 24 24"><path d="M5 21V4M5 4.500h14l-3 4.500 3 4.500H5"/></symbol>
+  <symbol id="i-senjata" viewBox="0 0 24 24"><path d="M2.500 9.500h15l1.500-1.500h2.500v4H15l-1 2h-3l-1.800 5H5.500l1.500-5H2.500z"/></symbol>
+  <symbol id="i-bidik" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v6M12 15.500v6M2.500 12h6M15.500 12h6"/></symbol>
+  <symbol id="i-dor" viewBox="0 0 24 24"><path d="M6.500 21v-9.500C6.500 7 8.500 4 12 2.500c3.500 1.500 5.500 4.500 5.500 9V21zM6.500 17h11M6.500 11.500h11"/></symbol>
+  <symbol id="i-lompat" viewBox="0 0 24 24"><path d="M5.500 12.500 12 6l6.500 6.500M5.500 19 12 12.500l6.500 6.500"/></symbol>
+  <symbol id="i-luncur" viewBox="0 0 24 24"><circle cx="7" cy="6.500" r="2.300"/><path d="M8 10.500l3.500 4.500 9 2.500M11 14.800 6 17l-3.500-1M3 20.500h18"/></symbol>
+  <symbol id="i-kait" viewBox="0 0 24 24"><path d="M3 21l8.500-8.500M9.500 5.500C13 3 18 3.500 20.500 7M18.500 14.500C21 11 20.500 6 17 3.500M14.500 9.500 20 4M11.500 12.500l3-3"/></symbol>
+  <symbol id="i-pedang" viewBox="0 0 24 24"><path d="M20.500 3.500 9.500 14.500l-2-2L18 3.500zM5 11.500l7.500 7.500M8.500 15.500 4 20"/></symbol>
+  <symbol id="i-isi" viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M19.500 3.500V8.500h-5"/><path d="M12 9v6M9.500 12.500 12 15l2.500-2.500"/></symbol>
+  <symbol id="i-tengkorak" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.500c-5 0-8.500 3.400-8.500 8 0 2.700 1.200 4.700 3 6V20h2v-1.500h1.500V20h1.200v-1.500h1.600V20H14v-1.500h1.500V20h2v-3.500c1.800-1.300 3-3.300 3-6 0-4.600-3.500-8-8.500-8zM8.500 9.200a2 2 0 1 0 .01 0zM15.500 9.200a2 2 0 1 0 .01 0zM12 13l1.300 2.200h-2.600z"/></symbol>
+</defs></svg>
+<canvas id="layar" aria-label="Arena"></canvas>
+<div id="merah"></div><div id="teropong" hidden><i></i></div>
+
+<div id="hud" hidden>
+  <div id="arah"></div><div id="angka"></div>
+  <div id="bidikan"><i></i><i></i><i></i><i></i><i></i></div>
+  <b id="incar"></b><div id="kenaan"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M4 4l8 8M30 4l-8 8M4 30l8-8M30 30l-8-8"/></svg></div>
+  <div id="atas"><div id="skor" title="Papan skor"></div><div id="waktu"></div></div>
+  <div id="sudut"><button class="bulat" id="btn-menu" type="button" aria-label="Jeda"><svg class="ik"><use href="#i-jeda"/></svg></button><button class="bulat" id="btn-chat" type="button" aria-label="Chat dan emote"><svg class="ik"><use href="#i-chat"/></svg></button><span id="ping"><svg class="ik"><use href="#i-sinyal"/></svg><i></i></span></div>
+  <div id="kabar"></div><div id="pojok" role="status"></div><div id="hitung" role="status"></div><div id="tutor" hidden></div>
+  <div id="kartu" role="status"></div><div id="bangun">Bangun lagi dalam <b>2.5</b></div>
+  <div id="isian"><span></span><u><i></i></u></div><div id="habis">Pelurunya habis</div>
+  <div id="stik"><i></i></div>
+  <div id="bawah"><button id="peluru" data-t="ganti" type="button" aria-label="Ganti senjata"><b>30</b><small>/30</small><span></span></button><span id="lain"></span><div id="darah"><u><i></i></u><b>100</b></div></div>
+  <div id="kunci"><span><em id="l-kait" class="siap"><svg class="ik"><use href="#i-kait"/></svg></em><kbd>E</kbd></span><span><em><svg class="ik"><use href="#i-pedang"/></svg></em><kbd>F</kbd></span></div>
+  <button id="b-tembak2" class="main" data-t="tembak" type="button" aria-label="Tembak"><svg class="ik"><use href="#i-dor"/></svg></button>
+  <button id="b-isi" class="main" data-t="isi" type="button" aria-label="Isi peluru"><svg class="ik"><use href="#i-isi"/></svg></button>
+  <button id="b-bidik" class="main" data-t="bidik" type="button" aria-label="Bidik"><svg class="ik"><use href="#i-bidik"/></svg></button>
+  <button id="b-kait" class="main siap" data-t="kait" type="button" aria-label="Tembak kabel"><svg class="ik"><use href="#i-kait"/></svg></button>
+  <button id="b-pedang" class="main" data-t="pedang" type="button" aria-label="Pedang"><svg class="ik"><use href="#i-pedang"/></svg></button>
+  <button id="b-luncur" class="main" data-t="luncur" type="button" aria-label="Meluncur"><svg class="ik"><use href="#i-luncur"/></svg></button>
+  <button id="b-lompat" class="main" data-t="lompat" type="button" aria-label="Lompat"><svg class="ik"><use href="#i-lompat"/></svg></button>
+  <button id="b-tembak" class="main" data-t="tembak" type="button" aria-label="Tembak"><svg class="ik"><use href="#i-dor"/></svg></button>
+  <div id="papan" hidden></div>
+</div>
+<div id="klik" hidden><b>Klik buat main</b></div>
+<div id="fps" hidden></div><div id="balon"></div>
+<div id="sinyal" role="alert" hidden><b>Sinyal tuan room hilang</b><small>Dicoba sambung lagi</small></div>
+<div id="muat" hidden><div><small></small><b></b><u><i></i></u></div></div>
+<div id="toast" role="status"></div>
+
+<div id="chat" class="tirai" hidden><div class="kotak"><div id="chat-emote"></div><div id="chat-kalimat"></div><div id="chat-meme"></div></div></div>
+<div id="jeda" class="tirai" hidden><div class="kotak"><h2>Ngaso dulu</h2><button id="jeda-lanjut" class="btn utama" type="button">Lanjut main</button><button id="jeda-gudang" class="btn" type="button"><svg class="ik"><use href="#i-senjata"/></svg>Ganti senjata</button><button id="jeda-set" class="btn" type="button"><svg class="ik"><use href="#i-gerigi"/></svg>Setelan</button><button id="jeda-keluar" class="btn bahaya" type="button">Keluar dari tanding</button></div></div>
+
+<main id="menu">
+  <section id="s-utama">
+    <header id="logo"><h1>Sergap</h1><p>Bidik, tarik kabel, tebas. Minta maafnya nanti.</p></header>
+    <nav><button class="btn utama besar" data-ke="bot" type="button"><svg class="ik"><use href="#i-bot"/></svg>Lawan bot</button><button class="btn teman besar" data-ke="teman" type="button"><svg class="ik"><use href="#i-teman"/></svg>Lawan teman</button><button class="btn besar" data-ke="gudang" type="button"><svg class="ik"><use href="#i-senjata"/></svg>Gudang senjata</button></nav>
+    <div class="kecil"><button class="btn" data-ke="cara" type="button"><svg class="ik"><use href="#i-buku"/></svg>Cara main</button><button class="btn" data-ke="set" type="button"><svg class="ik"><use href="#i-gerigi"/></svg>Setelan</button></div>
+    <button id="chip" data-ke="gudang" type="button"><i class="muka"></i><span><b class="nm"></b><small id="gelar"></small></span></button>
+    <div class="tautan"><a class="more" href="../"><svg class="ik"><use href="#i-game"/></svg>Semua game</a></div>
+  </section>
+  <section id="s-bot" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Lawan bot</h2></header><div id="lv" class="tab" role="group" aria-label="Kelakuan bot"></div><div id="isi" class="tab" role="group" aria-label="Jumlah pemain"></div><div id="peta" class="peta-pilih"></div></section>
+  <section id="s-teman" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Lawan teman</h2></header>
+    <div class="duo"><div class="kotak"><h3>Bikin room</h3><p>Muat 2 sampai 4 orang. Kursi kosong boleh diisi bot. Paling mulus kalau satu WiFi.</p><button class="btn utama" id="buat" type="button"><svg class="ik"><use href="#i-plus"/></svg>Bikin room</button><form id="gabung"><label for="kode">Punya kode room?</label><div><input id="kode" maxlength="5" placeholder="ABC23" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn"><svg class="ik"><use href="#i-masuk"/></svg>Gabung</button></div></form></div><div class="kotak"><h3>Rekor lawan teman</h3><div id="rekor"></div></div></div></section>
+  <section id="s-undang" class="tengah" hidden><div class="kotak"><h2>Kamu ditantang</h2><p>Lawannya sudah di arena, tinggal kamu.</p><label for="nama2">Nama kamu</label><input class="nama" id="nama2" maxlength="14" autocomplete="nickname" spellcheck="false"><button class="btn utama" id="terima" type="button">Terima tantangan</button><button class="btn" data-ke="utama" type="button">Nanti aja</button></div></section>
+  <section id="s-room" hidden><header><button class="bulat" id="room-batal" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2 id="room-judul"></h2><output id="room-kode"></output></header><p id="room-pesan" role="status"></p><div id="room-isi" hidden><div id="kursi"></div><div class="bawah"><div id="room-peta" class="tab"></div><div class="baris"><button class="btn" id="room-gudang" type="button"><svg class="ik"><use href="#i-senjata"/></svg>Senjata</button><button class="btn" id="bagi" data-ajak="btn teman" type="button"><svg class="ik"><use href="#i-kirim"/></svg>Kirim link</button><button class="btn" id="salin" type="button"><svg class="ik"><use href="#i-salin"/></svg>Salin link</button><button class="btn utama" id="gas" type="button"><svg class="ik"><use href="#i-bendera"/></svg><span>Mulai</span></button></div></div></div></section>
+  <section id="s-gudang" hidden><header><button class="bulat" id="gudang-balik" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Gudang</h2><input class="nama" id="nama1" aria-label="Nama kamu" maxlength="14" autocomplete="nickname" spellcheck="false"></header><div id="lemari" class="kotak"><div class="tab" id="rak"></div><div id="rak-isi"></div></div><div id="pamer" role="status"><b></b><p></p><dl></dl></div></section>
+  <section id="s-set" hidden><header><button class="bulat" id="set-balik" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div id="set-tab" class="tab atas" role="group" aria-label="Bagian setelan"></div><div id="set-isi" class="kotak"></div></section>
+  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kotak"><h3>Kendalinya</h3><dl><dt>HP</dt><dd>Jempol kiri jalan, jempol kanan menoleh. Tombol tembak bisa sambil digeser. Gyro ada di Setelan.</dd><dt>Laptop</dt><dd>WASD jalan, mouse menoleh, klik tembak, klik kanan bidik, spasi lompat, Shift meluncur, E kabel, F pedang, R isi, 1 dan 2 ganti senjata, Tab papan skor.</dd></dl></div>
+    <div class="kotak"><h3>Biar nggak jadi sasaran</h3><ul><li><b>Kabel</b> menarikmu ke tembok, atap, bahkan ke badan lawan. Lompat di tengah jalan = lepas sambil melayang.</li><li><b>Menebas sambil melesat</b> (habis kabel, meluncur, atau lari di dinding) langsung menumbangkan. Dari belakang juga.</li><li><b>Pedang yang diayun</b> menahan sebagian peluru dari depan.</li><li><b>Tiap tumbangan</b> mengembalikan 40 darah. Diam 4 detik, darahnya pulih sendiri.</li><li>Berdua: duluan 10. Bertiga: 30. Berempat: 40.</li><li>Emak naik motor tidak bisa ditembak. Jangan dicoba.</li></ul></div></div></section>
+</main>
+<div id="hasil" class="tirai" hidden><div class="kotak"><h2></h2><ol id="h-daftar"></ol><p id="h-info"></p><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-gudang" type="button"><svg class="ik"><use href="#i-senjata"/></svg>Senjata</button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
+<div id="gagal" class="tirai" hidden><div class="kotak"><h2>Gambarnya gagal dibuka</h2><p>Game ini butuh WebGL 2. Muat ulang halaman, atau coba Chrome dan Safari terbaru.</p><br><div class="baris"><button class="btn utama" type="button" onclick="location.reload()">Muat ulang</button><a class="btn" href="../">Pilih game lain</a></div></div></div>
+
+<script src="../jaga.js?v=3" data-dir="sergap" defer></script>
+<script src="../ejek.js?v=2" defer></script>
+<script src="lib/peerjs.min.js?v=1" defer></script>
+<script src="js/aturan.js?v=1" defer></script>
+<script src="js/peta.js?v=1" defer></script>
+<script src="js/susun.js?v=1" defer></script>
+<script src="js/tekstur.js?v=1" defer></script>
+<script src="js/gl.js?v=1" defer></script>
+<script src="js/bentuk.js?v=1" defer></script>
+<script src="js/panggung.js?v=1" defer></script>
+<script src="js/bot.js?v=1" defer></script>
+<script src="js/gaya.js?v=1" defer></script>
+<script src="js/grafis.js?v=1" defer></script>
+<script src="js/gangguan.js?v=1" defer></script>
+<script src="js/muka.js?v=1" defer></script>
+<script src="js/kata.js?v=1" defer></script>
+<script src="js/sfx.js?v=1" defer></script>
+<script src="js/net.js?v=1" defer></script>
+<script src="js/kontrol.js?v=1" defer></script>
+<script src="js/main.js?v=1" defer></script>
+<script src="js/hud.js?v=1" defer></script>
+<script src="js/menu.js?v=1" defer></script>
+<script src="../layar.js?v=5" data-putar defer></script>
+<script src="../akun.js?v=7" data-game="sergap" defer></script>
+<script src="../sosial.js?v=4" data-dir="sergap" defer></script>
+</body>
+</html>

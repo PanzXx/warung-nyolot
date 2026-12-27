@@ -7,7 +7,7 @@ const Sosial = (() => {
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, baca = k => { try { return obj(JSON.parse(localStorage.getItem(k))); } catch { return {}; } }, UID = /^[A-Za-z0-9]{20,40}$/;
   const uid = () => (typeof Akun !== 'undefined' && Akun.uid) || '', masuk = () => typeof Akun !== 'undefined' && !!Akun.name;
   // Daftar game dari games.js, dimuat hanya kalau perlu
-  let minta = null; const daftar = () => minta ||= new Promise(ok => { if (typeof GAMES !== 'undefined') return ok(GAMES); const s = document.createElement('script'); s.src = AKAR + 'games.js?v=15'; s.onload = () => ok(GAMES); s.onerror = () => { minta = null; ok([]); }; document.head.append(s); });
+  let minta = null; const daftar = () => minta ||= new Promise(ok => { if (typeof GAMES !== 'undefined') return ok(GAMES); const s = document.createElement('script'); s.src = AKAR + 'games.js?v=20'; s.onload = () => ok(GAMES); s.onerror = () => { minta = null; ok([]); }; document.head.append(s); });
 
   // ---------- level dan gelar ----------
   const batas = l => 40 * l * (l - 1), level = xp => Math.floor((1 + Math.sqrt(1 + Math.max(0, xp) / 10)) / 2); // level 2 = 80 XP, level 5 = 800, level 10 = 3.600
@@ -32,7 +32,7 @@ const Sosial = (() => {
   const IKON = {
     pintu: 'M5 21V9l7-5 7 5v12h-5v-6h-4v6z', bola: 'M12 3a9 9 0 1 0 .01 0zM3.500 10h17M3.500 14.500h17M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', mahkota: 'M4 18 3 7l5 4 4-7 4 7 5-4-1 11z', jempol: 'M8 21H4V11h4zm0-10 4-8c2 0 3 2 2 6h5c1.500 0 2 1.500 1.700 3l-1.500 7c-.3 1.300-1 2-2.500 2H8', api: 'M12 21c-5 0-7-3-7-7 0-4 4-5 4-11 4 2 5 5 5 7 1-.5 1.500-1.500 1.500-3 3 2 3.500 5 3.500 7 0 4-2 7-7 7z',
     sapu: 'M14 3l-3 9M7 12h8l2 9H4zM8.500 16.500V21M12.500 16.500V21', bendera: 'M6 21V3h12l-3 4.500 3 4.500H6', tanduk: 'M5 4c0 4 1 5 3 6 2-1 6-1 8 0 2-1 3-2 3-6 3 6 1 9-1 10 0 4-3 7-6 7s-6-3-6-7C4 13 2 10 5 4zM9.500 14.500h.01M14.500 14.500h.01', patah: 'M12 21C5 16 3 12.500 3 9a4.500 4.500 0 0 1 8-3l-1.500 5 4 1.500L12 21c7-5 9-8.500 9-12a4.500 4.500 0 0 0-8-3',
-    pohon: 'M12 22v-7M12 15c-5 0-7-2-7-5 0-2 1-3 2-3.500C7.500 4 9.500 2.500 12 2.500S16.500 4 17 6.500c1 .5 2 1.500 2 3.500 0 3-2 5-7 5z', layang: 'M12 2l7 8-7 8-7-8zM12 18c0 2-3 2-3 4M12 2v16M5 10h14', kepala: 'M12 3a8 8 0 1 0 .01 0zM12 7.500a3.500 3.500 0 1 0 .01 0zM12 1v3M12 19v4M1 11h3M20 11h3', stik: 'M4 20 17 7l3-3M4 20l3-1L18.500 7.500M14 10l2 2', bulan: 'M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM16 4h4l-4 4h4'
+    pohon: 'M12 22v-7M12 15c-5 0-7-2-7-5 0-2 1-3 2-3.500C7.500 4 9.500 2.500 12 2.500S16.500 4 17 6.500c1 .5 2 1.500 2 3.500 0 3-2 5-7 5z', layang: 'M12 2l7 8-7 8-7-8zM12 18c0 2-3 2-3 4M12 2v16M5 10h14', kepala: 'M12 3a8 8 0 1 0 .01 0zM12 7.500a3.500 3.500 0 1 0 .01 0zM12 1v3M12 19v4M1 11h3M20 11h3', stik: 'M4 20 17 7l3-3M4 20l3-1L18.500 7.500M14 10l2 2', bidik: 'M12 5a7 7 0 1 0 .01 0zM12 1.500v6M12 16.500v6M1.500 12h6M16.500 12h6', pedang: 'M20.500 3.500 9.500 14.500l-2-2L18 3.500zM5 11.500l7.500 7.500M8.500 15.500 4 20', bulan: 'M19 14.500A8 8 0 0 1 9.500 5 8 8 0 1 0 19 14.500zM16 4h4l-4 4h4'
   };
   const LENCANA = [
     { id: 'perdana', nama: 'Langkah Pertama', cara: 'Main satu pertandingan', ikon: 'pintu', w: '#34a853', syarat: p => jumlah(p, 'main') > 0 },
@@ -52,6 +52,8 @@ const Sosial = (() => {
     { id: 'pohon', nama: 'Raja Nyangkut Pohon', cara: 'Layanganmu nyangkut 5 kali', ikon: 'pohon', w: '#2f8a3a', syarat: () => S('layangan-nyolot', 'pohon') >= 5 },
     { id: 'lepas', nama: 'Layangan Kabur', cara: 'Kehilangan 10 layangan', ikon: 'layang', w: '#2f9fe0', syarat: () => S('layangan-nyolot', 'lepas') >= 10 },
     { id: 'kepala', nama: 'Spesialis Kepala', cara: 'Kena kepala 20 kali di Archery Duel', ikon: 'kepala', w: '#c2410c', syarat: () => S('archery-duel', 'kepala') >= 20 },
+    { id: 'sergap', nama: 'Dicari Satu Dermaga', cara: 'Tumbangkan 200 lawan di Sergap', ikon: 'bidik', w: '#c7341a', syarat: () => S('sergap', 'kill') >= 200 },
+    { id: 'tebas', nama: 'Tukang Potong', cara: 'Tumbangkan 30 lawan pakai pedang di Sergap', ikon: 'pedang', w: '#1e5f7a', syarat: () => S('sergap', 'tebas') >= 30 },
     { id: 'stik', nama: 'Kolektor Stik', cara: 'Punya 8 stik di 8-Ball Pool', ikon: 'stik', w: '#0e6b3a', syarat: () => Math.max(Object.keys(obj(baca('pool-dompet').kulit)).length, Object.keys(obj(obj(baca('pool-dompet-akun').data).kulit)).length) >= 8 }
   ];
   const medali = (l, n = 46) => `<svg viewBox="0 0 48 48" width="${n}" height="${n}" aria-hidden="true"><defs><linearGradient id="md" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".36"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".2"/></linearGradient></defs><circle cx="24" cy="24" r="23" fill="${l.w}"/><circle cx="24" cy="24" r="23" fill="url(#md)"/><circle cx="24" cy="24" r="19.800" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.100"/><path d="${IKON[l.ikon]}" transform="translate(12.600 12.600) scale(.95)" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
