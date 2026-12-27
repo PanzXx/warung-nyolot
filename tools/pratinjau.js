@@ -12,7 +12,6 @@ const KATA = {
   'archery-duel': ['Archery Duel', 'Temanmu sudah menarik busur. Buka untuk duel panah.'],
   catur: ['Skakmat', 'Temanmu sudah menata bidaknya. Buka untuk main catur.'],
   pool: ['8-Ball Pool', 'Temanmu sudah memegang stik. Buka untuk biliar online.'],
-  layangan: ['Adu Layangan', 'Temanmu sudah di atas genteng. Buka untuk adu layangan.'],
   'kabel-nyolot': ['Kelebat', 'Temanmu sudah menancapkan kabel. Buka untuk duel satu lawan satu.'],
   'balap-nyolot': ['Supersonik', 'Temanmu sudah di garis start. Buka untuk balapan pesawat.'],
   sergap: ['Sergap', 'Temanmu sudah mengokang senjata. Buka untuk tembak-tembakan di arena.'],

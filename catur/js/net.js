@@ -1,6 +1,7 @@
 // Koneksi langsung antar pemain (WebRTC) lewat PeerJS. Server publik PeerJS hanya mempertemukan kedua browser.
 // Kalau putus di tengah pertandingan, tamu menelepon ulang dan main.js menyamakan papan lewat pesan 'sync'.
 const Net = (() => {
+  const ES = typeof Relay === 'undefined' ? { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } : Relay.ES; // pengaturan sambungan bersama, lihat ../relay.js
   const PREFIX = 'catur-nyolot-v4-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let peer = null, conn = null, timer = 0, beat = 0, still = 0, prev = 0, friend = '', redial = null;
   // Huruf pertama tidak pernah angka: awalan 3 dan 4 dipakai room 3-4 pemain (many/hub.js)
@@ -28,7 +29,7 @@ const Net = (() => {
   function open(id, cb, ready) {
     close();
     if (typeof Peer === 'undefined') { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
-    const p = peer = id ? new Peer(id) : new Peer(); let opened = false;
+    const p = peer = id ? new Peer(id, { config: ES }) : new Peer({ config: ES }); let opened = false;
     p.on('open', () => { if (peer === p && !opened) { opened = true; ready(p); } });
     p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
     p.on('error', e => {

@@ -3,9 +3,9 @@
 //   gerak = paket kecil 60 kali per detik, yang telat atau hilang dibuang. Inilah yang membuat musuh tidak terasa telat.
 // Yang main boleh dua atau tiga. Kursi 0 = pembuat room, 1 dan 2 = tamu. Tiap tamu tersambung ke pembuat room, dan dua tamu juga saling tersambung langsung supaya ping-nya rendah;
 // kalau jaringan dua tamu itu tidak bisa saling tembus, kiriman mereka dititipkan lewat pembuat room ('lewat' untuk pesan, paket jenis 4 dan 5 untuk gerak).
-// Relay PeerJS sudah tidak ada, jadi kalau kedua jaringan tidak bisa saling tembus, memang tidak tersambung.
+// Kalau kedua jaringan tidak bisa saling tembus, browser memakai server perantara dari ../relay.js.
 const Net = (() => {
-  const PREFIX = 'kabel-nyolot-v16-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+  const PREFIX = 'kabel-nyolot-v16-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = typeof Relay === 'undefined' ? { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } : Relay.ES;
   let peer = null, timer = 0, beat = 0, prev = 0, redial = null, C = null, aku = -1, nomor = 0; // aku = nomor kursiku, -1 = belum tahu
   const J = new Map(), T = new Map(), kenal = new Map(), panggil = new Map(); // J = kursi -> sambungan, T = kursi tamu lain -> id PeerJS-nya, kenal = id pemain -> kursinya, panggil = jam memanggil ulang tamu lain
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname); // delay buatan, hanya untuk pengetesan di laptop

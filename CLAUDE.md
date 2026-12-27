@@ -8,10 +8,11 @@ Satu situs GitHub Pages berisi tujuh game, dibuat oleh Apri Panji (nama pembuat 
 - `akun.js` = login dan simpan progres, dipakai halaman depan dan semua game. Lihat bagian Akun.
 - `ejek.js` = panggung ejekan besar untuk semua game. Lihat bagian Ejekan.
 - `jaga.js` = laporan error otomatis dan pendaftaran `sw.js` (main tanpa internet). `sosial.js` = level, lencana, teman, undangan, rekor. `profil.js` + `muka.js` = tampilannya, hanya di halaman depan. Lihat bagian Profil dan teman, dan bagian Laporan error dan tanpa internet.
+- `relay.js` = server perantara untuk semua game PeerJS, supaya bisa main beda jaringan. Dimuat sebelum `js/net.js`; `net.js` memakai `Relay.ES`.
 - `tools/pratinjau.js` = gambar dan tag pratinjau link WhatsApp untuk semua halaman.
 - `datar.js` = game langsung tampil mendatar di HP yang dipegang tegak. `layar.js` = tombol layar penuh untuk semua halaman, `manifest.webmanifest` dan `ikon-*.png` = pasang ke layar utama HP. Lihat bagian Layar penuh.
-- `stickman-nyolot/` = **Jurus Pamungkas**, duel sepuluh hero lawan bot atau teman. `kabel-nyolot/` = **Kelebat**, duel kabel waktu nyata dari atas (WebGL2, jalur gerak khusus supaya ping rendah), empat arena. `balap-nyolot/` = **Supersonik**, balapan pesawat 3D (Three.js lokal, aset CC0 di `ASET.md`), tiga lintasan, 1 sampai 4 pembalap. `catur/` = **Skakmat**. `archery-duel/` = **Archery Duel** dan `pool/` = **8-Ball Pool**, keduanya online lewat Firebase (yang lain PeerJS). `layangan/` = **Adu Layangan**, strategi pilih barengan.
-- Penalti, Tembus Tembok, dan Ular Tangga dihapus atas permintaan pemilik (salinan terakhir ada di commit `8501e32`). Nama simpanannya masih dibaca `sosial.js` untuk angka lama; `404.html` menangkap tautan lamanya.
+- `stickman-nyolot/` = **Jurus Pamungkas**, duel sepuluh hero lawan bot atau teman. `kabel-nyolot/` = **Kelebat**, duel kabel waktu nyata dari atas (WebGL2, jalur gerak khusus supaya ping rendah), empat arena. `balap-nyolot/` = **Supersonik**, balapan pesawat 3D (Three.js lokal, aset CC0 di `ASET.md`), tiga lintasan, 1 sampai 4 pembalap. `catur/` = **Skakmat**. `archery-duel/` = **Archery Duel** dan `pool/` = **8-Ball Pool**, keduanya online lewat Firebase (yang lain PeerJS).
+- Penalti, Tembus Tembok, dan Ular Tangga dihapus atas permintaan pemilik (salinan terakhir ada di commit `8501e32`), begitu juga Adu Layangan (`67b3595`). Nama simpanannya masih dibaca `sosial.js` untuk angka lama; `404.html` menangkap tautan lamanya.
 
 ## Menambah game
 1. Folder baru yang berdiri sendiri: semua path relatif, tanpa build, HTML/CSS/JS biasa, gratis penuh.
@@ -53,7 +54,7 @@ Satu situs GitHub Pages berisi tujuh game, dibuat oleh Apri Panji (nama pembuat 
 ## Profil dan teman (`sosial.js`)
 - Simpanannya `warung-profil` = `{ muka, xp, kini, owned: [id lencana], stat }`, ikut akun otomatis. `stat` hanya boleh naik, karena dua perangkat digabung dengan mengambil angka terbesar.
 - **Tiap game memanggil:** `Sosial.hasil({ menang: 1 menang / 0 kalah / -1 seri, lawan: 'bot' | 'net', dari: daftar level bot, level, uid: akun lawan })` sekali tiap pertandingan selesai (yang terputus tidak dihitung); `Sosial.kabur(uid)` kalau pemain keluar di tengah pertandingan online, sebelum identitas lawan dibuang; `Sosial.room(kode)` waktu room siap. Selalu dijaga `typeof Sosial !== 'undefined'`.
-- Game PeerJS mengirim `akun: Akun.uid` di pesan `hello`, disimpan di `opp.uid` (`lawan.uid` di Layangan).
+- Game PeerJS mengirim `akun: Akun.uid` di pesan `hello`, disimpan di `opp.uid`.
 - **Rekor lawan teman ditulis oleh yang KALAH** (`duel/{uidKecil_uidBesar}/{game}`, `a` = kemenangan akun pertama), jadi kemenangan tidak bisa dipalsukan sendiri. Gagal terkirim = antre di `warung-utang`.
 - Teman = dua-duanya saling menambahkan (`kawan`), lewat username. `false` = diblokir. Undangan (`undang`) berlaku 5 menit dan hanya bisa dikirim ke teman.
 - Semua dicek berkala lewat REST (undangan 15 detik, hanya di menu), **jangan diganti sambungan terus-menerus** karena jatahnya cuma 100. Kalau aturan database menolak, `Sosial.mati` menyala dan semuanya berhenti.
@@ -77,7 +78,7 @@ Satu situs GitHub Pages berisi tujuh game, dibuat oleh Apri Panji (nama pembuat 
 - `Akun.name` = username yang sedang masuk (atau `null`), `Akun.login()` = buka jendela masuk dari dalam game, `Akun.live()` = database real-time untuk game online (`{ D, db, uid, name }`). `live()` memakai jatah 100 sambungan, jadi panggil hanya saat main online dan putuskan (`goOffline`) sesudahnya.
 - **Aturan database** di `firebase-rules.json`: `players` dan `roles` untuk akun, `archery` untuk room Archery Duel, `pool` untuk room 8-Ball Pool, `players/{uid}/pool` untuk koin dan kulit pool, `publik`, `nama`, `kawan`, `masuk`, `undang`, dan `duel` untuk teman, serta `lapor` untuk laporan error. Mengubah file itu saja tidak cukup, harus diterbitkan lagi di Firebase Console → Realtime Database → Rules. Pola di aturan Firebase tidak mengenal `{3,14}`.
 - **Game baru:** isi `save` di `games.js`, dan pasang `<script src="../akun.js?v=7" data-game="KUNCI" defer></script>` sebelum `sosial.js`. Yang digabung otomatis hanya `rec`, `owned`, `cash`, `xp`, `stat`; selain itu data akun yang menang. `mute`, `mus`, `sfx`, `gfx`, `gfxFix` tetap milik perangkat.
-- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 7). Sama untuk `datar.js` (2), `layar.js` (5), `ejek.js` (2), `jaga.js` (3), dan `sosial.js` (3). Hanya di halaman depan: `profil.js` (2), `muka.js` (2), `depan.js` dan `depan.css` (1).
+- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 7). Sama untuk `datar.js` (2), `layar.js` (5), `ejek.js` (2), `jaga.js` (3), dan `sosial.js` (6). Hanya di halaman depan: `profil.js` (2), `muka.js` (2), `depan.js` dan `depan.css` (1).
 
 ## Selera pemilik
 - Di dalam game: bahasa Indonesia santai, bercanda, saling ejek. Di situsnya: singkat, tenang, profesional. Ikon antarmuka SVG, emoji hanya untuk emote dan chat.

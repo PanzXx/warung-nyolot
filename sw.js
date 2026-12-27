@@ -5,7 +5,7 @@ const NAMA = 'warung-1', AKAR = new URL('./', self.location).href;
 const LUAR = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net\/npm|www\.gstatic\.com\/firebasejs)\//, TETAP = /\.(mp3|wasm|png|jpg|woff2)$/;
 
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('warung-') && n !== NAMA) await caches.delete(n); { const c = await caches.open(NAMA); for (const k of await c.keys()) if (/\/(penalti|tembus-tembok|ular-tangga)\//.test(k.url)) await c.delete(k); } /* game yang sudah dihapus */ await self.clients.claim(); })()));
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const n of await caches.keys()) if (n.startsWith('warung-') && n !== NAMA) await caches.delete(n); { const c = await caches.open(NAMA); for (const k of await c.keys()) if (/\/(penalti|tembus-tembok|ular-tangga|layangan)\//.test(k.url)) await c.delete(k); } /* game yang sudah dihapus */ await self.clients.claim(); })()));
 
 const polos = u => { const x = new URL(u); x.search = x.hash = ''; x.pathname = x.pathname.replace(/index\.html$/, ''); return x.href; }; // ?room= dan sejenisnya bukan halaman yang berbeda
 const boleh = u => u.startsWith(AKAR) && !/\/sw\.js/.test(u) || LUAR.test(u);

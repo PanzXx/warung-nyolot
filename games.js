@@ -8,5 +8,4 @@ const GAMES = [
   { dir: 'archery-duel', save: 'archery-duel', name: 'Archery Duel', jenis: 'Olahraga', line: 'Duel panah bergiliran. Hitung angin dan sudutnya, lalu jatuhkan lawan dari seberang lapangan.', info: 'Bot dan online', online: true },
   { dir: 'catur', save: 'catur-nyolot', name: 'Skakmat', jenis: 'Papan', line: 'Catur untuk dua sampai empat pemain, lengkap dengan pre-move dan bot berbagai tingkat.', info: 'Bot dan online', online: true },
   { dir: 'pool', save: 'pool-nyolot', name: '8-Ball Pool', jenis: 'Olahraga', line: 'Biliar 8-ball dengan pantulan dan putaran bola yang nyata. Kumpulkan koin, lengkapi koleksi stikmu.', info: 'Bot dan online', online: true },
-  { dir: 'layangan', save: 'layangan-nyolot', name: 'Adu Layangan', jenis: 'Strategi', line: 'Baca arah angin, atur tegangan benang, dan putuskan layangan lawan sebelum matahari terbenam.', info: 'Bot dan online', online: true },
 ];

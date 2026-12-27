@@ -11,7 +11,6 @@ Kumpulan game browser gratis, dimainkan sendirian melawan bot atau bersama teman
 | Archery Duel | Duel panah, bot dan online | `archery-duel/` |
 | Skakmat | Catur 2 sampai 4 pemain, bot dan online | `catur/` |
 | 8-Ball Pool | Biliar, bot dan online | `pool/` |
-| Adu Layangan | Strategi, bot dan online | `layangan/` |
 
 Nama folder memakai nama lama, supaya tautan yang sudah dibagikan dan progres pemain tetap jalan.
 
