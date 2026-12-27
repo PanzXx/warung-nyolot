@@ -113,7 +113,7 @@ const Aturan = (() => {
   function senjata(p, I, dt, J, rnd = Math.random) {
     const i = p.sen[p.pakai], s = S[i], jeda = 60 / s.rpm; p.gantiT -= dt; p.mekar *= Math.exp(-dt * 6); if (p.tembakT > 0) p.tembakT -= dt; else p.tembakT = Math.max(p.tembakT - dt, I.tembak ? -.02 : 0);
     if (p.isiT > 0) { p.isiT -= dt; if (p.isiT <= 0) { p.mag[p.pakai] = s.mag; J.push({ t: 'penuh' }); } }
-    if (I.ganti !== undefined && I.ganti !== false && I.ganti !== null) { const ke = I.ganti === true ? p.pakai ? 0 : 1 : I.ganti; if (ke !== p.pakai && ke < p.sen.length) { p.pakai = ke; p.isiT = 0; p.gantiT = .3; p.tembakT = Math.max(p.tembakT, .3); p.bidik = 0; p.rentet = 0; J.push({ t: 'ganti' }); return; } }
+    if (I.ganti !== undefined && I.ganti !== false && I.ganti !== null) { const ke = I.ganti === true ? p.pakai ? 0 : 1 : I.ganti === p.pakai && I.ganti < 2 ? 3 : I.ganti; if (ke !== p.pakai && ke < p.sen.length) { p.pakai = ke; p.isiT = 0; p.gantiT = .3; p.tembakT = Math.max(p.tembakT, .3); p.bidik = 0; p.rentet = 0; J.push({ t: 'ganti' }); return; } }
     if (s.tajam) { p.bidik = Math.max(0, p.bidik - dt * 5); p.lepas = I.tembak ? 0 : 1; p.rentet = 0; return; }
     const sibuk = p.gantiT > 0 || p.tb >= 0 && p.tb < K.tebasLama * .8; const mauB = I.bidik && !sibuk && p.isiT <= 0; p.bidik = jepit(p.bidik + (mauB ? dt : -dt * 1.25) / s.bd, 0, 1);
     if (!I.tembak) { p.lepas = 1; p.rentet = Math.max(0, p.rentet - dt * 14); }
