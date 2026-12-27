@@ -1,7 +1,7 @@
 // Tampilan di atas arena: darah, pertahanan, ulti, bola jurus, kombo, pengumuman, dan balon sahutan. Hanya menulis ke halaman kalau angkanya berubah.
 const Hud = (() => {
   const $ = s => document.querySelector(s), { ST, W, IN } = Tarung, jepit = (v, a, b) => v < a ? a : v > b ? b : v; let S = null, aku = 0, nama = ['', ''], sisi = [], balon = [], tombol = {}, kombo = [], tPesan = 0, lalu = {}, L = 844, T = 390, tenang = false, adu = null;
-  const tulis = (k, v, f) => { if (lalu[k] !== v) { lalu[k] = v; f(v); } }, WARNA = { dp: '#ff4b3a', kt: '#9a7bff', tb: '#2fcfa6', kp: '#e0ae22', tj: '#ff5aa5', sb: '#9bd62e', lm: '#3fb2ff', gb: '#e6b98a', gr: '#ff9d2e', ng: '#c8142e', kb: '#ff7a1a' }, PANGKAT = [[4, 'Lumayan'], [8, 'Gokil'], [12, 'Amboy!'], [16, 'Weladalah!'], [21, 'Gak beres!'], [27, 'Gila kamu!']];
+  const tulis = (k, v, f) => { if (lalu[k] !== v) { lalu[k] = v; f(v); } }, WARNA = { dp: '#ff4b3a', kt: '#9a7bff', tb: '#2fcfa6', kp: '#e0ae22', tj: '#ff5aa5', sb: '#9bd62e', lm: '#3fb2ff', gb: '#e6b98a', gr: '#ff9d2e', ng: '#c8142e', kb: '#ff7a1a', md: '#7f9c38', jr: '#b8683f' }, PANGKAT = [[4, 'Lumayan'], [8, 'Gokil'], [12, 'Amboy!'], [16, 'Weladalah!'], [21, 'Gak beres!'], [27, 'Gila kamu!']];
   function siap() {
     for (const i of [0, 1]) { const e = $('#s' + i); sisi[i] = { e, isi: e.querySelector('.isi'), luka: e.querySelector('.luka'), tahan: e.querySelector('.tahan i'), ulti: e.querySelector('.ulti i'), bintang: [...e.querySelectorAll('.ronde i')], v: 1, tunda: 0 }; balon[i] = { e: $('#b' + i), sisa: 0 }; const k = $('#k' + i); kombo[i] = { e: k, n: k.querySelector('b'), p: k.querySelector('em'), sisa: 0, jumlah: 0 }; }
     for (const b of document.querySelectorAll('#kanan button')) tombol[b.id] = b;

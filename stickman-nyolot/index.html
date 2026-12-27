@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Jurus Pamungkas, Panji Arcade</title>
-<meta name="description" content="Duel satu lawan satu dengan sebelas hero di empat arena. Tiap hero punya senjata, kombo, dan jurus pamungkasnya sendiri. Lawan bot atau teman.">
+<meta name="description" content="Duel satu lawan satu dengan tiga belas hero di empat arena. Tiap hero punya senjata, kombo, dan jurus pamungkasnya sendiri. Lawan bot atau teman.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Panji Arcade">
@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20!%3F%2C.%3A-%27%2F%25%E2%88%9E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -51,6 +51,8 @@
   <symbol id="h-gr" viewBox="0 0 64 64"><circle cx="32" cy="35" r="27" stroke="#ffb52e" stroke-width="4.500" fill="none"/><circle cx="32" cy="35" r="27" stroke="#fff0b8" stroke-width="1.300" fill="none"/><path d="M19 29 3 21l5 8-6 3 17 4z" fill="#f0b429"/><circle cx="33" cy="17" r="6.500" fill="#15131c"/><circle cx="33" cy="37" r="16" fill="#15131c"/><path d="M26 20.500h14v4H26z" fill="#ffc53d"/><path d="M17.500 33c10 4 21 4 31-1l.4 5c-9 5-21 5.500-31 1.500z" fill="#ffc53d"/><path d="M36 41.500l10-2.500-1.500 5.500-7 1z" fill="#ffe88a"/><path d="M31 41.500 23 40l2 4.500 5 .5z" fill="#ffe88a"/></symbol>
   <symbol id="h-ng" viewBox="0 0 64 64"><path d="M2 62 40 26" stroke="#3a0a12" stroke-width="9" stroke-linecap="round"/><path d="M4 60 40 26" stroke="#ff4a3a" stroke-width="2.500" stroke-linecap="round"/><path d="M20 24C10 22 3 28 1 40c7-6 13-7 20-6zM22 32C13 34 8 41 9 51c5-7 10-10 16-11z" fill="#d8d2cc"/><circle cx="35" cy="38" r="15.500" fill="#4a0a14"/><path d="M21 33C24 22 40 18 50 30c-6-2-10 1-13 4-5-3-10-3-16-1z" fill="#efeae4"/><path d="M29 23C22 19 20 11 24 3c1 7 5 10 9 12l2 7zM42 23c-2-7 1-13 8-17-1 6 1 9 5 11-4 2-6 4-7 9z" fill="#f2bb3d"/><path d="M26 10l-6-1M50 13l6-4" stroke="#f2bb3d" stroke-width="3" stroke-linecap="round"/><path d="M36 41l11-3-2 6-7.500 1z" fill="#ffd45a"/><path d="M22 47c8 6 19 6 27-1l-2 7c-7 5-16 5-23 1z" fill="#e0a52e"/></symbol>
   <symbol id="h-kb" viewBox="0 0 64 64"><path d="M30 50C18 50 8 54 1 61c12-3 22-3 32-3z" fill="#e8501a"/><path d="M26 27 4 20l14 11zM25 36 2 34l20 9zM29 20 14 8l19 7z" fill="#0d1428"/><circle cx="37" cy="37" r="17" fill="#0d1428"/><path d="M21 31c9-6 22-8 32-5l.5 4.500c-11-2.500-22-.5-32 5.500z" fill="#ff7a1a"/><circle cx="36" cy="26" r="7" fill="#1b1f2e"/><circle cx="49" cy="26" r="6" fill="#1b1f2e"/><circle cx="36" cy="26" r="4.500" fill="#ffc83d"/><circle cx="49" cy="26" r="3.800" fill="#ffc83d"/><path d="M34 38l7 1.500-1 4-6-.5zM52 37l-6 2 1 4 5-1z" fill="#fff0c8"/><path d="M57 40 47 52h6l-6 11 14-15h-6z" fill="#ffc83d"/></symbol>
+  <symbol id="h-md" viewBox="0 0 64 64"><path d="M20 52C12 54 5 58 1 63h13c4-3 9-5 14-6z" fill="#f0a21c"/><circle cx="33" cy="38" r="16" fill="#12302a"/><path d="M19 47c8 7 22 7 29 0l1 6c-8 7-23 7-31 0z" fill="#f0a21c"/><path d="M33 6 62 32c-18-6-40-6-60 2z" fill="#d8b068"/><path d="M33 6 24 31.500M33 6l2 23M33 6l14 22.500M33 6 12 33" stroke="#8a6a34" stroke-width="1.800" fill="none"/><path d="M2 34c20-8 42-8 60-2l-1.500 2.500c-18-5-38-5-57 2z" fill="#7a5a2a"/><path d="M35 39l9-1.500-1 4.500-7 .5zM49 37.500l-3 .8.500 4 2.500-.8z" fill="#f4f6d0"/><path d="M57 38v24" stroke="#9aa648" stroke-width="5" stroke-linecap="round"/><path d="M54.500 46h5M54.500 54h5" stroke="#4c5a1c" stroke-width="1.800"/></symbol>
+  <symbol id="h-jr" viewBox="0 0 64 64"><path d="M14 63c1-10 9-15 20-15s18 5 19 15z" fill="#34333d"/><path d="M34 48l-6 15M35 48l7 15" stroke="#c9713a" stroke-width="3"/><circle cx="35" cy="33" r="17" fill="#17161b"/><path d="M52 27C50 12 32 8 20 17 12 23 13 33 5 39c7 1 11-1 14-5-1 6-5 9-8 12 9 0 14-7 15-15 6-6 16-8 26-4z" fill="#2c2b36"/><path d="M46 19c-9-3-18-1-24 6M49 23c-9-2-16 0-22 4" stroke="#5a5868" stroke-width="1.600" fill="none"/><path d="M36 35l8-1-1 4-6 .5zM51 34l-4 .7.500 3.700 3-.7z" fill="#7df0c0"/><circle cx="52" cy="53" r="9" fill="#e0a83a"/><circle cx="52" cy="53" r="5" fill="#7a3f16"/><path d="M52 62h12" stroke="#f0c860" stroke-width="4"/><path d="M49 55l6-4" stroke="#5ff0b8" stroke-width="2"/></symbol>
 </defs></svg>
 <canvas id="layar" aria-label="Arena duel"></canvas>
 
@@ -130,7 +132,7 @@
     <div><dt><svg><use href="#i-hindar"/></svg>Hindar</dt><dd>Lolos di detik terakhir bikin lawan melambat, dan jurusmu berikutnya langsung versi kuat.</dd></div>
     <div><dt class="tiga"><svg><use href="#i-merah"/></svg><svg><use href="#i-emas"/></svg><svg><use href="#i-biru"/></svg>Jurus</dt><dd>Tiap pukulan yang kena mengisi bola. Satu bola sudah bisa dipakai, tiga bola sewarna jadi versi kuat.</dd></div>
     <div><dt class="u"><svg><use href="#i-ulti"/></svg>Ulti</dt><dd>Penuh dari memukul, dipukul, dan menangkis. Kalau kena, kalian adu cepat ketuk: yang diserang bisa ngebatalin.</dd></div>
-    <div><dt>Hero dan arena</dt><dd>Sebelas hero, masing-masing punya satu keistimewaan yang tertulis di layar pilih. Arena cuma beda pemandangan.</dd></div>
+    <div><dt>Hero dan arena</dt><dd>Tiga belas hero, masing-masing punya satu keistimewaan yang tertulis di layar pilih. Arena cuma beda pemandangan.</dd></div>
     <div class="laptop"><dt>Laptop</dt><dd><kbd>A</kbd><kbd>D</kbd> gerak <kbd>W</kbd> lompat <kbd>J</kbd> serang <kbd>K</kbd> hindar <kbd>L</kbd> tangkis <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd> jurus <kbd>P</kbd> ulti</dd></div>
   </dl>
 </section>
@@ -157,35 +159,38 @@
 
 <script src="../jaga.js?v=3" data-dir="stickman-nyolot" defer></script>
 <script src="../ejek.js?v=2" defer></script>
-<script src="js/jurus.js?v=3" defer></script>
-<script src="js/tarung.js?v=4" defer></script>
+<script src="js/jurus.js?v=4" defer></script>
+<script src="js/tarung.js?v=5" defer></script>
 <script src="js/gulung.js?v=1" defer></script>
 <script src="js/bot.js?v=3" defer></script>
 <script src="js/pose.js?v=1" defer></script>
-<script src="js/gl.js?v=4" defer></script>
+<script src="js/gl.js?v=5" defer></script>
 <script src="js/latar.js?v=2" defer></script>
 <script src="js/grafis.js?v=1" defer></script>
 <script src="js/naga.js?v=1" defer></script>
-<script src="js/gambar.js?v=4" defer></script>
-<script src="js/efek.js?v=3" defer></script>
-<script src="js/hero-tb.js?v=2" defer></script>
-<script src="js/hero-kp.js?v=1" defer></script>
-<script src="js/hero-tj.js?v=1" defer></script>
-<script src="js/hero-sb.js?v=2" defer></script>
-<script src="js/hero-lm.js?v=2" defer></script>
-<script src="js/hero-gb.js?v=2" defer></script>
-<script src="js/hero-gr.js?v=2" defer></script>
-<script src="js/hero-ng.js?v=2" defer></script>
-<script src="js/hero-kb.js?v=1" defer></script>
-<script src="js/sosok.js?v=4" defer></script>
-<script src="js/tamat.js?v=1" defer></script>
-<script src="js/panggung.js?v=5" defer></script>
-<script src="js/sahut.js?v=3" defer></script>
-<script src="js/sfx.js?v=3" defer></script>
+<script src="js/benda3.js?v=1" defer></script>
+<script src="js/gambar.js?v=5" defer></script>
+<script src="js/efek.js?v=4" defer></script>
+<script src="js/hero-tb.js?v=3" defer></script>
+<script src="js/hero-kp.js?v=2" defer></script>
+<script src="js/hero-tj.js?v=2" defer></script>
+<script src="js/hero-sb.js?v=3" defer></script>
+<script src="js/hero-lm.js?v=3" defer></script>
+<script src="js/hero-gb.js?v=3" defer></script>
+<script src="js/hero-gr.js?v=3" defer></script>
+<script src="js/hero-ng.js?v=3" defer></script>
+<script src="js/hero-kb.js?v=2" defer></script>
+<script src="js/hero-md.js?v=1" defer></script>
+<script src="js/hero-jr.js?v=1" defer></script>
+<script src="js/sosok.js?v=5" defer></script>
+<script src="js/tamat.js?v=2" defer></script>
+<script src="js/panggung.js?v=6" defer></script>
+<script src="js/sahut.js?v=4" defer></script>
+<script src="js/sfx.js?v=4" defer></script>
 <script src="js/tombol.js?v=1" defer></script>
-<script src="js/hud.js?v=3" defer></script>
-<script src="js/utama.js?v=5" defer></script>
-<script src="js/net.js?v=3" defer></script>
+<script src="js/hud.js?v=4" defer></script>
+<script src="js/utama.js?v=6" defer></script>
+<script src="js/net.js?v=4" defer></script>
 <script src="js/online.js?v=2" defer></script>
 <script src="../layar.js?v=5" data-putar defer></script>
 <script src="../akun.js?v=7" data-game="stickman-nyolot" defer></script>
