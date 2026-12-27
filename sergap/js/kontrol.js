@@ -2,8 +2,10 @@
 // Semua masukan dikumpulkan di sini, lalu dibaca main.js sekali tiap bingkai lewat baca(). Tidak ada yang menunggu bingkai berikutnya.
 const Kontrol = (() => {
   const el = s => document.querySelector(s), A = () => Grafis.D, { jepit } = Aturan;
-  let H = { hidup: () => false, jeda() {}, papan() {}, obrol() {} }, laptop = matchMedia('(hover:hover) and (pointer:fine)').matches, dYaw = 0, dPitch = 0, kali = 1, bidikOn = false, tembakT = 0, jumlahLalu = 0, jariT = 0, kini = Aturan.S[0], sisaB = 0;
+  let H = { hidup: () => false, jeda() {}, papan() {}, obrol() {}, bisaPamer: () => false }, laptop = matchMedia('(hover:hover) and (pointer:fine)').matches, dYaw = 0, dPitch = 0, kali = 1, bidikOn = false, tembakT = 0, jumlahLalu = 0, jariT = 0, kini = Aturan.S[0], sisaB = 0;
   const tekan = new Set(), sekali = { lompat: 0, luncur: 0, kait: 0, pedang: 0, isi: 0, ganti: null };
+  // Tombol isi peluru: diketuk = isi ulang, ditahan = pamer senjata (hanya skin Phoenix). Skin lain langsung mengisi begitu disentuh
+  let tahanIsi = 0; const TAHAN = 380, lepasIsi = () => { if (tahanIsi) { tahanIsi = 0; sekali.isi = 1; } };
   const gaya = v => { laptop = v; document.documentElement.classList.toggle('laptop', v); }; gaya(laptop);
   // Bidik ditahan atau diketuk: senapan biasa dan teropong punya pilihannya sendiri
   const ditahanKah = () => kini.teropong ? A().tahanT : A().tahan, sniperTahan = () => A().tembakBidik && kini.teropong;
@@ -13,9 +15,9 @@ const Kontrol = (() => {
 
   // ---------- papan ketik dan mouse ----------
   const PETA = { KeyW: 'maju', ArrowUp: 'maju', KeyS: 'mundur', ArrowDown: 'mundur', KeyA: 'kiri', ArrowLeft: 'kiri', KeyD: 'kanan', ArrowRight: 'kanan', Space: 'lompat', ShiftLeft: 'luncur', KeyC: 'luncur', KeyE: 'kait', KeyQ: 'kait', KeyF: 'pedang', KeyV: 'pedang', KeyR: 'isi', Digit1: 'g0', Digit2: 'g1', Digit3: 'g2', Digit4: 'g3', KeyX: 'ganti', Tab: 'papan', KeyT: 'obrol', Enter: 'obrol' };
-  const picu = k => { if (/^g\d$/.test(k)) sekali.ganti = +k[1]; else if (k === 'ganti') sekali.ganti = true; else if (k in sekali) sekali[k] = 1; if (k === 'pedang' || k === 'ganti' || k[0] === 'g') setBidik(false); };
+  const picu = k => { if (k === 'isi' && H.bisaPamer()) { tahanIsi = performance.now(); return; } if (/^g\d$/.test(k)) sekali.ganti = +k[1]; else if (k === 'ganti') sekali.ganti = true; else if (k in sekali) sekali[k] = 1; if (k === 'pedang' || k === 'ganti' || k[0] === 'g') setBidik(false); };
   addEventListener('keydown', e => { const k = PETA[e.code]; if (!k || !H.hidup() || e.target.matches && e.target.matches('input')) return; e.preventDefault(); if (e.repeat) return; if (!laptop) gaya(true); tekan.add(e.code); if (k === 'papan') H.papan(true); else if (k === 'obrol') H.obrol(); else picu(k); });
-  addEventListener('keyup', e => { tekan.delete(e.code); if (PETA[e.code] === 'papan') H.papan(false); }); addEventListener('blur', () => bersih());
+  addEventListener('keyup', e => { tekan.delete(e.code); if (PETA[e.code] === 'isi') lepasIsi(); if (PETA[e.code] === 'papan') H.papan(false); }); addEventListener('blur', () => bersih());
   const ada = k => { for (const c of tekan) if (PETA[c] === k) return 1; return 0; };
   const kanvas = el('#layar'), tikus = { tembak: 0, bidik: 0 }; let kunciT = 0;
   const terkunci = () => document.pointerLockElement === kanvas;
@@ -46,7 +48,7 @@ const Kontrol = (() => {
     // usapan cepat berputar lebih jauh, usapan pelan tetap teliti
     const s = .0054 * A().peka / 100 * kali * (A().usap ? 1 + Math.min(.8, Math.max(0, l - .25) * .55) : 1); tolehkan(x * s, -y * s * .82);
   }
-  function lepasJari(id) { const j = jari.get(id); if (!j) return; jari.delete(id); if (j.k === 'joy') { joy.id = null; joy.x = joy.y = 0; letakStik(); } else if (j.b) { j.b.classList.remove('tekan'); if (j.k === 'bidik' && ditahanKah()) lepasBidik(); else if (j.k === 'tembak' && sniperTahan()) { tembakT = .1; sisaB = .16; } } }
+  function lepasJari(id) { const j = jari.get(id); if (!j) return; jari.delete(id); if (j.k === 'joy') { joy.id = null; joy.x = joy.y = 0; letakStik(); } else if (j.b) { j.b.classList.remove('tekan'); if (j.k === 'isi') lepasIsi(); else if (j.k === 'bidik' && ditahanKah()) lepasBidik(); else if (j.k === 'tembak' && sniperTahan()) { tembakT = .1; sisaB = .16; } } }
   const bukanMain = e => e.target.closest && e.target.closest('button.bulat, #skor');
   hud.addEventListener('touchstart', e => { if (!H.hidup() || bukanMain(e)) return; if (e.cancelable) e.preventDefault(); if (laptop) gaya(false); const ada2 = new Set([...e.touches].map(t => t.identifier)); for (const id of [...jari.keys()]) if (!ada2.has(id)) lepasJari(id); for (const t of e.changedTouches) mulaiJari(t); }, { passive: false });
   hud.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) gerakJari(t); }, { passive: false });
@@ -85,9 +87,10 @@ const Kontrol = (() => {
     let x = ada('kanan') - ada('kiri'), y = ada('maju') - ada('mundur'); if (joy.id !== null) { const m = Math.hypot(joy.x, joy.y); if (m > .14) { const q = Math.min(1, (m - .14) / .62); x = joy.x / m * q; y = -joy.y / m * q; } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const c = Math.cos(p.yaw), d = Math.sin(p.yaw);
     // ketukan tembak yang sangat singkat tetap keluar satu peluru, dan ketukan yang sedikit kecepetan ditunggu sebentar
     tembakT -= dt; if (p.jumlah !== jumlahLalu) { jumlahLalu = p.jumlah; tembakT = 0; } const jr = ditahan('tembak'); sisaB -= dt; const bidikT = A().tembakBidik && !s.tajam && s.jenis !== 'sg' && (jr || sisaB > 0); let t = tikus.tembak || jr && !sniperTahan() || tembakT > 0; if (!t && A().otomatis && !laptop && boleh && p.isiT <= 0 && (!s.teropong || b > .9)) { const m = Aturan.mata(p), h = Aturan.tembus(W, O, aku, m, Aturan.arah(p.yaw + p.ty, p.pitch + p.tp)); t = h.j >= 0 && !(O[h.j].kebal > 0) && h.d < (s.tajam ? 2.6 : Math.max(12, s.d1 * 1.15)); }
-    const I = { mx: c * x + d * y, mz: d * x - c * y, lompat: !!sekali.lompat, luncur: !!sekali.luncur, kait: !!sekali.kait, pedang: !!sekali.pedang, isi: !!sekali.isi || !!A().isiOto && p.mag[p.pakai] <= 0 && !s.tajam, ganti: sekali.ganti, tembak: !!t, bidik: !!(bidikOn || bidikT), jx: x, jy: y }; sekali.lompat = sekali.luncur = sekali.kait = sekali.pedang = sekali.isi = 0; sekali.ganti = null; return I;
+    let pamer = false; if (tahanIsi && performance.now() - tahanIsi > TAHAN) { tahanIsi = 0; pamer = true; }
+    const I = { pamer, mx: c * x + d * y, mz: d * x - c * y, lompat: !!sekali.lompat, luncur: !!sekali.luncur, kait: !!sekali.kait, pedang: !!sekali.pedang, isi: !!sekali.isi || !!A().isiOto && p.mag[p.pakai] <= 0 && !s.tajam, ganti: sekali.ganti, tembak: !!t, bidik: !!(bidikOn || bidikT), jx: x, jy: y }; sekali.lompat = sekali.luncur = sekali.kait = sekali.pedang = sekali.isi = 0; sekali.ganti = null; return I;
   }
-  function bersih() { tekan.clear(); for (const id of [...jari.keys()]) lepasJari(id); tikus.tembak = tikus.bidik = 0; dYaw = dPitch = 0; tembakT = 0; for (const k in sekali) sekali[k] = k === 'ganti' ? null : 0; setBidik(false); }
+  function bersih() { tahanIsi = 0; tekan.clear(); for (const id of [...jari.keys()]) lepasJari(id); tahanIsi = 0; tikus.tembak = tikus.bidik = 0; dYaw = dPitch = 0; tembakT = 0; for (const k in sekali) sekali[k] = k === 'ganti' ? null : 0; setBidik(false); }
   function rupa() { const h = hud.classList; for (const b of ['kecil', 'sedang', 'besar']) h.toggle('t-' + b, A().besar === b); h.toggle('tembakkiri', !!A().kiri); h.toggle('hpangka', !!A().hpAngka); const b = el('#bidikan'); b.dataset.b = A().bidikan; b.style.setProperty('--wb', { putih: '#fff', hijau: '#5dff7a', kuning: '#ffe14a', biru: '#54d8ff' }[A().warnaB] || '#fff'); if (typeof Tata !== 'undefined') Tata.terap(); hud.style.setProperty('--pekat', A().bayang / 100); requestAnimationFrame(ukurStik); } addEventListener('resize', () => requestAnimationFrame(ukurStik));
   return { pasang(h) { H = h; }, baca, bersih, rupa, getar, kunci, lepasKunci() { if (terkunci()) document.exitPointerLock(); }, terkunci, gyro, siapGyro, setBidik, G, B, tolehkan, picu, get laptop() { return laptop; }, get bidik() { return bidikOn; }, uji: { tikus, jari, joy } };
 })();

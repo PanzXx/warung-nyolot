@@ -1,38 +1,37 @@
-// Corak senjata, pedang, kabel, dan tokoh. Hanya beda rupa: kuatnya selalu sama. Terbukanya dihitung dari save.stat, jadi tidak ada daftar milik.
+// Skin senjata, bilah, dan tampilan tokoh. Hanya beda rupa: kuatnya selalu sama.
+// Skin dibeli pakai koin. Koin tidak disimpan sebagai saldo: saldo = koin yang pernah didapat (save.stat.koin) dikurangi harga barang di save.owned,
+// supaya dua perangkat yang digabung tidak pernah menggandakan uang.
 const Gaya = (() => {
-  // pola = nomor corak di shader (GL.CORAK). css = contoh warna di menu
-  const CORAK = [
-    { id: 'polos', nama: 'Bawaan', pola: 0, css: '#3b4048' },
-    { id: 'loreng', nama: 'Loreng Kali', pola: 1, css: 'radial-gradient(circle at 25% 30%,#33421f 22%,transparent 24%),radial-gradient(circle at 70% 65%,#6b6638 26%,transparent 28%),#998c5c' },
-    { id: 'jati', nama: 'Kayu Jati', pola: 2, css: 'repeating-linear-gradient(8deg,#4d2210 0 3px,#9e5424 5px 8px)', butuh: ['main', 3, 'Selesaikan 3 tanding'] },
-    { id: 'angkot', nama: 'Angkot Senja', pola: 9, css: 'linear-gradient(#ed6b1a 0 22%,#f7b82e 22% 42%,#f2e6c2 42% 60%,#1a757a 60% 80%,#541c17 80%)', butuh: ['kill', 25, 'Kumpulkan 25 kill'] },
-    { id: 'kawung', nama: 'Kawung', pola: 4, css: 'radial-gradient(ellipse 30% 46% at 30% 30%,#e6b86b 90%,transparent),radial-gradient(ellipse 30% 46% at 72% 70%,#e6b86b 90%,transparent),#3d1a09', butuh: ['menang', 3, 'Menang 3 kali'] },
-    { id: 'mega', nama: 'Mega Mendung', pola: 3, css: 'radial-gradient(circle at 30% 60%,#eb3b29 14%,#f2f5eb 16% 20%,#4d9ee6 22% 34%,#f2f5eb 36% 39%,#1f4aa0 41% 60%,#081242 62%)', butuh: ['kepala', 20, '20 kill kena kepala'] },
-    { id: 'ombak', nama: 'Ombak Kidul', pola: 7, css: 'repeating-linear-gradient(-12deg,#052b42 0 7px,#edf7f2 8px 9px,#148c94 10px 17px)', butuh: ['kait', 100, 'Pakai kabel 100 kali'] },
-    { id: 'es', nama: 'Es Lilin', pola: 10, css: 'linear-gradient(90deg,#4dccee,#fa8cbd)', butuh: ['kill', 120, 'Kumpulkan 120 kill'] },
-    { id: 'naga', nama: 'Sisik Naga', pola: 8, css: 'radial-gradient(circle at 50% 0,#08452b 40%,#c79e29 44% 52%,transparent 54%) 0 0/14px 12px,#062a1b', butuh: ['tebas', 40, '40 kill pakai pedang'] },
-    { id: 'kunang', nama: 'Kunang-Kunang', pola: 6, css: 'radial-gradient(circle at 30% 35%,#bfff52 7%,transparent 12%),radial-gradient(circle at 68% 60%,#bfff52 6%,transparent 11%),#081312', butuh: ['menang', 12, 'Menang 12 kali'] },
-    { id: 'lahar', nama: 'Lahar', pola: 5, css: 'linear-gradient(35deg,transparent 46%,#ff540d 48% 53%,transparent 55%),linear-gradient(-50deg,transparent 40%,#ff8a1f 43% 48%,transparent 50%),#120d0f', butuh: ['runtun', 6, '6 kill tanpa tumbang'] },
-    { id: 'emas', nama: 'Emas Kawin', pola: 11, css: 'linear-gradient(120deg,#99590f,#f2c14e 40%,#fff0b8 50%,#d99a26 60%,#8a4f0c)', butuh: ['kill', 500, 'Kumpulkan 500 kill'] }
+  // tk = tingkat 1..4, sekaligus nomor corak di shader (GL.CORAK). w = warna cahaya efeknya
+  const SKIN = [
+    { id: 'elit', tk: 1, tingkat: 'Elit', nama: 'Parang Pesisir', harga: 400, ket: 'Corak batik parang, biru tua dan krem. Tanpa efek.', w: [.95, .82, .60], css: 'repeating-linear-gradient(-48deg,#10213f 0 9px,#eadcba 9px 11px,#b4632c 11px 14px,#eadcba 14px 16px)' },
+    { id: 'special', tk: 2, tingkat: 'Special', nama: 'Arus Dalam', harga: 1000, ket: 'Badannya menyala mengalir. Peluru dan percikannya ikut hijau laut.', w: [.10, .95, .72], css: 'repeating-linear-gradient(112deg,#04262a 0 10px,#1cf0b9 11px 12px,#06383b 14px 22px)' },
+    { id: 'legend', tk: 3, tingkat: 'Legend', nama: 'Raja Petir', harga: 2400, ket: 'Pelurunya sambaran listrik. Yang tumbang disambar petir dari langit.', w: [.50, .80, 1], css: 'linear-gradient(118deg,#0b1737 30%,#8fd6ff 31% 33%,#0b1737 34% 52%,#f1c766 53% 60%,#0b1737 61%)' },
+    { id: 'myth', tk: 4, tingkat: 'Myth', nama: 'Phoenix', harga: 5000, ket: 'Bersayap dan terbakar. Tahan tombol isi peluru buat memanggil phoenix-nya.', w: [1, .42, .08], css: 'linear-gradient(100deg,#4d0508,#c81c0a 38%,#ff7a12 64%,#ffd45c)' }
   ];
+  const BERSKIN = ['gledek', 'elang'], kode = (sen, id) => sen + '-' + id;
   const PEDANG = [
     { id: 'pisau', nama: 'Pisau' }, { id: 'golok', nama: 'Golok' }, { id: 'pedang', nama: 'Pedang Panjang' }, { id: 'keris', nama: 'Keris', butuh: ['tebas', 15, '15 kill pakai pedang'] }, { id: 'celurit', nama: 'Celurit', butuh: ['menang', 5, 'Menang 5 kali'] },
     { id: 'penggaris', nama: 'Penggaris Besi', butuh: ['mati', 50, 'Tumbang 50 kali'] }, { id: 'sapu', nama: 'Sapu Lidi', butuh: ['mati', 120, 'Tumbang 120 kali'] }
   ];
-  const KABEL = [
-    { id: 'tambang', nama: 'Tambang', w: [.78, .60, .34], css: '#c79957' }, { id: 'olor', nama: 'Kabel Olor', w: [.95, .42, .10], css: '#f26b1a' }, { id: 'gelasan', nama: 'Benang Gelasan', w: [.93, .95, 1], css: '#edf2ff', butuh: ['kait', 60, 'Pakai kabel 60 kali'] },
-    { id: 'akar', nama: 'Akar Naga', w: [.25, .62, .28], css: '#409e47', butuh: ['kait', 250, 'Pakai kabel 250 kali'] }, { id: 'baja', nama: 'Kawat Baja', w: [.42, .52, .66], css: '#6b85a8', butuh: ['menang', 8, 'Menang 8 kali'] }
-  ];
-  // warna badan dan aksen tiap senjata waktu memakai corak Bawaan
+  const KABEL = [.78, .60, .34];
+  // warna badan dan aksen tiap senjata tanpa skin
   const DASAR = { garuda: [[.36, .39, .42], [.88, .36, .18]], banteng: [[.24, .25, .27], [.52, .30, .15]], tawon: [[.95, .72, .18], [.17, .17, .19]], kilat: [[.88, .89, .91], [.18, .44, .80]], gledek: [[.27, .29, .31], [.80, .22, .16]], badak: [[.44, .46, .40], [.20, .21, .22]], elang: [[.16, .44, .48], [.93, .66, .20]], walet: [[.84, .78, .66], [.55, .30, .18]], gajah: [[.24, .32, .50], [.62, .64, .67]], cicak: [[.46, .64, .32], [.18, .19, .20]], macan: [[.70, .71, .74], [.80, .56, .24]], lebah: [[.96, .76, .20], [.16, .16, .18]] };
-  const terbuka = (d, s) => !d.butuh || (s[d.butuh[0]] | 0) >= d.butuh[1], syarat = (d, s) => d.butuh ? `${d.butuh[2]} (${Math.min(d.butuh[1], s[d.butuh[0]] | 0)}/${d.butuh[1]})` : '', cari = (A, id) => A.find(d => d.id === id) || A[0];
-  // Bawaan yang dikirim ke lawan: { u: senjata utama, cu: coraknya, k: senjata kedua, ck, pedang, kabel }
+  let bebas = false; // akun yang memiliki semuanya
+  const terbuka = (d, s) => bebas || !d.butuh || (s[d.butuh[0]] | 0) >= d.butuh[1], syarat = (d, s) => d.butuh ? `${d.butuh[2]} (${Math.min(d.butuh[1], s[d.butuh[0]] | 0)}/${d.butuh[1]})` : '', cari = (A, id) => A.find(d => d.id === id) || A[0];
+  // Bawaan yang dikirim ke lawan: { u: senjata utama, k: senjata kedua, pedang, gledek: skin, elang: skin }
   const utama = Aturan.S.filter(s => !s.kedua && !s.tajam).map(s => s.id), kedua = Aturan.S.filter(s => s.kedua).map(s => s.id), ada = (A, v, d) => A.includes(v) ? v : d;
-  function sah(g) { g = g && typeof g === 'object' ? g : {}; const c = CORAK.map(d => d.id); return { u: ada(utama, g.u, 'garuda'), cu: ada(c, g.cu, 'polos'), k: ada(kedua, g.k, 'cicak'), ck: ada(c, g.ck, 'polos'), pedang: ada(PEDANG.map(d => d.id), g.pedang, 'pisau'), kabel: ada(KABEL.map(d => d.id), g.kabel, 'tambang') }; }
-  const warna = (sen, corak) => { const d = DASAR[sen] || DASAR.garuda, c = cari(CORAK, corak); return c.pola ? [[.6, .6, .6], [.6, .6, .6], c.pola] : [d[0], d[1], 0]; };
-  function undi(rnd = Math.random) { const p = A => A[Math.floor(rnd() * A.length)]; return sah({ u: p(utama), cu: p(CORAK).id, k: p(kedua), ck: p(CORAK).id, pedang: p(PEDANG).id, kabel: p(KABEL).id }); }
-  const semua = s => [...CORAK, ...PEDANG, ...KABEL].filter(d => d.butuh && terbuka(d, s)).map(d => d.nama);
-  function dekat(s) { let b = null, n = 0; for (const d of [...CORAK, ...PEDANG, ...KABEL]) if (d.butuh && !terbuka(d, s)) { const v = (s[d.butuh[0]] | 0) / d.butuh[1]; if (v > n) { n = v; b = d; } } return b ? `${b.nama}: ${syarat(b, s)}` : ''; }
+  function sah(g) { g = g && typeof g === 'object' ? g : {}; const c = SKIN.map(d => d.id), h = { u: ada(utama, g.u, 'garuda'), k: ada(kedua, g.k, 'cicak'), pedang: ada(PEDANG.map(d => d.id), g.pedang, 'pisau') }; for (const s of BERSKIN) h[s] = ada(c, g[s], ''); return h; }
+  const skin = (sen, g) => g && g[sen] ? SKIN.find(d => d.id === g[sen]) || null : null, tingkat = (sen, g) => { const d = skin(sen, g); return d ? d.tk : 0; };
+  // Badan .6 dan aksen .3: shader membedakan bagiannya dari angka ini
+  const warna = (sen, g) => { const n = tingkat(sen, g), d = DASAR[sen] || DASAR.garuda; return n ? [[.6, .6, .6], [.3, .3, .3], n] : [d[0], d[1], 0]; };
+  const punya = (sen, id, O) => bebas || O.includes(kode(sen, id)), harga = k => { const [s, id] = String(k).split('-'), d = SKIN.find(q => q.id === id); return d && BERSKIN.includes(s) ? d.harga : 0; };
+  // Skin yang belum dibeli tidak pernah dibawa ke tanding, tapi pilihannya tetap tersimpan
+  const dibawa = (g, O) => { const h = sah(g); for (const s of BERSKIN) if (h[s] && !punya(s, h[s], O)) h[s] = ''; return h; };
+  const AWAL = 500, saldo = (stat, O) => bebas ? 999999 : Math.max(0, AWAL + (stat.koin | 0) - [...new Set(O)].reduce((n, k) => n + harga(k), 0));
+  function undi(rnd = Math.random) { const p = A => A[Math.floor(rnd() * A.length)], sk = () => { const r = rnd(); return r < .45 ? '' : r < .7 ? 'elit' : r < .87 ? 'special' : r < .96 ? 'legend' : 'myth'; }; return sah({ u: p(utama), k: p(kedua), pedang: p(PEDANG).id, gledek: sk(), elang: sk() }); }
+  const semua = s => PEDANG.filter(d => d.butuh && terbuka(d, s)).map(d => d.nama);
+  function dekat(s) { let b = null, n = 0; for (const d of PEDANG) if (d.butuh && !terbuka(d, s)) { const v = (s[d.butuh[0]] | 0) / d.butuh[1]; if (v > n) { n = v; b = d; } } return b ? `${b.nama}: ${syarat(b, s)}` : ''; }
   const SLOT = [[.91, .28, .20], [.16, .50, .88], [.96, .74, .16], [.30, .70, .36]], SLOT_CSS = ['#ff5a45', '#4aa3ff', '#ffc53d', '#5fd16c'];
-  return { CORAK, PEDANG, KABEL, DASAR, SLOT, SLOT_CSS, utama, kedua, terbuka, syarat, cari, sah, warna, undi, semua, dekat };
+  return { SKIN, BERSKIN, kode, PEDANG, KABEL, DASAR, SLOT, SLOT_CSS, utama, kedua, terbuka, syarat, cari, sah, skin, tingkat, warna, punya, dibawa, harga, saldo, undi, semua, dekat, get bebas() { return bebas; }, set bebas(v) { bebas = v; } };
 })();

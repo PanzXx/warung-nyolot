@@ -19,8 +19,8 @@ const Aturan = (() => {
     { id: 'banteng', nama: 'Banteng', jenis: 'ar', ket: 'Pelan, tapi tiap peluru terasa', luka: 33, jauh: 26, d0: 26, d1: 48, rpm: 470, mag: 24, isi: 2, auto: 1, sebar: 2.5, sb: .14, rv: 1.02, rh: .42, bd: .2, zoom: 1.45, gerak: .96, kep: 1.6 },
     { id: 'tawon', nama: 'Tawon', jenis: 'smg', ket: 'Paling cepat memuntahkan peluru', luka: 17, jauh: 10, d0: 10, d1: 24, rpm: 980, mag: 34, isi: 1.45, auto: 1, sebar: 2.3, sb: .42, rv: .40, rh: .36, bd: .12, zoom: 1.2, gerak: 1.07, kep: 1.4 },
     { id: 'kilat', nama: 'Kilat', jenis: 'smg', ket: 'Stabil waktu berlari dan melompat', luka: 21, jauh: 13, d0: 13, d1: 28, rpm: 760, mag: 28, isi: 1.5, auto: 1, sebar: 1.5, sb: .28, rv: .44, rh: .20, bd: .13, zoom: 1.25, gerak: 1.06, kep: 1.45, lincah: 1 },
-    { id: 'gledek', nama: 'Gledek', jenis: 'sg', ket: 'Sekali dor dari dekat, selesai', luka: 13, jauh: 3, d0: 6, d1: 17, rpm: 78, mag: 6, isi: 2.2, pelet: 9, sebar: 3.4, sb: 2.5, rv: 3.1, rh: .8, bd: .17, zoom: 1.12, gerak: 1.02, kep: 1.25, pompa: 1 },
-    { id: 'badak', nama: 'Badak', jenis: 'sg', ket: 'Rentetan pelet, tahan tombolnya', luka: 8, jauh: 2, d0: 6, d1: 15, rpm: 235, mag: 9, isi: 2.4, auto: 1, pelet: 8, sebar: 4.3, sb: 3.4, rv: 1.9, rh: .8, bd: .19, zoom: 1.12, gerak: .98, kep: 1.2 },
+    { id: 'gledek', nama: 'Gledek', jenis: 'sg', ket: 'Sekali dor dari dekat, selesai', luka: 19, jauh: 6, d0: 7, d1: 20, rpm: 78, mag: 6, isi: 2.2, pelet: 9, sebar: 3.2, sb: 2.2, rv: 3.1, rh: .8, bd: .17, zoom: 1.12, gerak: 1.02, kep: 1.25, pompa: 1 },
+    { id: 'badak', nama: 'Badak', jenis: 'sg', ket: 'Rentetan pelet, tahan tombolnya', luka: 12, jauh: 4, d0: 7, d1: 18, rpm: 235, mag: 9, isi: 2.4, auto: 1, pelet: 8, sebar: 4.3, sb: 3.4, rv: 1.9, rh: .8, bd: .19, zoom: 1.12, gerak: .98, kep: 1.2 },
     { id: 'elang', nama: 'Elang', jenis: 'sn', ket: 'Satu di dada atau kepala, tumbang', luka: 100, jauh: 100, d0: 60, d1: 80, rpm: 52, mag: 5, isi: 2.5, sebar: 6, sb: 0, rv: 3.4, rh: .5, bd: .24, zoom: 3.6, gerak: .95, kep: 2, kaki: .72, teropong: 1, pompa: 1 },
     { id: 'walet', nama: 'Walet', jenis: 'dm', ket: 'Penembak jitu cepat, dua peluru', luka: 52, jauh: 46, d0: 30, d1: 60, rpm: 265, mag: 12, isi: 2, sebar: 3.2, sb: .04, rv: 1.45, rh: .4, bd: .2, zoom: 2.2, gerak: .98, kep: 1.95 },
     { id: 'gajah', nama: 'Gajah', jenis: 'lmg', ket: 'Peluru 75, isi ulangnya sabar', luka: 23, jauh: 19, d0: 26, d1: 48, rpm: 620, mag: 75, isi: 3.6, auto: 1, sebar: 3.2, sb: .22, rv: .56, rh: .34, bd: .27, zoom: 1.35, gerak: .88, kep: 1.45 },
@@ -32,7 +32,8 @@ const Aturan = (() => {
     { id: 'tinju', nama: 'Tinju', jenis: 'tajam', tajam: 1, ket: 'Paling enteng, paling malu-maluin', luka: 0, jauh: 0, d0: 1, d1: 2, rpm: 60, mag: 1, isi: 1, sebar: .6, sb: .6, rv: 0, rh: 0, bd: .2, zoom: 1, gerak: 1.15, kep: 1, lincah: 1 }
   ];
   // Bawaan tiap pemain, urut slot: 0 senjata utama, 1 pistol, 2 pisau, 3 tinju
-  const bekal = (u, k) => [cari(u), cari(k), S.length - 2, S.length - 1];
+  // paksa = senjata yang diwajibkan aturan ronde (id), kosong = bebas
+  const SETEL = { paksa: '' }, bekal = (u, k) => { const w = SETEL.paksa; return [cari(w || u), cari(w && w !== 'pisau' ? S[cari(w)].kedua ? w : k : w || k), S.length - 2, S.length - 1]; };
   const cari = id => Math.max(0, S.findIndex(s => s.id === id)), jepit = (v, a, b) => v < a ? a : v > b ? b : v, RAD = Math.PI / 180;
   const arah = (yaw, pitch) => { const c = Math.cos(pitch); return [Math.sin(yaw) * c, Math.sin(pitch), -Math.cos(yaw) * c]; };
 
@@ -68,7 +69,7 @@ const Aturan = (() => {
   // I = { mx, mz: arah jalan di dunia (panjang 0..1), lompat, luncur, kait, pedang, isi, ganti: sekali tekan; tembak, bidik: ditahan }
   function gerak(p, I, dt, W, J, O, aku) {
     const mag = Math.min(1, Math.hypot(I.mx, I.mz)), s = S[p.sen[p.pakai]], k = p.kait; p.undak *= Math.exp(-14 * dt); p.luncurCd -= dt; p.kaitCd -= dt; p.dinCd -= dt; p.minta -= dt; p.kena[0] = p.kena[1] = 0; p.bibir = 0; p.tabrak = 0; p.jatuh = 0; if (I.lompat) p.minta = .13;
-    const cepat = K.lari * (1 + (s.gerak - 1) * (1 - .3 * p.bidik)) * (1 - .36 * p.bidik) * (p.tb >= 0 ? 1.08 : 1), wx = mag > .01 ? I.mx / Math.hypot(I.mx, I.mz) : 0, wz = mag > .01 ? I.mz / Math.hypot(I.mx, I.mz) : 0; let laju = Math.hypot(p.vx, p.vz);
+    const U = p.u; if (U && U.terbang) { terbang(p, I, dt, W); return; } const cepat = (U ? U.laju : 1) * K.lari * (1 + (s.gerak - 1) * (1 - .3 * p.bidik)) * (1 - .36 * p.bidik) * (p.tb >= 0 ? 1.08 : 1), wx = mag > .01 ? I.mx / Math.hypot(I.mx, I.mz) : 0, wz = mag > .01 ? I.mz / Math.hypot(I.mx, I.mz) : 0; let laju = Math.hypot(p.vx, p.vz);
     // kabel
     if (I.kait) { if (k.st) lepasKait(p, J, false); else if (p.kaitCd <= 0) { const q = bidikKait(W, p, O, aku); if (q) { Object.assign(k, { st: 1, x: q.x, y: q.y, z: q.z, j: q.j, L: q.L, t: 0, macet: 0 }); J.push({ t: 'kait' }); } else { p.kaitCd = .25; J.push({ t: 'luput' }); } } }
     if (k.st) { k.t += dt; if (k.j >= 0 && O && O[k.j]) { const o = O[k.j]; if (o.hidup) { k.x = o.x; k.y = o.y + 1; k.z = o.z; } else lepasKait(p, J); } if (k.st === 1 && k.t > k.L / K.kaitTerbang) { k.st = 2; k.t = 0; p.luncur = 0; p.sisaD = K.dinding; if (p.darat) { p.darat = 0; p.y += .04; p.vy = Math.max(p.vy, 3.2); } J.push({ t: 'nancap', x: k.x, y: k.y, z: k.z, j: k.j }); } }
@@ -92,7 +93,7 @@ const Aturan = (() => {
     if (p.din) { const [nx, nz] = p.din, ke = nx ? Math.sign(p.vz) : Math.sign(p.vx); if (!p.dinLama) J.push({ t: 'dinding' }); p.sisaD -= dt; const v = Math.max(K.dindingLaju, Math.min(15, Math.abs(nx ? p.vz : p.vx))); if (nx) { p.vz = ke * v; p.vx = -nx * 1.2; } else { p.vx = ke * v; p.vz = -nz * 1.2; } p.vy += ((p.sisaD > .35 ? .5 : -2.2) - p.vy) * (1 - Math.exp(-11 * dt)); } p.dinLama = !!p.din;
     // lompat, dari tanah atau dari dinding
     if (p.minta > 0) {
-      if (p.darat || p.lekat > 0) { p.vy = K.lompat; p.darat = 0; p.lekat = 0; p.minta = 0; if (p.luncur > 0) { p.luncur = 0; p.luncurCd = .15; const v = Math.hypot(p.vx, p.vz); if (v > 6 && v < 15) { p.vx *= 1.06; p.vz *= 1.06; } } J.push({ t: 'lompat' }); }
+      if (p.darat || p.lekat > 0) { p.vy = K.lompat * (U ? U.lompat : 1); p.darat = 0; p.lekat = 0; p.minta = 0; if (p.luncur > 0) { p.luncur = 0; p.luncurCd = .15; const v = Math.hypot(p.vx, p.vz); if (v > 6 && v < 15) { p.vx *= 1.06; p.vz *= 1.06; } } J.push({ t: 'lompat' }); }
       else if (p.din) { p.vx += p.din[0] * K.dindingTolak; p.vz += p.din[1] * K.dindingTolak; p.vy = K.lompat * .98; p.sisaD = Math.min(p.sisaD, K.dinding * .6); p.dinCd = .24; p.minta = 0; p.din = null; J.push({ t: 'lompat', d: 1 }); }
     }
     if (!p.darat && !p.din && k.st !== 2) p.vy -= K.g * dt * (p.vy < 0 ? 1.12 : 1); laju = Math.hypot(p.vx, p.vz); if (laju > K.maks) { p.vx *= K.maks / laju; p.vz *= K.maks / laju; } if (!p.darat && laju > 13 && k.st !== 2) { const e = Math.exp(-dt * .55); p.vx *= e; p.vz *= e; } p.vy = jepit(p.vy, -28, 22);
@@ -106,10 +107,12 @@ const Aturan = (() => {
     if (O) for (let j = 0; j < O.length; j++) { const o = O[j]; if (j === aku || !o || !o.hidup || p.y > o.y + 1.6 || p.y + 1.6 < o.y) continue; const x = p.x - o.x, z = p.z - o.z, d = Math.hypot(x, z); if (d >= K.badan) continue; const nx = d > .01 ? x / d : 1, nz = d > .01 ? z / d : 0, c = p.vx * nx + p.vz * nz, m = Math.min(K.badan - d, 9 * dt); if (c < 0) { p.vx -= c * nx; p.vz -= c * nz; } samping(p, W, 0, nx * m, p.h); samping(p, W, 2, nz * m, p.h); }
     if (p.y < -12) p.y = 6;
   }
+  // Melayang bebas ke arah pandang, tetap mentok di dinding
+  function terbang(p, I, dt, W) { const v = 15, c = Math.cos(p.pitch), a = 1 - Math.exp(-9 * dt), y = (I.jy || 0) * Math.sin(p.pitch) * v + (I.lompat ? 6 : 0); p.vx += (I.mx * v * c - p.vx) * a; p.vz += (I.mz * v * c - p.vz) * a; p.vy += (y - p.vy) * a; p.darat = 0; p.din = null; p.kena[0] = p.kena[1] = 0; p.h = K.tinggi; samping(p, W, 0, p.vx * dt, p.h); samping(p, W, 2, p.vz * dt, p.h); const d = p.vy; tegak(p, W, d * dt, p.h); p.y = Math.min(p.y, 26); }
   function tembokDi(W, x, y, z) { const B = W.B; for (let i = 0; i < B.length; i += 7) if (!B[i + 6] && x > B[i] && x < B[i + 3] && y > B[i + 1] && y < B[i + 4] && z > B[i + 2] && z < B[i + 5]) return true; return false; }
 
   // ---------- senjata ----------
-  function sebar(p) { const s = S[p.sen[p.pakai]], b = p.bidik, v = Math.hypot(p.vx, p.vz) / K.lari, q = s.lincah ? .35 : 1; return (s.sebar * (1 + .55 * Math.min(1.4, v) * q + (p.darat ? 0 : .7 * q) - (p.luncur > 0 ? .15 : 0)) + p.mekar) * (1 - b) + (s.sb + p.mekar * .22 + (p.darat || s.lincah ? 0 : s.teropong ? .35 : .25)) * b; }
+  function sebar(p) { if (p.u && p.u.lurus) return .01; const s = S[p.sen[p.pakai]], b = p.bidik, v = Math.hypot(p.vx, p.vz) / K.lari, q = s.lincah ? .35 : 1; return (s.sebar * (1 + .55 * Math.min(1.4, v) * q + (p.darat ? 0 : .7 * q) - (p.luncur > 0 ? .15 : 0)) + p.mekar) * (1 - b) + (s.sb + p.mekar * .22 + (p.darat || s.lincah ? 0 : s.teropong ? .35 : .25)) * b; }
   function senjata(p, I, dt, J, rnd = Math.random) {
     const i = p.sen[p.pakai], s = S[i], jeda = 60 / s.rpm; p.gantiT -= dt; p.mekar *= Math.exp(-dt * 6); if (p.tembakT > 0) p.tembakT -= dt; else p.tembakT = Math.max(p.tembakT - dt, I.tembak ? -.02 : 0);
     if (p.isiT > 0) { p.isiT -= dt; if (p.isiT <= 0) { p.mag[p.pakai] = s.mag; J.push({ t: 'penuh' }); } }
@@ -123,7 +126,7 @@ const Aturan = (() => {
       if (p.isiT > 0) { if (p.lepas && p.mag[p.pakai] > 0) p.isiT = 0; else return; }
       while (p.tembakT <= 0 && p.mag[p.pakai] > 0 && (s.auto || p.lepas)) {
         p.lepas = 0; p.tembakT += jeda; p.mag[p.pakai]--; p.kebal = 0; p.jumlah = p.jumlah + 1 & 255; const sb = sebar(p) * RAD, D = [], y = p.yaw + p.ty, q = p.pitch + p.tp; for (let n = 0; n < (s.pelet || 1); n++) { const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * sb; D.push(arah(y + Math.cos(a) * r / Math.max(.3, Math.cos(q)), q + Math.sin(a) * r)); }
-        J.push({ t: 'tembak', w: i, D }); p.mekar = Math.min(3.2, p.mekar + (s.pelet ? .6 : .28 + s.rv * .22)); const n = p.rentet++, tahan = 1 - .32 * p.bidik; p.tp += s.rv * RAD * tahan * (.85 + .3 * rnd()) * (n > 8 ? .55 : 1); p.ty += s.rh * RAD * tahan * (Math.sin(n * .9 + i) * .9 + (rnd() - .5) * .8);
+        J.push({ t: 'tembak', w: i, D }); p.mekar = Math.min(3.2, p.mekar + (s.pelet ? .6 : .28 + s.rv * .22)); const n = p.rentet++, tahan = 1 - .32 * p.bidik; if (p.u && p.u.lurus) { if (p.mag[p.pakai] <= 0) p.tembakT = Math.max(p.tembakT, .12); continue; } p.tp += s.rv * RAD * tahan * (.85 + .3 * rnd()) * (n > 8 ? .55 : 1); p.ty += s.rh * RAD * tahan * (Math.sin(n * .9 + i) * .9 + (rnd() - .5) * .8);
         if (p.mag[p.pakai] <= 0) { p.tembakT = Math.max(p.tembakT, .12); break; } }
     }
   }
@@ -161,6 +164,6 @@ const Aturan = (() => {
   function langkah(p, I, dt, W, J, O, aku, rnd) { waktu(p, dt); if (!p.hidup) return; const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n; pedang(p, I, dt, J, W, O, aku); let q = I; for (let k = 0; k < n; k++) { gerak(p, q, h, W, J, O, aku); if (k === 0 && n > 1) q = { ...I, lompat: false, luncur: false, kait: false }; } senjata(p, I, dt, J, rnd); pulihBidik(p, dt, I.tembak && p.isiT <= 0); }
   // Tempat muncul: jauh dari semua lawan dan tidak kelihatan mereka
   function tempat(W, O, aku, rnd = Math.random) { let b = W.muncul[0], n = -1e9; for (const t of W.muncul) { let v = rnd() * 5, dekat = 99; for (let j = 0; j < O.length; j++) { const o = O[j]; if (j === aku || !o || !o.hidup) continue; const x = t[0] - o.x, y = t[1] + 1.5 - o.y - 1.5, z = t[2] - o.z, d = Math.hypot(x, y, z) || 1; dekat = Math.min(dekat, d); if (!W.sinar(o.x, o.y + 1.5, o.z, x / d, y / d, z / d, d)) v -= 14; } v += Math.min(dekat, 26); if (v > n) { n = v; b = t; } } return b; }
-  return { K, S, SASARAN, RAD, cari, bekal, jepit, arah, mata, orang, hidupkan, langkah, lihat, sebar, tembus, kenaBadan, lukaPeluru, bidikKait, tahanan, tempat, muat, puncak, terdekat, lepasKait };
+  return { K, S, SASARAN, RAD, cari, bekal, jepit, arah, mata, orang, hidupkan, langkah, lihat, sebar, tembus, kenaBadan, lukaPeluru, bidikKait, tahanan, tempat, muat, puncak, terdekat, lepasKait, SETEL };
 })();
 if (typeof module !== 'undefined') module.exports = Aturan;
