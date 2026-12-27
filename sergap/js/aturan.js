@@ -19,8 +19,8 @@ const Aturan = (() => {
     { id: 'banteng', nama: 'Banteng', jenis: 'ar', ket: 'Pelan, tapi tiap peluru terasa', luka: 33, jauh: 26, d0: 26, d1: 48, rpm: 470, mag: 24, isi: 2, auto: 1, sebar: 2.5, sb: .14, rv: 1.02, rh: .42, bd: .2, zoom: 1.45, gerak: .96, kep: 1.6 },
     { id: 'tawon', nama: 'Tawon', jenis: 'smg', ket: 'Paling cepat memuntahkan peluru', luka: 17, jauh: 10, d0: 10, d1: 24, rpm: 980, mag: 34, isi: 1.45, auto: 1, sebar: 2.3, sb: .42, rv: .40, rh: .36, bd: .12, zoom: 1.2, gerak: 1.07, kep: 1.4 },
     { id: 'kilat', nama: 'Kilat', jenis: 'smg', ket: 'Stabil waktu berlari dan melompat', luka: 21, jauh: 13, d0: 13, d1: 28, rpm: 760, mag: 28, isi: 1.5, auto: 1, sebar: 1.5, sb: .28, rv: .44, rh: .20, bd: .13, zoom: 1.25, gerak: 1.06, kep: 1.45, lincah: 1 },
-    { id: 'gledek', nama: 'Gledek', jenis: 'sg', ket: 'Sekali dor dari dekat, selesai', luka: 19, jauh: 6, d0: 7, d1: 20, rpm: 78, mag: 6, isi: 2.2, pelet: 9, sebar: 3.2, sb: 2.2, rv: 3.1, rh: .8, bd: .17, zoom: 1.12, gerak: 1.02, kep: 1.25, pompa: 1 },
-    { id: 'badak', nama: 'Badak', jenis: 'sg', ket: 'Rentetan pelet, tahan tombolnya', luka: 12, jauh: 4, d0: 7, d1: 18, rpm: 235, mag: 9, isi: 2.4, auto: 1, pelet: 8, sebar: 4.3, sb: 3.4, rv: 1.9, rh: .8, bd: .19, zoom: 1.12, gerak: .98, kep: 1.2 },
+    { id: 'gledek', nama: 'Gledek', jenis: 'sg', ket: 'Sekali dor dari dekat, selesai', luka: 19, jauh: 6, d0: 7, d1: 20, rpm: 78, mag: 6, isi: 2.2, pelet: 9, sebar: 3.2, sb: 2.2, rv: 8.4, rh: 1.6, pelan: 5, bd: .17, zoom: 1.12, gerak: 1.02, kep: 1.25, pompa: 1 },
+    { id: 'badak', nama: 'Badak', jenis: 'sg', ket: 'Rentetan pelet, tahan tombolnya', luka: 12, jauh: 4, d0: 7, d1: 18, rpm: 235, mag: 9, isi: 2.4, auto: 1, pelet: 8, sebar: 4.3, sb: 3.4, rv: 3.7, rh: 1.2, pelan: 5.5, bd: .19, zoom: 1.12, gerak: .98, kep: 1.2 },
     { id: 'elang', nama: 'Elang', jenis: 'sn', ket: 'Satu di dada atau kepala, tumbang', luka: 100, jauh: 100, d0: 60, d1: 80, rpm: 52, mag: 5, isi: 2.5, sebar: 6, sb: 0, rv: 3.4, rh: .5, bd: .24, zoom: 3.6, gerak: .95, kep: 2, kaki: .72, teropong: 1, pompa: 1 },
     { id: 'walet', nama: 'Walet', jenis: 'dm', ket: 'Penembak jitu cepat, dua peluru', luka: 52, jauh: 46, d0: 30, d1: 60, rpm: 265, mag: 12, isi: 2, sebar: 3.2, sb: .04, rv: 1.45, rh: .4, bd: .2, zoom: 2.2, gerak: .98, kep: 1.95 },
     { id: 'gajah', nama: 'Gajah', jenis: 'lmg', ket: 'Peluru 75, isi ulangnya sabar', luka: 23, jauh: 19, d0: 26, d1: 48, rpm: 620, mag: 75, isi: 3.6, auto: 1, sebar: 3.2, sb: .22, rv: .56, rh: .34, bd: .27, zoom: 1.35, gerak: .88, kep: 1.45 },
@@ -126,13 +126,14 @@ const Aturan = (() => {
       if (p.isiT > 0) { if (p.lepas && p.mag[p.pakai] > 0) p.isiT = 0; else return; }
       while (p.tembakT <= 0 && p.mag[p.pakai] > 0 && (s.auto || p.lepas)) {
         p.lepas = 0; p.tembakT += jeda; p.mag[p.pakai]--; p.kebal = 0; p.jumlah = p.jumlah + 1 & 255; const sb = sebar(p) * RAD, D = [], y = p.yaw + p.ty, q = p.pitch + p.tp; for (let n = 0; n < (s.pelet || 1); n++) { const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * sb; D.push(arah(y + Math.cos(a) * r / Math.max(.3, Math.cos(q)), q + Math.sin(a) * r)); }
-        J.push({ t: 'tembak', w: i, D }); p.mekar = Math.min(3.2, p.mekar + (s.pelet ? .6 : .28 + s.rv * .22)); const n = p.rentet++, tahan = 1 - .32 * p.bidik; if (p.u && p.u.lurus) { if (p.mag[p.pakai] <= 0) p.tembakT = Math.max(p.tembakT, .12); continue; } p.tp += s.rv * RAD * tahan * (.85 + .3 * rnd()) * (n > 8 ? .55 : 1); p.ty += s.rh * RAD * tahan * (Math.sin(n * .9 + i) * .9 + (rnd() - .5) * .8);
+        J.push({ t: 'tembak', w: i, D }); p.mekar = Math.min(3.2, p.mekar + (s.pelet ? .6 : .28 + s.rv * .22)); const n = p.rentet++, tahan = 1 - .32 * p.bidik; if (p.u && p.u.lurus) { if (p.mag[p.pakai] <= 0) p.tembakT = Math.max(p.tembakT, .12); continue; } const na = s.rv * RAD * tahan * (.85 + .3 * rnd()) * (n > 8 ? .55 : 1), sm = s.rh * RAD * tahan * (Math.sin(n * .9 + i) * .9 + (rnd() - .5) * .8); if (s.pelan) { p.dorP = (p.dorP || 0) + na; p.dorY = (p.dorY || 0) + sm; } else { p.tp += na; p.ty += sm; }
         if (p.mag[p.pakai] <= 0) { p.tembakT = Math.max(p.tembakT, .12); break; } }
     }
   }
   const isi = (p, s, J) => { p.isiT = s.isi; p.rentet = 0; J.push({ t: 'isi' }); };
   // Hentakan kembali sendiri. Kalau pemain menarik bidikan turun, tarikannya memakan hentakan dulu (lihat lihat())
-  function pulihBidik(p, dt, tembak) { const e = Math.exp(-dt * (tembak ? 3.2 : 9)); p.ty *= e; p.tp *= e; }
+  // Senjata berat (pelan = laju turunnya): dorongannya mengangkat laras sekitar 0,06 detik, lalu turun lagi hampir setengah detik
+  function pulihBidik(p, dt, tembak) { const e = Math.exp(-dt * (S[p.sen[p.pakai]].pelan || (tembak ? 3.2 : 9))); p.ty *= e; p.tp *= e; if (p.dorP || p.dorY) { const k = 1 - Math.exp(-dt * 38); p.tp += p.dorP * k; p.ty += p.dorY * k; p.dorP *= 1 - k; p.dorY *= 1 - k; if (p.dorP < 1e-5) p.dorP = p.dorY = 0; } }
   function lihat(p, dy, dp) { if (dp < 0 && p.tp > 0) { const a = Math.min(p.tp, -dp); p.tp -= a; dp += a; } if (dy * p.ty < 0) { const a = Math.min(Math.abs(p.ty), Math.abs(dy)); p.ty -= Math.sign(p.ty) * a; dy -= Math.sign(dy) * a; } p.yaw += dy; if (p.yaw > Math.PI) p.yaw -= 2 * Math.PI; if (p.yaw < -Math.PI) p.yaw += 2 * Math.PI; p.pitch = jepit(p.pitch + dp, -1.5, 1.5); }
   function lukaPeluru(w, d, bag) { const s = S[w], u = jepit((d - s.d0) / (s.d1 - s.d0), 0, 1); return (s.luka + (s.jauh - s.luka) * u) * (bag === 2 ? s.kep : bag === 0 ? s.kaki || .85 : 1); }
 
