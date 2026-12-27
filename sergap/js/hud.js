@@ -60,8 +60,8 @@ const Hud = (() => {
     const u = p.isiT > 0 ? 1 - p.isiT / s.isi : -1; slot([p.sen, p.pakai, p.mag], M.orang[M.aku].gaya.pedang); pilihan(p); const I = q('isian'); kelas(I, 'ada', u >= 0); if (u >= 0) { gaya(I.lastChild.firstChild, 'transform', `scaleX(${u.toFixed(2)})`); teks(I.firstChild, 'ISI ULANG'); }
     // kabel: lingkaran sisa jeda di tombolnya
     const k = Math.max(0, p.kaitCd / K.kaitJeda), kk = p.kait.st ? 1 : Math.min(1, k), kd = Math.round(kk * 40) / 40; for (const e of [q('b-kait'), q('l-kait')]) if (e._c !== kd) { e._c = kd; e.style.setProperty('--sisa', kd); e.classList.toggle('siap', kd === 0); }
-    // tombol luncur: gambarnya jongkok waktu diam atau jalan, meluncur waktu lari, dan menyala selama meluncur atau jongkok. Luncuran yang disambung = padam sekejap lalu menyala lagi
-    { const b = q('b-luncur'), l = p.luncur > 0, j = !l && !!p.jongkok, r = l || !j && p.lari > .5 ? 'luncur' : 'jongkok'; if (p.luncur > (b._l || 0) + .05 && b._l > 0) b._p = .14; b._l = p.luncur; b._p = Math.max(0, (b._p || 0) - dt); kelas(b, 'nyala', p.hidup && (l && !b._p || j)); if (b._r !== r) { b._r = r; b.querySelector('use').setAttribute('href', '#i-' + r); } }
+    // tombol luncur: gambarnya jongkok waktu diam atau jalan, meluncur waktu lari, dan menyala selama meluncur atau jongkok
+    { const b = q('b-luncur'), l = p.luncur > 0, j = !l && !!p.jongkok, r = l || !j && p.lari > .5 ? 'luncur' : 'jongkok'; kelas(b, 'nyala', p.hidup && (l || j)); if (b._r !== r) { b._r = r; b.querySelector('use').setAttribute('href', '#i-' + r); } }
     if (kartuT && M.t > kartuT) { kartuT = 0; q('kartu').className = ''; }
     teks(qs('#waktu'), `Duluan ${M.target}  ·  ${mmss(Math.max(0, M.t))}`); if (M.mode === 'net') { const g = Net.ping; if (!q('ping')._t0 || performance.now() - q('ping')._t0 > 700) { q('ping')._t0 = performance.now(); teks(qs('#ping i'), g ? g + ' ms' : ''); q('ping').className = g > 180 ? 'buruk' : g > 100 ? 'sedang' : ''; const hening = !M.host && Net.quiet() > 1.4 && !M.akhir; q('sinyal').hidden = !hening; } } if (Grafis.D.lihat) teks(qs('#fps'), Math.round(Grafis.L.fps) + ' fps');
   }
