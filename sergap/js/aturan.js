@@ -4,7 +4,7 @@ const Aturan = (() => {
   const K = { badan: 1.0,
     g: 21, r: .35, tinggi: 1.8, rendah: 1.05, mata: 1.62, mataRendah: .88, langkah: .5,
     lari: 7.6, jalan: 4.6, jongkok: 2.9, percepat: 85, rem: 60, udara: 30, lompat: 7.9, panjat: 1.4,
-    luncur: 12.6, luncurLama: .72, luncurJeda: .35, luncurRem: 6.5,
+    luncur: 12.6, luncurLama: .72, luncurSambung: .2, luncurRem: 6.5,
     dinding: 1.15, dindingLaju: 8.8, dindingTolak: 6.8,
     kait: 36, kaitTerbang: 120, kaitTarik: 25, kaitJeda: 2, kaitLama: 1.9, maks: 27,
     nyawa: 100, pulihTunggu: 3.6, pulih: 30, bonusKill: 40, bangun: 2.5, kebal: 1.3,
@@ -53,7 +53,7 @@ const Aturan = (() => {
   }
   function tegak(p, W, d, h) { const B = W.B; p.y += d; for (let n = 0; n < 4; n++) { const i = bentur(W, p.x, p.y, p.z, h); if (i < 0) return; if (d <= 0) { const a = puncak(B, i, p.x, p.z); if (!p.darat) p.jatuh = -p.vy; p.y = a + E; p.vy = 0; p.darat = 1; } else { p.y = B[i + 1] - h - E; if (p.vy > 0) p.vy = 0; return; } } }
 
-  const orang = (o = {}) => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, ty: 0, tp: 0, hp: K.nyawa, hidup: 1, nyawa: 0, kebal: 0, lukaT: 9, matiT: 0, darat: 0, lekat: 0, undak: 0, h: K.tinggi, luncur: 0, luncurCd: 0, sisaD: K.dinding, din: null, dinCd: 0, bibir: 0, kena: [0, 0], tabrak: 0, jatuh: 0, minta: 0,
+  const orang = (o = {}) => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, ty: 0, tp: 0, hp: K.nyawa, hidup: 1, nyawa: 0, kebal: 0, lukaT: 9, matiT: 0, darat: 0, lekat: 0, undak: 0, h: K.tinggi, luncur: 0, mauLuncur: 0, sisaD: K.dinding, din: null, dinCd: 0, bibir: 0, kena: [0, 0], tabrak: 0, jatuh: 0, minta: 0,
     kait: { st: 0, x: 0, y: 0, z: 0, t: 0, j: -1, L: 0, macet: 0 }, kaitCd: 0, pakai: 0, sen: [0, 9], mag: [0, 0], tembakT: 0, isiT: 0, gantiT: 0, bidik: 0, mekar: 0, rentet: 0, tb: -1, tbKe: 0, tbKilat: 0, tbSudah: 0, jumlah: 0, lepas: 1, skor: 0, mati: 0, ...o });
   function hidupkan(p, t) { Object.assign(p, { x: t[0], y: t[1] + .02, z: t[2], yaw: t[3] || 0, pitch: 0, ty: 0, tp: 0, vx: 0, vy: 0, vz: 0, hp: K.nyawa, hidup: 1, nyawa: p.nyawa + 1 & 255, kebal: K.kebal, lukaT: 9, matiT: 0, darat: 1, lekat: 0, undak: 0, h: K.tinggi, luncur: 0, jongkok: 0, lari: 0, din: null, kaitCd: 0, tembakT: 0, isiT: 0, gantiT: 0, bidik: 0, mekar: 0, rentet: 0, tb: -1, pakai: 0 }); p.kait.st = 0; p.mag = p.sen.map(i => S[i].mag); return p; }
 
@@ -71,7 +71,7 @@ const Aturan = (() => {
 
   // I = { mx, mz: arah jalan di dunia (panjang 0..1), lompat, luncur, kait, pedang, isi, ganti: sekali tekan; tembak, bidik: ditahan }
   function gerak(p, I, dt, W, J, O, aku) {
-    const mag = Math.min(1, Math.hypot(I.mx, I.mz)), s = S[p.sen[p.pakai]], k = p.kait; p.undak *= Math.exp(-14 * dt); p.luncurCd -= dt; p.kaitCd -= dt; p.dinCd -= dt; p.minta -= dt; p.kena[0] = p.kena[1] = 0; p.bibir = 0; p.tabrak = 0; p.jatuh = 0; if (I.lompat) p.minta = .13;
+    const mag = Math.min(1, Math.hypot(I.mx, I.mz)), s = S[p.sen[p.pakai]], k = p.kait; p.undak *= Math.exp(-14 * dt); p.kaitCd -= dt; p.dinCd -= dt; p.minta -= dt; p.kena[0] = p.kena[1] = 0; p.bibir = 0; p.tabrak = 0; p.jatuh = 0; if (I.lompat) p.minta = .13;
     const U = p.u; if (U && U.terbang) { terbang(p, I, dt, W); return; } const cepat = (U ? U.laju : 1) * K.lari * (1 + (s.gerak - 1) * (1 - .3 * p.bidik)) * (1 - .36 * p.bidik) * (p.tb >= 0 ? 1.08 : 1), wx = mag > .01 ? I.mx / Math.hypot(I.mx, I.mz) : 0, wz = mag > .01 ? I.mz / Math.hypot(I.mx, I.mz) : 0; let laju = Math.hypot(p.vx, p.vz);
     // Berlari hanya kalau arahnya ke depan (setengah lingkaran atas joystick). Tepat ke samping dan ke belakang = jalan. Peralihannya dihaluskan sepanjang 10 derajat pertama
     const depan = wx * Math.sin(p.yaw) - wz * Math.cos(p.yaw); p.lari = mag > .2 ? jepit((depan - .017) / .16, 0, 1) : 0; const rendah = p.h < 1.4 && !(p.luncur > 0), langkahnya = cepat * (rendah ? K.jongkok : K.jalan + (K.lari0 - K.jalan) * p.lari) / K.lari0;
@@ -83,11 +83,15 @@ const Aturan = (() => {
       if (d < (k.j >= 0 ? 2.1 : 1.5) || k.macet > .1 || k.t > K.kaitLama) lepasKait(p, J, false); else if (p.minta > 0) { p.minta = 0; lepasKait(p, J, true); J.push({ t: 'lompat' }); }
     }
     // luncur
-    // Meluncur hanya dari lari (atau masih melesat habis kabel). Selain itu tombolnya = jongkok, tekan lagi atau lompat = berdiri. Bot tidak pernah jongkok sendiri
-    if (I.luncur && p.luncurCd <= 0 && k.st !== 2) p.mauLuncur = .28; p.mauLuncur = (p.mauLuncur || 0) - dt; if (k.st === 2 || p.minta > 0) p.jongkok = 0;
-    if (p.mauLuncur > 0 && p.darat && !p.luncur && !(mag > .2 && !rendah && (p.lari > .5 && laju > 5 || laju > K.lari + 2))) { p.mauLuncur = 0; if (!I.bot) { p.jongkok = p.jongkok ? 0 : 1; J.push({ t: 'jongkok' }); } }
-    if (p.mauLuncur > 0 && p.darat && !p.luncur) { const v = Math.max(laju, K.luncur) * (laju > K.luncur ? 1.02 : 1); p.vx = wx * v; p.vz = wz * v; p.luncur = K.luncurLama; p.mauLuncur = 0; J.push({ t: 'luncur' }); }
-    if (p.luncur > 0) { p.luncur -= dt; if (p.luncur <= 0 || laju < 4 && p.luncur < K.luncurLama - .1) p.luncur = 0; if (!p.luncur) p.luncurCd = K.luncurJeda; }
+    // Meluncur selama joystick ke depan (atau masih melesat habis kabel), tanpa jeda: boleh ditekan lagi di tengah luncuran, dan tekanan waktu melayang disimpan sampai mendarat.
+    // Selain itu tombolnya = jongkok, tekan lagi atau lompat = berdiri. Bot tidak pernah jongkok dan tidak menyambung luncurannya
+    if (k.st === 2) p.mauLuncur = 0; else if (I.luncur) p.mauLuncur = .28; else if (p.darat) p.mauLuncur -= dt; if (k.st === 2 || p.minta > 0) p.jongkok = 0;
+    if (p.mauLuncur > 0 && p.darat) {
+      const bisa = mag > .2 && (p.lari > .5 || laju > K.lari + 2);
+      if (bisa && (!p.luncur || !I.bot && p.luncur < K.luncurLama - K.luncurSambung)) { const v = Math.max(laju, K.luncur) * (laju > K.luncur ? 1.02 : 1); p.vx = wx * v; p.vz = wz * v; laju = v; p.luncur = K.luncurLama; p.mauLuncur = 0; p.jongkok = 0; J.push({ t: 'luncur' }); }
+      else if (!bisa && !p.luncur) { p.mauLuncur = 0; if (!I.bot) { p.jongkok = p.jongkok ? 0 : 1; J.push({ t: 'jongkok' }); } }
+    }
+    if (p.luncur > 0) { p.luncur -= dt; if (p.luncur <= 0 || laju < 4 && p.luncur < K.luncurLama - .1) p.luncur = 0; }
     const mau = p.luncur > 0 || p.jongkok ? K.rendah : K.tinggi; if (mau < p.h) p.h = mau; else if (mau > p.h && muat(W, p.x, p.y, p.z, mau)) p.h = mau;
     // lari dan melayang
     if (k.st !== 2) {
@@ -100,7 +104,7 @@ const Aturan = (() => {
     if (p.din) { const [nx, nz] = p.din, ke = nx ? Math.sign(p.vz) : Math.sign(p.vx); if (!p.dinLama) J.push({ t: 'dinding' }); p.sisaD -= dt; const v = Math.max(K.dindingLaju, Math.min(15, Math.abs(nx ? p.vz : p.vx))); if (nx) { p.vz = ke * v; p.vx = -nx * 1.2; } else { p.vx = ke * v; p.vz = -nz * 1.2; } p.vy += ((p.sisaD > .35 ? .5 : -2.2) - p.vy) * (1 - Math.exp(-11 * dt)); } p.dinLama = !!p.din;
     // lompat, dari tanah atau dari dinding
     if (p.minta > 0) {
-      if (p.darat || p.lekat > 0) { p.vy = K.lompat * (U ? U.lompat : 1); p.darat = 0; p.lekat = 0; p.minta = 0; if (p.luncur > 0) { p.luncur = 0; p.luncurCd = .15; const v = Math.hypot(p.vx, p.vz); if (v > 6 && v < 15) { p.vx *= 1.06; p.vz *= 1.06; } } J.push({ t: 'lompat' }); }
+      if (p.darat || p.lekat > 0) { p.vy = K.lompat * (U ? U.lompat : 1); p.darat = 0; p.lekat = 0; p.minta = 0; if (p.luncur > 0) { p.luncur = 0; const v = Math.hypot(p.vx, p.vz); if (v > 6 && v < 15) { p.vx *= 1.06; p.vz *= 1.06; } } J.push({ t: 'lompat' }); }
       else if (p.din) { p.vx += p.din[0] * K.dindingTolak; p.vz += p.din[1] * K.dindingTolak; p.vy = K.lompat * .98; p.sisaD = Math.min(p.sisaD, K.dinding * .6); p.dinCd = .24; p.minta = 0; p.din = null; J.push({ t: 'lompat', d: 1 }); }
     }
     if (!p.darat && !p.din && k.st !== 2) p.vy -= K.g * dt * (p.vy < 0 ? 1.12 : 1); laju = Math.hypot(p.vx, p.vz); if (laju > K.maks) { p.vx *= K.maks / laju; p.vz *= K.maks / laju; } if (!p.darat && laju > 13 && k.st !== 2) { const e = Math.exp(-dt * .55); p.vx *= e; p.vz *= e; } p.vy = jepit(p.vy, -28, 22);
