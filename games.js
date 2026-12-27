@@ -1,5 +1,5 @@
 // Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman.
-// save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas dan butuh latar.webp.
+// save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas.
 const GAMES = [
   { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Tiga belas hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Bot dan online', online: true },
   { dir: 'sergap', save: 'sergap', name: 'Sergap', jenis: 'FPS arena', line: 'Bidik, tembakkan kabel, melesat ke atap, lalu tebas dari belakang. Yang pertama mencapai target menang.', info: 'Bot dan online', online: true },

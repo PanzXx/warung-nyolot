@@ -16,7 +16,7 @@ const Gaya = (() => {
     { id: 'emas', nama: 'Emas Kawin', pola: 11, css: 'linear-gradient(120deg,#99590f,#f2c14e 40%,#fff0b8 50%,#d99a26 60%,#8a4f0c)', butuh: ['kill', 500, 'Kumpulkan 500 kill'] }
   ];
   const PEDANG = [
-    { id: 'golok', nama: 'Golok' }, { id: 'pedang', nama: 'Pedang Panjang' }, { id: 'keris', nama: 'Keris', butuh: ['tebas', 15, '15 kill pakai pedang'] }, { id: 'celurit', nama: 'Celurit', butuh: ['menang', 5, 'Menang 5 kali'] },
+    { id: 'pisau', nama: 'Pisau' }, { id: 'golok', nama: 'Golok' }, { id: 'pedang', nama: 'Pedang Panjang' }, { id: 'keris', nama: 'Keris', butuh: ['tebas', 15, '15 kill pakai pedang'] }, { id: 'celurit', nama: 'Celurit', butuh: ['menang', 5, 'Menang 5 kali'] },
     { id: 'penggaris', nama: 'Penggaris Besi', butuh: ['mati', 50, 'Tumbang 50 kali'] }, { id: 'sapu', nama: 'Sapu Lidi', butuh: ['mati', 120, 'Tumbang 120 kali'] }
   ];
   const KABEL = [
@@ -27,8 +27,8 @@ const Gaya = (() => {
   const DASAR = { garuda: [[.36, .39, .42], [.88, .36, .18]], banteng: [[.24, .25, .27], [.52, .30, .15]], tawon: [[.95, .72, .18], [.17, .17, .19]], kilat: [[.88, .89, .91], [.18, .44, .80]], gledek: [[.27, .29, .31], [.80, .22, .16]], badak: [[.44, .46, .40], [.20, .21, .22]], elang: [[.16, .44, .48], [.93, .66, .20]], walet: [[.84, .78, .66], [.55, .30, .18]], gajah: [[.24, .32, .50], [.62, .64, .67]], cicak: [[.46, .64, .32], [.18, .19, .20]], macan: [[.70, .71, .74], [.80, .56, .24]], lebah: [[.96, .76, .20], [.16, .16, .18]] };
   const terbuka = (d, s) => !d.butuh || (s[d.butuh[0]] | 0) >= d.butuh[1], syarat = (d, s) => d.butuh ? `${d.butuh[2]} (${Math.min(d.butuh[1], s[d.butuh[0]] | 0)}/${d.butuh[1]})` : '', cari = (A, id) => A.find(d => d.id === id) || A[0];
   // Bawaan yang dikirim ke lawan: { u: senjata utama, cu: coraknya, k: senjata kedua, ck, pedang, kabel }
-  const utama = Aturan.S.filter(s => !s.kedua).map(s => s.id), kedua = Aturan.S.filter(s => s.kedua).map(s => s.id), ada = (A, v, d) => A.includes(v) ? v : d;
-  function sah(g) { g = g && typeof g === 'object' ? g : {}; const c = CORAK.map(d => d.id); return { u: ada(utama, g.u, 'garuda'), cu: ada(c, g.cu, 'polos'), k: ada(kedua, g.k, 'cicak'), ck: ada(c, g.ck, 'polos'), pedang: ada(PEDANG.map(d => d.id), g.pedang, 'golok'), kabel: ada(KABEL.map(d => d.id), g.kabel, 'tambang') }; }
+  const utama = Aturan.S.filter(s => !s.kedua && !s.tajam).map(s => s.id), kedua = Aturan.S.filter(s => s.kedua).map(s => s.id), ada = (A, v, d) => A.includes(v) ? v : d;
+  function sah(g) { g = g && typeof g === 'object' ? g : {}; const c = CORAK.map(d => d.id); return { u: ada(utama, g.u, 'garuda'), cu: ada(c, g.cu, 'polos'), k: ada(kedua, g.k, 'cicak'), ck: ada(c, g.ck, 'polos'), pedang: ada(PEDANG.map(d => d.id), g.pedang, 'pisau'), kabel: ada(KABEL.map(d => d.id), g.kabel, 'tambang') }; }
   const warna = (sen, corak) => { const d = DASAR[sen] || DASAR.garuda, c = cari(CORAK, corak); return c.pola ? [[.6, .6, .6], [.6, .6, .6], c.pola] : [d[0], d[1], 0]; };
   function undi(rnd = Math.random) { const p = A => A[Math.floor(rnd() * A.length)]; return sah({ u: p(utama), cu: p(CORAK).id, k: p(kedua), ck: p(CORAK).id, pedang: p(PEDANG).id, kabel: p(KABEL).id }); }
   const semua = s => [...CORAK, ...PEDANG, ...KABEL].filter(d => d.butuh && terbuka(d, s)).map(d => d.nama);

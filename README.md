@@ -1,6 +1,6 @@
-# Panji Arcade
+# PhoenixArcade
 
-Kumpulan game browser gratis, dimainkan sendirian melawan bot atau bersama teman lewat tautan. Tanpa server sendiri, tanpa proses build, tanpa biaya. Dibuat oleh **Apri Panji**.
+Kumpulan game browser gratis, dimainkan sendirian melawan bot atau bersama teman lewat tautan. Tanpa server sendiri, tanpa proses build, tanpa biaya.
 
 | Game | Jenis | Folder |
 | --- | --- | --- |

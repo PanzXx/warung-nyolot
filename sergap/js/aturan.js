@@ -8,7 +8,8 @@ const Aturan = (() => {
     dinding: 1.15, dindingLaju: 8.8, dindingTolak: 6.8,
     kait: 36, kaitTerbang: 120, kaitTarik: 25, kaitJeda: 2, kaitLama: 1.9, maks: 27,
     nyawa: 100, pulihTunggu: 3.6, pulih: 30, bonusKill: 40, bangun: 2.5, kebal: 1.3,
-    tebasLama: .44, tebasKena: .1, tebasJauh: 2.9, terjang: 6.2, tebasLuka: 60, tebasKilat: 13.5
+    tebasLama: .5, tebasLanjut: .42, tebasKena: .1, tebasJauh: 2.8, terjang: 5.4, tebasLuka: 34, tebasKeras: 68, tebasKilat: 13.5,
+    pukulLama: .34, pukulLanjut: .28, pukulKena: .07, pukulJauh: 2.1, pukulTerjang: 3.2, pukulLuka: 20, pukulKeras: 30
   };
   const SASARAN = n => n <= 2 ? 10 : n === 3 ? 30 : 40;
   // luka dekat dan jauh, d0..d1 = jarak luka menurun, rpm, mag, isi = detik isi ulang, sebar = derajat waktu tidak membidik, sb = waktu membidik,
@@ -25,8 +26,13 @@ const Aturan = (() => {
     { id: 'gajah', nama: 'Gajah', jenis: 'lmg', ket: 'Peluru 75, isi ulangnya sabar', luka: 23, jauh: 19, d0: 26, d1: 48, rpm: 620, mag: 75, isi: 3.6, auto: 1, sebar: 3.2, sb: .22, rv: .56, rh: .34, bd: .27, zoom: 1.35, gerak: .88, kep: 1.45 },
     { id: 'cicak', nama: 'Cicak', jenis: 'ps', kedua: 1, ket: 'Pistol ringan, jarinya yang cepat', luka: 27, jauh: 17, d0: 14, d1: 30, rpm: 430, mag: 14, isi: 1.15, sebar: 1.5, sb: .2, rv: .8, rh: .25, bd: .1, zoom: 1.2, gerak: 1.08, kep: 1.7 },
     { id: 'macan', nama: 'Macan', jenis: 'rv', kedua: 1, ket: 'Revolver, dua peluru cukup', luka: 56, jauh: 38, d0: 16, d1: 36, rpm: 150, mag: 6, isi: 1.8, sebar: 1.9, sb: .06, rv: 2.7, rh: .5, bd: .14, zoom: 1.35, gerak: 1.04, kep: 1.85 },
-    { id: 'lebah', nama: 'Lebah', jenis: 'ap', kedua: 1, ket: 'Pistol otomatis, habis sekejap', luka: 15, jauh: 9, d0: 9, d1: 22, rpm: 1050, mag: 20, isi: 1.3, auto: 1, sebar: 2.7, sb: .7, rv: .5, rh: .5, bd: .1, zoom: 1.15, gerak: 1.07, kep: 1.4 }
+    { id: 'lebah', nama: 'Lebah', jenis: 'ap', kedua: 1, ket: 'Pistol otomatis, habis sekejap', luka: 15, jauh: 9, d0: 9, d1: 22, rpm: 1050, mag: 20, isi: 1.3, auto: 1, sebar: 2.7, sb: .7, rv: .5, rh: .5, bd: .1, zoom: 1.15, gerak: 1.07, kep: 1.4 },
+    // tangan kosong dan bilah: tombol tembak = menyerang, larinya paling ringan
+    { id: 'pisau', nama: 'Pisau', jenis: 'tajam', tajam: 1, ket: 'Lari lebih kencang, tebasannya tiga kali', luka: 0, jauh: 0, d0: 1, d1: 2, rpm: 60, mag: 1, isi: 1, sebar: .6, sb: .6, rv: 0, rh: 0, bd: .2, zoom: 1, gerak: 1.1, kep: 1, lincah: 1 },
+    { id: 'tinju', nama: 'Tinju', jenis: 'tajam', tajam: 1, ket: 'Paling enteng, paling malu-maluin', luka: 0, jauh: 0, d0: 1, d1: 2, rpm: 60, mag: 1, isi: 1, sebar: .6, sb: .6, rv: 0, rh: 0, bd: .2, zoom: 1, gerak: 1.15, kep: 1, lincah: 1 }
   ];
+  // Bawaan tiap pemain, urut slot: 0 senjata utama, 1 pistol, 2 pisau, 3 tinju
+  const bekal = (u, k) => [cari(u), cari(k), S.length - 2, S.length - 1];
   const cari = id => Math.max(0, S.findIndex(s => s.id === id)), jepit = (v, a, b) => v < a ? a : v > b ? b : v, RAD = Math.PI / 180;
   const arah = (yaw, pitch) => { const c = Math.cos(pitch); return [Math.sin(yaw) * c, Math.sin(pitch), -Math.cos(yaw) * c]; };
 
@@ -107,7 +113,8 @@ const Aturan = (() => {
   function senjata(p, I, dt, J, rnd = Math.random) {
     const i = p.sen[p.pakai], s = S[i], jeda = 60 / s.rpm; p.gantiT -= dt; p.mekar *= Math.exp(-dt * 6); if (p.tembakT > 0) p.tembakT -= dt; else p.tembakT = Math.max(p.tembakT - dt, I.tembak ? -.02 : 0);
     if (p.isiT > 0) { p.isiT -= dt; if (p.isiT <= 0) { p.mag[p.pakai] = s.mag; J.push({ t: 'penuh' }); } }
-    if (I.ganti !== undefined && I.ganti !== false && I.ganti !== null) { const ke = I.ganti === true ? 1 - p.pakai : I.ganti; if (ke !== p.pakai && ke < p.sen.length) { p.pakai = ke; p.isiT = 0; p.gantiT = .3; p.tembakT = Math.max(p.tembakT, .3); p.bidik = 0; p.rentet = 0; J.push({ t: 'ganti' }); return; } }
+    if (I.ganti !== undefined && I.ganti !== false && I.ganti !== null) { const ke = I.ganti === true ? p.pakai ? 0 : 1 : I.ganti; if (ke !== p.pakai && ke < p.sen.length) { p.pakai = ke; p.isiT = 0; p.gantiT = .3; p.tembakT = Math.max(p.tembakT, .3); p.bidik = 0; p.rentet = 0; J.push({ t: 'ganti' }); return; } }
+    if (s.tajam) { p.bidik = Math.max(0, p.bidik - dt * 5); p.lepas = I.tembak ? 0 : 1; p.rentet = 0; return; }
     const sibuk = p.gantiT > 0 || p.tb >= 0 && p.tb < K.tebasLama * .8; const mauB = I.bidik && !sibuk && p.isiT <= 0; p.bidik = jepit(p.bidik + (mauB ? dt : -dt * 1.25) / s.bd, 0, 1);
     if (!I.tembak) { p.lepas = 1; p.rentet = Math.max(0, p.rentet - dt * 14); }
     if (I.isi && p.isiT <= 0 && p.mag[p.pakai] < s.mag && !sibuk) isi(p, s, J);
@@ -127,15 +134,17 @@ const Aturan = (() => {
   function lukaPeluru(w, d, bag) { const s = S[w], u = jepit((d - s.d0) / (s.d1 - s.d0), 0, 1); return (s.luka + (s.jauh - s.luka) * u) * (bag === 2 ? s.kep : bag === 0 ? s.kaki || .85 : 1); }
 
   // ---------- pedang ----------
-  // Menebas menerjang ke lawan terdekat di depan. Datang dengan laju tinggi (kabel, luncur, lompat dinding) = tebasan kilat, sekali kena tumbang
+  // Menebas menerjang ke lawan terdekat di depan. Datang dengan laju tinggi (kabel, luncur, lompat dinding) = tebasan kilat, lukanya dobel. Dari belakang juga; keduanya sekaligus = tumbang.
+  // Tombol pedang selalu mengayun bilah, kecuali waktu slot tinju dipegang. Slot pisau dan tinju juga menyerang lewat tombol tembak
   function pedang(p, I, dt, J, W, O, aku) {
-    if (I.pedang && (p.tb < 0 || p.tb > K.tebasLama * .72)) {
-      const v = Math.hypot(p.vx, p.vy * .6, p.vz); p.tb = 0; p.tbNo = (p.tbNo || 0) + 1 & 255; p.tbKe = (p.tbKe + 1) % 3; p.tbKilat = v > K.tebasKilat || p.kait.st === 2 ? 1 : 0; p.tbSudah = 0; p.isiT = 0; p.kebal = 0; const j = terdekat(p, W, O, aku, K.terjang, .72);
-      if (j >= 0) { const o = O[j], dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d > 1.5) { const t = Math.max(v, 17); p.vx = dx / d * t; p.vz = dz / d * t; if (!p.darat || o.y - p.y > .5) p.vy = jepit((o.y - p.y) * 5, -8, 8); if (p.kait.st === 2 && p.kait.j !== j) lepasKait(p, J); } } J.push({ t: 'tebas', n: p.tbKe, kilat: p.tbKilat });
+    const tj = p.pakai === 3, lama = tj ? K.pukulLama : K.tebasLama, mau = I.pedang || I.tembak && S[p.sen[p.pakai]].tajam && p.gantiT <= .12;
+    if (mau && (p.tb < 0 || p.tb > (tj ? K.pukulLanjut : K.tebasLanjut))) {
+      const v = Math.hypot(p.vx, p.vy * .6, p.vz); p.tb = 0; p.tbNo = (p.tbNo || 0) + 1 & 255; p.tbKe = (p.tbKe + 1) % 3; p.tbKilat = !tj && (v > K.tebasKilat || p.kait.st === 2) ? 1 : 0; p.tbSudah = 0; p.isiT = 0; p.kebal = 0; const j = terdekat(p, W, O, aku, tj ? K.pukulTerjang : K.terjang, .72);
+      if (j >= 0) { const o = O[j], dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1; if (d > 1.5) { const t = Math.max(v, tj ? 12 : 16); p.vx = dx / d * t; p.vz = dz / d * t; if (!p.darat || o.y - p.y > .5) p.vy = jepit((o.y - p.y) * 5, -8, 8); if (p.kait.st === 2 && p.kait.j !== j) lepasKait(p, J); } } J.push({ t: 'tebas', n: p.tbKe, kilat: p.tbKilat, tj });
     }
     if (p.tb < 0) return; p.tb += dt;
-    if (!p.tbSudah && p.tb > K.tebasKena && p.tb < .27) { const j = terdekat(p, W, O, aku, K.tebasJauh, .35); if (j >= 0) { p.tbSudah = 1; const o = O[j], f = arah(o.yaw, 0), dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, belakang = (f[0] * dx + f[2] * dz) / d > .55; const kilat = p.tbKilat || Math.hypot(p.vx - (o.vx || 0), p.vz - (o.vz || 0)) > 24; J.push({ t: 'kenaTebas', j, l: kilat || belakang ? 100 : K.tebasLuka, kilat: kilat ? 1 : 0, belakang: belakang ? 1 : 0 }); p.vx *= .35; p.vz *= .35; } }
-    if (p.tb > K.tebasLama) p.tb = -1;
+    if (!p.tbSudah && p.tb > (tj ? K.pukulKena : K.tebasKena) && p.tb < .27) { const j = terdekat(p, W, O, aku, tj ? K.pukulJauh : K.tebasJauh, .35); if (j >= 0) { p.tbSudah = 1; const o = O[j], f = arah(o.yaw, 0), dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1, belakang = (f[0] * dx + f[2] * dz) / d > .55, kilat = !tj && (p.tbKilat || Math.hypot(p.vx - (o.vx || 0), p.vz - (o.vz || 0)) > 24), l = tj ? belakang ? K.pukulKeras : K.pukulLuka : kilat && belakang ? 100 : kilat || belakang ? K.tebasKeras : K.tebasLuka; J.push({ t: 'kenaTebas', j, l, tj, kilat: kilat ? 1 : 0, belakang: belakang ? 1 : 0 }); p.vx *= .35; p.vz *= .35; } }
+    if (p.tb > lama) p.tb = -1;
   }
   function terdekat(p, W, O, aku, jauh, sudut) { if (!O) return -1; const m = mata(p), f = arah(p.yaw + p.ty, p.pitch + p.tp); let b = -1, n = jauh; for (let j = 0; j < O.length; j++) { const o = O[j]; if (j === aku || !o || !o.hidup) continue; const x = o.x - m[0], y = o.y + Math.min(1.2, o.h * .7) - m[1], z = o.z - m[2], d = Math.hypot(x, y, z); if (d > n) continue; if (d > 1.1 && (x * f[0] + y * f[1] + z * f[2]) / d < sudut) continue; if (W.sinar(m[0], m[1], m[2], x / d, y / d, z / d, d)) continue; n = d; b = j; } return b; }
 
@@ -146,12 +155,12 @@ const Aturan = (() => {
   }
   function tembus(W, O, aku, m, d, maks = 120) { const w = W.sinar(m[0], m[1], m[2], d[0], d[1], d[2], maks); let b = w ? w.d : maks, k = null, j = -1; for (let i = 0; i < O.length; i++) { const o = O[i]; if (i === aku || !o || !o.hidup) continue; const q = kenaBadan(o, m[0], m[1], m[2], d[0], d[1], d[2], b); if (q) { b = q.d; k = q; j = i; } } return { d: b, j, bag: k ? k.bag : -1, w: k ? null : w }; }
   // Pedang yang sedang diayun menahan sebagian peluru dari depan
-  function tahanan(p, dari) { if (p.tb < 0 || p.tb > .3) return 1; const f = arah(p.yaw, 0), x = dari.x - p.x, z = dari.z - p.z, d = Math.hypot(x, z) || 1; return (f[0] * x + f[2] * z) / d > .5 ? .4 : 1; }
+  function tahanan(p, dari) { if (p.tb < 0 || p.tb > .3 || p.pakai === 3) return 1; const f = arah(p.yaw, 0), x = dari.x - p.x, z = dari.z - p.z, d = Math.hypot(x, z) || 1; return (f[0] * x + f[2] * z) / d > .5 ? .4 : 1; }
   function waktu(p, dt) { p.kebal -= dt; p.lukaT += dt; if (p.hidup && p.lukaT > K.pulihTunggu && p.hp < K.nyawa) p.hp = Math.min(K.nyawa, p.hp + K.pulih * dt); }
   // Satu langkah lengkap, dipecah supaya laju tinggi tidak menembus dinding
   function langkah(p, I, dt, W, J, O, aku, rnd) { waktu(p, dt); if (!p.hidup) return; const n = Math.max(1, Math.ceil(dt / .0085)), h = dt / n; pedang(p, I, dt, J, W, O, aku); let q = I; for (let k = 0; k < n; k++) { gerak(p, q, h, W, J, O, aku); if (k === 0 && n > 1) q = { ...I, lompat: false, luncur: false, kait: false }; } senjata(p, I, dt, J, rnd); pulihBidik(p, dt, I.tembak && p.isiT <= 0); }
   // Tempat muncul: jauh dari semua lawan dan tidak kelihatan mereka
   function tempat(W, O, aku, rnd = Math.random) { let b = W.muncul[0], n = -1e9; for (const t of W.muncul) { let v = rnd() * 5, dekat = 99; for (let j = 0; j < O.length; j++) { const o = O[j]; if (j === aku || !o || !o.hidup) continue; const x = t[0] - o.x, y = t[1] + 1.5 - o.y - 1.5, z = t[2] - o.z, d = Math.hypot(x, y, z) || 1; dekat = Math.min(dekat, d); if (!W.sinar(o.x, o.y + 1.5, o.z, x / d, y / d, z / d, d)) v -= 14; } v += Math.min(dekat, 26); if (v > n) { n = v; b = t; } } return b; }
-  return { K, S, SASARAN, RAD, cari, jepit, arah, mata, orang, hidupkan, langkah, lihat, sebar, tembus, kenaBadan, lukaPeluru, bidikKait, tahanan, tempat, muat, puncak, terdekat, lepasKait };
+  return { K, S, SASARAN, RAD, cari, bekal, jepit, arah, mata, orang, hidupkan, langkah, lihat, sebar, tembus, kenaBadan, lukaPeluru, bidikKait, tahanan, tempat, muat, puncak, terdekat, lepasKait };
 })();
 if (typeof module !== 'undefined') module.exports = Aturan;

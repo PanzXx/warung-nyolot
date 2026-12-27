@@ -1,11 +1,11 @@
-// Isi dan perilaku halaman depan: game yang ditonjolkan, daftar game, tiga halaman (Game, Teman, Profil), dan kaca. Isi Teman dan Profil dari profil.js.
+// Isi dan perilaku halaman depan: game yang ditonjolkan, daftar game, empat halaman (Game, Teman, Profil, Tentang), dan kaca. Isi Teman dan Profil dari profil.js.
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = s => [...document.querySelectorAll(s)], akar = document.documentElement, buat = (t, c, teks) => { const e = document.createElement(t); if (c) e.className = c; if (teks) e.textContent = teks; return e; }, gambar = (src, c, l, t) => { const i = buat('img', c); i.alt = ''; i.width = l; i.height = t; i.decoding = 'async'; i.src = src; return i; };
   const V = '?v=5', hidup = !akar.matches('.android,.ringan') && !matchMedia('(prefers-reduced-motion:reduce)').matches; // sampul bergerak (cover.svg) hanya di perangkat yang kuat, selain itu cover.webp yang diam
 
   // ---------- daftar game ----------
-  const [utama, ...lain] = GAMES, U = $('#unggulan'), kabur = buat('span', 'kabur'), isi = buat('div', 'isi'), seni = gambar(utama.dir + (hidup ? '/cover.svg' : '/cover.webp') + V, 'seni', 960, 540); kabur.style.backgroundImage = `url(${utama.dir}/latar.webp${V})`; seni.fetchPriority = 'high'; U.href = utama.dir + '/';
-  isi.append(buat('small', '', 'Terbaru'), buat('h2', '', utama.name), buat('p', '', utama.line), buat('span', 'mulai', 'Main')); U.append(kabur, seni, isi);
+  const [utama, ...lain] = GAMES, U = $('#unggulan'), isi = buat('div', 'isi'), seni = gambar(utama.dir + (hidup ? '/cover.svg' : '/cover.webp') + V, 'seni', 960, 540); U.href = utama.dir + '/';
+  isi.append(buat('small', '', 'Terbaru'), buat('h2', '', utama.name), buat('p', '', utama.line), buat('span', 'mulai', 'Main')); U.append(seni, isi);
   for (const g of lain) {
     const li = buat('li'), a = buat('a'), gbr = buat('span', 'gbr'), app = buat('span', 'app'), t = buat('span'), im = gambar(`${g.dir}/cover.webp${V}`, '', 960, 540), ik = gambar(`${g.dir}/ikon.svg${V}`, 'ikon', 54, 54); im.loading = ik.loading = 'lazy';
     a.href = g.dir + '/'; gbr.append(im); t.append(buat('h3', '', g.name), buat('small', '', `${g.jenis}, ${g.info.toLowerCase()}`)); app.append(ik, t, buat('span', 'mulai', 'Main')); a.append(gbr, app, buat('p', '', g.line)); li.append(a); $('#games').append(li);
@@ -13,16 +13,23 @@
   }
   try { const m = JSON.parse(localStorage.getItem('warung-akun')); if (m && typeof m.name === 'string') $('#akunbtn').textContent = m.name; } catch { /* belum punya akun */ }
 
-  // ---------- halaman: #game, #teman, #profil, #laporan ----------
-  const HAL = ['game', 'teman', 'profil', 'laporan'], letak = {}; let kini = '';
+  // ---------- halaman: #game, #teman, #profil, #tentang, #laporan ----------
+  const HAL = ['game', 'teman', 'profil', 'tentang', 'laporan'], letak = {}; let kini = '';
   function buka() {
     const h = HAL.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'game'; if (h === kini) return; if (kini) { letak[kini] = scrollY; document.body.classList.add('pindah'); } kini = h;
     for (const s of $$('[data-hal]')) s.hidden = s.dataset.hal !== h; const t = h === 'laporan' ? 'profil' : h; $$('#tab a').forEach((a, i) => { const v = a.hash === '#' + t; if (v) { a.setAttribute('aria-current', 'page'); $('#tab').style.setProperty('--n', i); } else a.removeAttribute('aria-current'); });
     scrollTo(0, h === 'game' ? letak.game || 0 : 0); dispatchEvent(new CustomEvent('hal', { detail: h }));
   }
   history.scrollRestoration = 'manual'; addEventListener('hashchange', buka); buka(); window.Hal = { get kini() { return kini; } };
-  // Kaca ikut gelap selama ada di atas gambar yang ditonjolkan. Di HP bilah atasnya menempel di gambar itu, dan bilah tabnya di bawah
-  const lebar = matchMedia('(min-width:700px)'); function warna() { const atas = kini === 'game' && (!lebar.matches || scrollY < U.offsetHeight - 40); $('header').classList.toggle('gelap', atas); $('#tab').classList.toggle('gelap', atas && lebar.matches); }
+  // Phoenix: panggungnya pindah ke halaman yang sedang dibuka. Dimulai sesudah halaman tampil supaya tidak menahan muatnya
+  const PG = { game: $('#hero'), tentang: $('#tentang-pg') }, burung = () => Phoenix.pindah(PG[kini] || null); addEventListener('hal', burung); burung(); addEventListener('load', () => setTimeout(() => Phoenix.mulai(), 120));
+  const titikDi = (pg, e) => { const r = pg.getBoundingClientRect(), b = e.currentTarget.getBoundingClientRect(), x = e.detail ? e.clientX : b.x + b.width / 2, y = e.detail ? e.clientY : b.y + b.height / 2; Phoenix.kobar((x - r.x) / r.width, 1 - (y - r.y) / r.height); };
+  // Tentang: phoenix berkobar dan guritanya melompat. Disentuh, atau sendiri tiap tujuh detik
+  const gurita = $('#gurita'), lompat = () => { gurita.classList.remove('lompat'); void gurita.offsetWidth; gurita.classList.add('lompat'); }; gurita.addEventListener('animationend', e => { if (e.animationName === 'lompat') gurita.classList.remove('lompat'); });
+  PG.game.addEventListener('click', e => titikDi(PG.game, e)); $('#sentuhburung').addEventListener('click', e => { titikDi(PG.tentang, e); lompat(); }); gurita.addEventListener('click', e => { titikDi(PG.tentang, e); lompat(); });
+  let giliran = 0; addEventListener('hal', () => { clearInterval(giliran); if (kini === 'tentang') { setTimeout(lompat, 900); giliran = setInterval(() => { if (document.hidden) return; Phoenix.kobar(.5, .6); setTimeout(lompat, 260); }, 7000); } }); if (kini === 'tentang') dispatchEvent(new CustomEvent('hal', { detail: kini }));
+  // Selama phoenix terlihat, bilah atas cukup logonya
+  function warna() { const atas = kini === 'game' && (innerWidth < 700 || scrollY < PG.game.offsetHeight - 90); $('header').classList.toggle('atas', atas); }
   for (const e of ['scroll', 'resize', 'hal']) addEventListener(e, warna, { passive: true }); warna();
   $('#tab').addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.hash === '#' + kini) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); } });
 

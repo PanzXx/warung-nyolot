@@ -2,7 +2,8 @@
 // Auto = tebak dari perangkat, lalu menjaga fps: resolusi dulu yang diturunkan, baru tingkat gambarnya.
 const Grafis = (() => {
   const KUNCI = 'sergap-setelan', NAMA = { auto: 'Auto', 0: 'Rendah', 1: 'Sedang', 2: 'Tinggi' }, hp = matchMedia('(pointer:coarse)').matches;
-  const D = { mode: 'auto', tk: -1, skala: 0, fps: 0, lihat: 0, peka: 100, bidik: 100, teropong: 100, gyro: 0, pekaGyro: 100, gyroKapan: 'selalu', bantu: 1, otomatis: 0, kiri: 0, besar: 'sedang', bayang: 70, fov: 74, guncang: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 100, getar: 1, balik: 0, tahan: hp ? 0 : 1 };
+  const D = { mode: 'auto', tk: -1, skala: 0, fps: 0, lihat: 0, peka: 100, bidik: 100, teropong: 100, gyro: 0, pekaGyro: 100, gyroKapan: 'selalu', bantu: 1, otomatis: 0, kiri: 0, besar: 'sedang', bayang: 70, fov: 74, guncang: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 100, getar: 1, balik: 0, tahan: hp ? 0 : 1,
+    tahanT: hp ? 0 : 1, lepasT: 0, tembakBidik: 0, isiOto: 1, stikTetap: 0, usap: 1, pekaY: 100, pekaTembak: 100, goyang: matchMedia('(prefers-reduced-motion:reduce)').matches ? 40 : 100, bidikan: 'silang', warnaB: 'putih', angka: 1, hpAngka: 0, tata: '{}' }, AWAL = { ...D };
   try { const d = JSON.parse(localStorage.getItem(KUNCI) || '{}'); for (const k in D) if (typeof d[k] === typeof D[k]) D[k] = d[k]; if (!(D.mode in NAMA)) D.mode = 'auto'; D.peka = Math.min(300, Math.max(20, D.peka)); D.fov = Math.min(90, Math.max(60, D.fov)); } catch { /* mode privat */ }
   const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(D)); } catch { /* abaikan */ } };
   function tebak(gl) {
@@ -19,5 +20,5 @@ const Grafis = (() => {
     if (L.fps < s * .88) { L.baik = 0; if (++L.buruk >= (L.fps < s * .65 ? 1 : 2)) { L.buruk = 0; L.diam = 1; if (L.lapang > .62) L.lapang = Math.max(.6, L.lapang * (L.fps < s * .65 ? .78 : .88)); else if (D.tk > 0) { D.tk--; L.lapang = .85; simpan(); return true; } else if (L.lapang > .5) L.lapang = .5; } return false; }
     L.buruk = 0; if (L.fps < s * .95) { L.baik = 0; return false; } L.baik += w; if (L.baik > L.sabar && L.lapang < 1) { L.lalu = L.lapang; L.lapang = Math.min(1, L.lapang / .88); L.coba = 4; L.baik = 0; L.diam = 1; } return false;
   }
-  return { D, L, NAMA, hp, simpan, mulai, nilai, tk, skala, tingkat: () => NAMA[tk()], ulang() { L.lapang = 1; L.diam = 2; L.sabar = 8; if (D.mode === 'auto' && gl0) D.tk = tebak(gl0); } };
+  return { D, AWAL, L, NAMA, hp, simpan, mulai, nilai, tk, skala, tingkat: () => NAMA[tk()], ulang() { L.lapang = 1; L.diam = 2; L.sabar = 8; if (D.mode === 'auto' && gl0) D.tk = tebak(gl0); } };
 })();
