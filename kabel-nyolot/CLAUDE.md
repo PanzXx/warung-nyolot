@@ -50,7 +50,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Pemain sendiri bergerak saat itu juga. Lawan dihitung maju selama paketnya di jalan, lalu selisihnya dihaluskan. Karena lajunya tetap dan sisa jaraknya ikut dikirim, tebakannya hampir selalu tepat (selisih tengah 0 titik).
 - **Yang menyerang yang menentukan kena, yang kena yang menentukan darah dan kematiannya**, pembuat room yang menentukan pemenang (`habis`).
 - Luka yang belum diakui lawan disimpan di `M.tunda` supaya darahnya tidak naik turun.
-- Server STUN dan perantara (TURN) ada di `../relay.js`, dipakai semua game PeerJS. Browser mencoba jalan langsung dulu, perantara hanya kalau gagal. Jatahnya 500 MB per bulan (Metered, tanpa tagihan); kalau habis, kembali hanya jalan langsung dan pesan gagalnya menyuruh ganti jaringan. Mengetes tanpa jalan langsung: `?relay=1` di localhost.
+- Server STUN dan perantara (TURN) ada di `../relay.js`, dipakai semua game PeerJS. Browser mencoba jalan langsung dulu, perantara hanya kalau gagal. Jatahnya 500 MB per bulan (Metered, tanpa tagihan); kalau habis, kembali hanya jalan langsung dan pesan gagalnya menyuruh ganti jaringan. Mengetes tanpa jalan langsung: `?relay=1` di localhost. Mabar tanpa internet (scan QR) ada di `../lokal.js`.
 - Halaman yang dimuat ulang memulai nomor paket dari awal, karena itu `hello` mengosongkan `M.urut`.
 - Kalau fisika atau isi paket berubah, naikkan `PREFIX` di `js/net.js` (sekarang v15) supaya versi lama tidak bertemu versi baru.
 

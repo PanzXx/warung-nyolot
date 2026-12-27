@@ -36,10 +36,10 @@ const Net = (() => {
     cb.onConnect();
   }
   // Dimuat hanya waktu mau main online, supaya lawan bot tidak ikut menunggu
-  let minta = null, giliran = 0; const muatPeer = () => typeof Peer !== 'undefined' ? Promise.resolve() : minta ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = () => { minta = null; s.remove(); no(); }; document.head.append(s); });
+  let minta = null, giliran = 0; const muatPeer = () => typeof Peer !== 'undefined' || Lokal.mau ? Promise.resolve() : minta ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = () => { minta = null; s.remove(); no(); }; document.head.append(s); });
   async function open(id, cb, ready) {
     close(); const g = giliran; try { await muatPeer(); } catch { if (g === giliran) cb.onError('Komponen online gagal dimuat. Cek internetmu lalu coba lagi.'); return; } if (g !== giliran) return;
-    const p = peer = id ? new Peer(id, { config: ES }) : new Peer({ config: ES }); let opened = false;
+    const p = peer = Lokal.peer(id, { config: ES }); let opened = false;
     p.on('open', () => { if (peer === p && !opened) { opened = true; ready(p); } });
     p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
     p.on('error', e => { if (peer !== p) return; if (e.type === 'unavailable-id' && cb.onTaken) { cb.onTaken(); return; } if (e.type === 'peer-unavailable' && cb.onMissing && cb.onMissing()) return; if (beat) return; /* sudah pernah tersambung: urusan menyambung ulang ada di redial */ cb.onError(jelaskan(e.type)); });

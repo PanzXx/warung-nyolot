@@ -28,8 +28,8 @@ const Net = (() => {
   }
   function open(id, cb, ready) {
     close();
-    if (typeof Peer === 'undefined') { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
-    const p = peer = id ? new Peer(id, { config: ES }) : new Peer({ config: ES }); let opened = false;
+    if (typeof Peer === 'undefined' && !Lokal.mau) { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
+    const p = peer = Lokal.peer(id, { config: ES }); let opened = false;
     p.on('open', () => { if (peer === p && !opened) { opened = true; ready(p); } });
     p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
     p.on('error', e => {
@@ -66,5 +66,5 @@ const Net = (() => {
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && peer && !peer.destroyed && peer.disconnected) peer.reconnect(); });
   function send(m) { if (conn && conn.open) { conn.send(m); return true; } return false; }
-  return { PREFIX, newCode, explain, host, join, send, close, cleanCode, quiet: () => still, get live() { return !!(conn && conn.open); }, drop() { if (conn) conn.close(); } };
+  return { PREFIX, ES, newCode, explain, host, join, send, close, cleanCode, quiet: () => still, get live() { return !!(conn && conn.open); }, drop() { if (conn) conn.close(); } };
 })();

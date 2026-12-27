@@ -32,7 +32,7 @@ const Net = (() => {
     if (!beat) { prev = Date.now(); beat = setInterval(() => { const n = Date.now(), d = Math.min(.5, (n - prev) / 1000); prev = n; for (const [k, o] of line) { if (!hidup(o)) continue; o.still += d; ping(o); if (o.still > 7) { const q = o.c; o.c = o.cepat = null; q.close(); if (redial) redial(0); else if (tuan && C) C.onPutus(k); } } }, 250); }
   }
   function open(id, cb, ready) {
-    close(); C = cb; if (typeof Peer === 'undefined') { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; } const p = peer = id ? new Peer(id, { config: ES }) : new Peer({ config: ES }); let sudah = false;
+    close(); C = cb; if (typeof Peer === 'undefined' && !Lokal.mau) { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; } const p = peer = Lokal.peer(id, { config: ES }); let sudah = false;
     p.on('open', () => { if (peer === p && !sudah) { sudah = true; ready(p); } }); p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
     p.on('error', e => { if (peer !== p) return; if (e.type === 'unavailable-id' && cb.onTaken) { cb.onTaken(); return; } if (e.type === 'peer-unavailable' && cb.onMissing && cb.onMissing()) return; if (beat || sudah && tuan) return; cb.onError(explain(e.type)); });
   }

@@ -71,8 +71,8 @@ const Net = (() => {
   const siapkan = () => typeof Peer !== 'undefined' ? Promise.resolve() : pustaka ||= new Promise((ok, no) => { const s = document.createElement('script'), gagal = () => { pustaka = null; s.remove(); no(); }, batas = setTimeout(gagal, 20000); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = () => { clearTimeout(batas); if (typeof Peer === 'undefined') gagal(); else ok(); }; s.onerror = () => { clearTimeout(batas); gagal(); }; document.head.append(s); });
   function open(id, cb, ready) {
     close(); const n = antri;
-    if (typeof Peer === 'undefined') { siapkan().then(() => { if (n === antri) open(id, cb, ready); }, () => { if (n === antri) cb.onError('Komponen online gagal dimuat. Cek internet lalu coba lagi.'); }); return; }
-    const p = peer = id ? new Peer(id, { config: ES }) : new Peer({ config: ES }); let opened = false;
+    if (typeof Peer === 'undefined' && !Lokal.mau) { siapkan().then(() => { if (n === antri) open(id, cb, ready); }, () => { if (n === antri) cb.onError('Komponen online gagal dimuat. Cek internet lalu coba lagi.'); }); return; }
+    const p = peer = Lokal.peer(id, { config: ES }); let opened = false;
     p.on('open', () => { if (peer === p && !opened) { opened = true; ready(p); } });
     p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
     p.on('error', e => {

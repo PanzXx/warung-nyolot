@@ -5,8 +5,8 @@ const Hub = (() => {
   function close() { clearInterval(beat); const p = peer; peer = null; line = new Map(); if (p) p.destroy(); }
   // cb: onReady(kode), onError(teks), allow(id), onJoin(id), onMsg(id, pesan)
   function host(n, cb) {
-    close(); if (typeof Peer === 'undefined') { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
-    const code = n + Net.newCode().slice(1), p = peer = new Peer(Net.PREFIX + code); let up = false;
+    close(); if (typeof Peer === 'undefined' && !Lokal.mau) { cb.onError('Komponen online gagal dimuat. Cek internet lalu muat ulang halaman.'); return; }
+    const code = n + Net.newCode().slice(1), p = peer = Lokal.peer(Net.PREFIX + code, { config: Net.ES }); let up = false;
     p.on('open', () => { if (peer === p && !up) { up = true; cb.onReady(code); } });
     p.on('disconnected', () => { if (peer === p && !p.destroyed) setTimeout(() => { if (peer === p && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); });
     p.on('error', e => { if (peer !== p) return; if (e.type === 'unavailable-id') { host(n, cb); return; } if (!up) cb.onError(Net.explain(e.type)); });
