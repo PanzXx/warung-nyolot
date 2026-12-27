@@ -38,6 +38,9 @@ const Sosok = (() => {
     if (S.maju) { V.ax += (f.vx - V.vx - V.ax) * .3; V.vx = f.vx; V.vy = f.vy; } V.hs = f.h; V.tekanMau = S.as === 1 ? (S.aw - 500) / 500 * (f.un ? 1 : -1) : 0; V.adu = S.as === 1; { const m = LIST[f.j]; V.lipat = f.st !== ST.JURUS ? 0 : f.un ? m.sulap || 0 : m.tp ? m.tp[0] : 0; } V.bk = f.bk; V.st = f.st; V.f = f; V.laju = S.fk > 0 && S.fi !== f.i ? .03 : f.bk > 0 ? .05 : lambat ? .34 : 1; V.melesat = Math.abs(f.vx) > 17 && f.bk <= 0 && (f.st === ST.HINDAR || f.st === ST.JURUS && !f.un);
   }
 
+  // Adegan TAMAT: memainkan animasi apa saja tanpa keadaan simulasi, tetap disambung halus dari pose sebelumnya
+  function peran(V, id, t, kunci) { isi(V, id, t, tmp); for (let c = 0; c < N; c++) { let d = V.v[c] - tmp[c]; if (SUDUT.includes(c)) d -= Math.round(d / 360) * 360; V.off[c] = d; } V.kunci = kunci; V.an = id; V.lam = .24; V.t = V.ta = V.tb = t; V.antri.length = 0; V.acara = 0; V.kaki.fill(null); V.pindah = null; }
+
   // Duel online: simulasinya baru dihitung ulang, jadi letaknya bergeser. Yang terlihat tetap di tempat, lalu menyusul pelan-pelan
   function geser(V, dx, dy) { if (Math.abs(dx) > 240 || Math.abs(dy) > 240) return; V.x0 -= dx; V.x1 -= dx; V.sx += dx; V.y0 -= dy; V.y1 -= dy; V.sy += dy; }
 
@@ -141,5 +144,5 @@ const Sosok = (() => {
   function majuHantu(dt) { for (let i = H.length - 1; i >= 0; i--) { const b = H[i]; if ((b.umur += dt) >= b.lama) { H.splice(i, 1); continue; } if (b.laju) for (let q = 0; q < NT; q++) b.T[q * 2] += b.laju * dt; } }
   function gambarHantu(w) { for (const b of H) { const u = 1 - b.umur / b.lama, a = u * u, c = [b.c[0] * a, b.c[1] * a, b.c[2] * a], T = b.T, x = T[8], y = T[9]; for (const [t, r] of BAGIAN) luwes(w, T, t, r, 2, c, null, 0, 0); for (const [p, q] of [[Q.tumitF, Q.jariF], [Q.tumitB, Q.jariB]]) w.kapsul(T[p * 2], T[p * 2 + 1], T[q * 2], T[q * 2 + 1], 4.8, 3.2, c); w.kapsul(x, y, x, y, 16.4, 16.4, c); if (HERO[b.id].hantu) HERO[b.id].hantu(b, w, c, x, y, (i, o = 0) => T[i * 2 + o]); w.kapsul(T[Q.gagangR * 2], T[Q.gagangR * 2 + 1], T[Q.ujungR * 2], T[Q.ujungR * 2 + 1], 2.6, 1, c); if (b.dua) w.kapsul(T[Q.gagangL * 2], T[Q.gagangL * 2 + 1], T[Q.ujungL * 2], T[Q.ujungL * 2 + 1], 2.6, 1, c); } }
   function bersih() { H.length = 0; cahaya.k = 0; }
-  return { luwes, BESI, TAJAM, buat, langkah, geser, hitung, gambar, gambarKain, jejak, hantu, majuHantu, gambarHantu, cahaya, bersih, Q, set pakaiHantu(v) { pakaiHantu = v; }, set halus(v) { halus = v; } };
+  return { luwes, BESI, TAJAM, buat, peran, langkah, geser, hitung, gambar, gambarKain, jejak, hantu, majuHantu, gambarHantu, cahaya, bersih, Q, set pakaiHantu(v) { pakaiHantu = v; }, set halus(v) { halus = v; } };
 })();

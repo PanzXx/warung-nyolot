@@ -2,10 +2,10 @@
 const Bot = (() => {
   const T = typeof Tarung !== 'undefined' ? Tarung : require('./tarung.js'), { IN, ST, LIST, W, PL } = T;
   const TINGKAT = [
-    { nama: 'Kroco', aba: 24, ketuk: 4.6, reaksi: 24, tangkis: .05, jaga: .12, hindar: .03, serang: .34, lanjut: .62, jurus: .3, naik: .08, ulti: .25, jeda: 26, bangun: .1, hafal: 0 },
-    { nama: 'Preman', aba: 17, ketuk: 6, reaksi: 18, tangkis: .12, jaga: .2, hindar: .07, serang: .5, lanjut: .78, jurus: .5, naik: .2, ulti: .5, jeda: 17, bangun: .35, hafal: .012 },
-    { nama: 'Pendekar', aba: 11, ketuk: 7.4, reaksi: 13, tangkis: .22, jaga: .24, hindar: .1, serang: .66, lanjut: .9, jurus: .72, naik: .34, ulti: .8, jeda: 11, bangun: .6, hafal: .035 },
-    { nama: 'Suhu', aba: 6, ketuk: 8.8, reaksi: 9, tangkis: .36, jaga: .24, hindar: .13, serang: .8, lanjut: .97, jurus: .9, naik: .42, ulti: .95, jeda: 7, bangun: .85, hafal: .06 }
+    { nama: 'Kroco', aba: 24, ketuk: 3.6, reaksi: 24, tangkis: .05, jaga: .12, hindar: .03, serang: .34, lanjut: .62, jurus: .3, naik: .08, ulti: .25, jeda: 26, bangun: .1, hafal: 0 },
+    { nama: 'Preman', aba: 17, ketuk: 5, reaksi: 18, tangkis: .12, jaga: .2, hindar: .07, serang: .5, lanjut: .78, jurus: .5, naik: .2, ulti: .5, jeda: 17, bangun: .35, hafal: .012 },
+    { nama: 'Pendekar', aba: 11, ketuk: 6.3, reaksi: 13, tangkis: .22, jaga: .24, hindar: .1, serang: .66, lanjut: .9, jurus: .72, naik: .34, ulti: .8, jeda: 11, bangun: .6, hafal: .035 },
+    { nama: 'Suhu', aba: 6, ketuk: 7.6, reaksi: 9, tangkis: .36, jaga: .24, hindar: .13, serang: .8, lanjut: .97, jurus: .9, naik: .42, ulti: .95, jeda: 7, bangun: .85, hafal: .06 }
   ];
   const buat = (lv, seed = 7) => ({ lv, r: (seed * 2654435761) | 0 || 9, riw: [], bit: 0, sisa: 0, kosong: 0, t: 20, gerak: 0, jad: null, kenal: '', tahan: 0, mau: '', kt: 0, laju: 0, hafal: {} });
   function acak(b) { let x = b.r; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; b.r = x | 0; return (x >>> 0) / 4294967296; }
@@ -41,7 +41,7 @@ const Bot = (() => {
     // netral
     if (--b.t <= 0) { b.t = Math.round(L.jeda * (.6 + acak(b) * .9)); const a = acak(b), { c, n: k } = pilihJurus(b, f);
       if (jarak > 330) b.gerak = a < .8 ? ke : 0; else if (jarak > w.jauh + 30) b.gerak = a < .35 + L.serang * .6 ? ke : a < .85 ? 0 : balik; else b.gerak = a < (w.ujung && jarak < w.ujung ? .6 : .25) ? balik : 0;
-      if (bebas) { if (w.kait && f.pa && jarak > w.jauh + 45 && acak(b) < L.jurus) tekan(b, IN.SERANG); else if (jarak > 260 && w.tembak >= 0 && f.b[w.tembak] && acak(b) < .3 * L.jurus + .1) tekan(b, JENIS[w.tembak]); else if (jarak > 180 && jarak < 420 && acak(b) < .14 * L.serang) tekan(b, IN.HINDAR | ke); else if (jarak < w.jauh + 45 && acak(b) < L.serang) { if (k >= 3 && acak(b) < L.jurus * .4) tekan(b, JENIS[c]); else tekan(b, IN.SERANG); } else if (jarak > w.jauh + 60 && jarak < 330 && acak(b) < L.serang * .5) tekan(b, IN.SERANG | ke); else if (acak(b) < .05) tekan(b, IN.LOMPAT | IN.ATAS | ke); else if (jarak < 200 && acak(b) < L.jaga * .5) b.tahan = 12 + Math.round(acak(b) * 16); } }
+      if (bebas) { if ((w.kait || w.gas && jarak < 560) && f.pa && jarak > w.jauh + 45 && acak(b) < L.jurus) tekan(b, IN.SERANG); else if (jarak > 260 && w.tembak >= 0 && f.b[w.tembak] && acak(b) < .3 * L.jurus + .1) tekan(b, JENIS[w.tembak]); else if (jarak > 180 && jarak < 420 && acak(b) < .14 * L.serang) tekan(b, IN.HINDAR | ke); else if (jarak < w.jauh + 45 && acak(b) < L.serang) { if (k >= 3 && acak(b) < L.jurus * .4) tekan(b, JENIS[c]); else tekan(b, IN.SERANG); } else if (jarak > w.jauh + 60 && jarak < 330 && acak(b) < L.serang * .5) tekan(b, IN.SERANG | ke); else if (acak(b) < .05) tekan(b, IN.LOMPAT | IN.ATAS | ke); else if (jarak < 200 && acak(b) < L.jaga * .5) b.tahan = 12 + Math.round(acak(b) * 16); } }
     return n | b.gerak;
   }
   return { TINGKAT, buat, pikir };

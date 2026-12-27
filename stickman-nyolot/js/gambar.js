@@ -36,7 +36,7 @@ const Gambar = (() => {
   }
   function siap(kanvas, namaTema = 'senja') {
     cv = kanvas; g = GL.mulai(kanvas); if (!g) return false; g.disable(g.DEPTH_TEST); g.disable(g.CULL_FACE); 
-    for (const n of ['bentuk', 'pita', 'butir', 'latar', 'bingkai', 'turun', 'naik', 'riak', 'akhir', 'dunia1', 'dunia2', 'dunia3', 'dunia4', 'dunia5', 'dunia6', 'dunia7', 'dunia8', 'dunia9', 'dunia10', 'naga', 'kaca', 'tutup', 'bikinDerau', 'bikinAtlas0', 'bikinAtlas1', 'bikinAtlas2', 'bikinAtlas3', 'bikinJauh']) P[n] = GL.buatProgram(n);
+    for (const n of ['bentuk', 'pita', 'butir', 'latar', 'bingkai', 'turun', 'naik', 'riak', 'akhir', 'dunia1', 'dunia2', 'dunia3', 'dunia4', 'dunia5', 'dunia6', 'dunia7', 'dunia8', 'dunia9', 'dunia10', 'dunia11', 'naga', 'kaca', 'tutup', 'bikinDerau', 'bikinAtlas0', 'bikinAtlas1', 'bikinAtlas2', 'bikinAtlas3', 'bikinJauh']) P[n] = GL.buatProgram(n);
     panggang = (n, l, t, o, isi) => { const k = GL.kanvas(l, t, o); [].concat(n).forEach((m, i, S) => { g.viewport(0, 0, l, t); if (S.length > 1) { g.enable(g.SCISSOR_TEST); g.scissor(0, t / S.length * i, l, t / S.length); } g.useProgram(P[m].p); if (isi) isi(P[m]); GL.layarPenuh(); }); g.disable(g.SCISSOR_TEST); g.bindTexture(g.TEXTURE_2D, k.t); g.generateMipmap(g.TEXTURE_2D); g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(k.f); return k.t; };
     g.disable(g.BLEND); T.derau = panggang('bikinDerau', 512, 512, { mip: 1, ulang: 1 }); T.atlas = panggang([0, 1, 2, 3].map(i => 'bikinAtlas' + i), 1024, 1024, { mip: 1 });
     arena(namaTema);

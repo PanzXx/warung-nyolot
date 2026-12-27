@@ -1,7 +1,7 @@
 // Tampilan di atas arena: darah, pertahanan, ulti, bola jurus, kombo, pengumuman, dan balon sahutan. Hanya menulis ke halaman kalau angkanya berubah.
 const Hud = (() => {
   const $ = s => document.querySelector(s), { ST, W, IN } = Tarung, jepit = (v, a, b) => v < a ? a : v > b ? b : v; let S = null, aku = 0, nama = ['', ''], sisi = [], balon = [], tombol = {}, kombo = [], tPesan = 0, lalu = {}, L = 844, T = 390, tenang = false, adu = null;
-  const tulis = (k, v, f) => { if (lalu[k] !== v) { lalu[k] = v; f(v); } }, WARNA = { dp: '#ff4b3a', kt: '#9a7bff', tb: '#2fcfa6', kp: '#e0ae22', tj: '#ff5aa5', sb: '#9bd62e', lm: '#3fb2ff', gb: '#e6b98a', gr: '#ff9d2e', ng: '#c8142e' }, PANGKAT = [[4, 'Lumayan'], [8, 'Gokil'], [12, 'Amboy!'], [16, 'Weladalah!'], [21, 'Gak beres!'], [27, 'Gila kamu!']];
+  const tulis = (k, v, f) => { if (lalu[k] !== v) { lalu[k] = v; f(v); } }, WARNA = { dp: '#ff4b3a', kt: '#9a7bff', tb: '#2fcfa6', kp: '#e0ae22', tj: '#ff5aa5', sb: '#9bd62e', lm: '#3fb2ff', gb: '#e6b98a', gr: '#ff9d2e', ng: '#c8142e', kb: '#ff7a1a' }, PANGKAT = [[4, 'Lumayan'], [8, 'Gokil'], [12, 'Amboy!'], [16, 'Weladalah!'], [21, 'Gak beres!'], [27, 'Gila kamu!']];
   function siap() {
     for (const i of [0, 1]) { const e = $('#s' + i); sisi[i] = { e, isi: e.querySelector('.isi'), luka: e.querySelector('.luka'), tahan: e.querySelector('.tahan i'), ulti: e.querySelector('.ulti i'), bintang: [...e.querySelectorAll('.ronde i')], v: 1, tunda: 0 }; balon[i] = { e: $('#b' + i), sisa: 0 }; const k = $('#k' + i); kombo[i] = { e: k, n: k.querySelector('b'), p: k.querySelector('em'), sisa: 0, jumlah: 0 }; }
     for (const b of document.querySelectorAll('#kanan button')) tombol[b.id] = b;
@@ -19,7 +19,7 @@ const Hud = (() => {
   function sahut(i, teks, lama) { const b = balon[i]; b.e.textContent = teks; b.e.hidden = false; b.sisa = lama; b.e.classList.remove('ada'); void b.e.offsetWidth; b.e.classList.add('ada'); b.l = b.e.offsetWidth / 2; }
 
   // ---------- adu ketuk: bar tarik-menarik. Sisi kiri bar selalu milik petarung yang ada di kiri layar ----------
-  function bukaAdu(e, dua) { const a = e.i, kiri = S.P[0].x <= S.P[1].x ? 0 : 1, q = $('#adu'), w = i => WARNA[W[S.P[i].w].id]; adu = { a, kiri, m: Tarung.LIST[W[S.P[a].w].ul].adu }; q.style.setProperty('--ki', w(kiri)); q.style.setProperty('--ka', w(1 - kiri)); q.querySelector('b').textContent = dua ? 'Adu ulti!' : a === aku ? 'Pertahankan!' : 'Lawan!'; $('#t-adu b').textContent = Tombol.tahan ? 'Tahan!' : 'Ketuk!'; q.className = kiri === aku ? 'aku-kiri' : 'aku-kanan'; q.hidden = $('#t-adu').hidden = false; lalu.aw = lalu.aj = null; Tombol.adu(true); }
+  function bukaAdu(e, dua) { const a = e.i, kiri = S.P[0].x <= S.P[1].x ? 0 : 1, q = $('#adu'), w = i => WARNA[W[S.P[i].w].id]; adu = { a, kiri, m: Tarung.LIST[W[S.P[a].w].ul].adu }; q.style.setProperty('--ki', w(kiri)); q.style.setProperty('--ka', w(1 - kiri)); q.querySelector('b').textContent = dua ? 'Adu ulti!' : 'Siapa cepat!'; q.style.setProperty('--v', .5); q.style.setProperty('--w', 1); $('#t-adu b').textContent = Tombol.tahan ? 'Tahan!' : 'Ketuk!'; q.className = kiri === aku ? 'aku-kiri' : 'aku-kanan'; q.hidden = $('#t-adu').hidden = false; lalu.aw = lalu.aj = null; Tombol.adu(true); }
   function tutupAdu() { if (!adu) return; adu = null; $('#adu').hidden = $('#t-adu').hidden = true; Tombol.adu(false); }
 
   // ---------- kejadian ----------

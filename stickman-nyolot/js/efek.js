@@ -2,7 +2,7 @@
 // Waktu dalam langkah (60 per detik). Warna boleh lebih dari 1 supaya berpendar.
 const Efek = (() => {
   const rnd = (a, b) => a + Math.random() * (b - a), jepit = (v, a, b) => v < a ? a : v > b ? b : v, { TITIK: Q, NT, N } = Pose;
-  const WARNA = { putih: [1.5, 1.62, 1.9], perak: [.9, 1.25, 1.9], merah: [2.7, .34, .24], emas: [2.7, 1.45, .3], biru: [.3, 1.2, 2.9], ungu: [1.35, .6, 2.8], bara: [2.8, .74, .20], lila: [1.30, .82, 2.75], debu: [.50, .46, .47], tinta: [.012, .013, .02], toska: [.14, 2.0, 1.45], kunyit: [2.45, 1.75, .22], jambu: [2.75, .46, 1.45], racun: [.80, 2.25, .22], es: [.30, 1.42, 2.60], tulang: [2.05, 1.86, 1.52], kencana: [2.70, 1.28, .20], naga: [2.75, .13, .20] };
+  const WARNA = { putih: [1.5, 1.62, 1.9], perak: [.9, 1.25, 1.9], merah: [2.7, .34, .24], emas: [2.7, 1.45, .3], biru: [.3, 1.2, 2.9], ungu: [1.35, .6, 2.8], bara: [2.8, .74, .20], lila: [1.30, .82, 2.75], debu: [.50, .46, .47], tinta: [.012, .013, .02], toska: [.14, 2.0, 1.45], kunyit: [2.45, 1.75, .22], jambu: [2.75, .46, 1.45], racun: [.80, 2.25, .22], es: [.30, 1.42, 2.60], tulang: [2.05, 1.86, 1.52], kencana: [2.70, 1.28, .20], naga: [2.75, .13, .20], kilat: [2.75, 1.02, .13] };
   const MAKS = 1300, F = 27, D = new Float32Array(MAKS * F); let n = 0, pelit = 1;
   // ---------- partikel ----------
   // o: x y vx vy seret grav putar vputar w0 h0 w1 h1 lama ubin c a k0 k1 terang gaya lapis pantul panjang muncul tunda redup
