@@ -117,7 +117,7 @@
   <section id="s-room" hidden><header><button class="bulat" id="room-batal" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2 id="room-judul"></h2><output id="room-kode"></output></header><p id="room-pesan" role="status"></p><div id="room-isi" hidden><div id="kursi"></div><div class="bawah"><div class="pilroom"><div id="room-peta" class="tab"></div><div id="room-bantu" class="tab"></div></div><div class="baris"><button class="btn" id="room-gudang" type="button"><svg class="ik"><use href="#i-senjata"/></svg>Senjata</button><button class="btn" id="bagi" data-ajak="btn teman" type="button"><svg class="ik"><use href="#i-kirim"/></svg>Kirim link</button><button class="btn" id="salin" type="button"><svg class="ik"><use href="#i-salin"/></svg>Salin link</button><button class="btn utama" id="gas" type="button"><svg class="ik"><use href="#i-bendera"/></svg><span>Mulai</span></button></div></div></div></section>
   <section id="s-gudang" hidden><header><button class="bulat" id="gudang-balik" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Gudang</h2><input class="nama" id="nama1" aria-label="Nama kamu" maxlength="14" autocomplete="nickname" spellcheck="false"></header><div id="lemari" class="kotak"><div class="tab" id="rak"></div><div id="rak-isi"></div></div><div id="pamer" role="status"><b></b><p></p><button class="btn utama" id="pamer-beli" type="button" hidden></button><dl></dl></div></section>
   <section id="s-set" hidden><header><button class="bulat" id="set-balik" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Setelan</h2></header><div id="set-tab" class="tab atas" role="group" aria-label="Bagian setelan"></div><div id="set-isi" class="kotak"></div></section>
-  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kotak"><h3>Kendalinya</h3><dl><dt>HP</dt><dd>Joystick ke depan lari, ke samping dan belakang jalan. Jempol kanan menoleh. Tombol luncur waktu lari = meluncur, ketuk lagi = berdiri. Waktu tidak lari = jongkok. Tombol tembak bisa sambil digeser. Letak tombol, gyro, dan tahan untuk bidik ada di Setelan.</dd><dt>Laptop</dt><dd>WASD jalan, mouse menoleh, klik tembak, klik kanan bidik, spasi lompat, Shift meluncur waktu lari atau jongkok waktu jalan, E kabel, F pedang, R isi, 1 dan 2 pilih senjata (tekan lagi = tinju), Tab papan skor.</dd></dl></div>
+  <section id="s-cara" hidden><header><button class="bulat" data-ke="utama" type="button" aria-label="Kembali"><svg class="ik"><use href="#i-balik"/></svg></button><h2>Cara main</h2></header><div class="duo cara"><div class="kotak"><h3>Kendalinya</h3><dl><dt>HP</dt><dd>Joystick ke depan lari, ke samping dan belakang jalan. Jempol kanan menoleh. Tombol luncur waktu lari = meluncur, ketuk lagi = meluncur lagi. Waktu tidak lari = jongkok. Tombol tembak bisa sambil digeser. Letak tombol, gyro, dan tahan untuk bidik ada di Setelan.</dd><dt>Laptop</dt><dd>WASD jalan, mouse menoleh, klik tembak, klik kanan bidik, spasi lompat, Shift meluncur waktu lari atau jongkok waktu jalan, E kabel, F pedang, R isi, 1 dan 2 pilih senjata (tekan lagi = tinju), Tab papan skor.</dd></dl></div>
     <div class="kotak"><h3>Biar nggak jadi sasaran</h3><ul><li><b>Kabel</b> menarikmu ke tembok, atap, bahkan ke badan lawan. Lompat di tengah jalan = lepas sambil melayang.</li><li><b>Menebas sambil melesat</b> (habis kabel, meluncur, atau lari di dinding) lukanya dobel. Dari belakang juga. Dua-duanya sekaligus, langsung tumbang.</li><li><b>Pisau dan tinju</b> membuat larimu lebih kencang. Serangnya pakai tombol tembak.</li><li><b>Waktu tumbang</b> kamu boleh ganti senjata sebelum bangun.</li><li><b>Pedang yang diayun</b> menahan sebagian peluru dari depan.</li><li><b>Tiap tumbangan</b> mengembalikan 40 darah. Diam 4 detik, darahnya pulih sendiri.</li><li>Berdua: duluan 10. Bertiga: 30. Berempat: 40.</li><li><b>Koin</b> didapat dari tumbangan dan kemenangan, dipakai beli skin di Gudang.</li><li>Emak naik motor tidak bisa ditembak. Jangan dicoba.</li></ul></div></div></section>
 </main>
 <div id="hasil" class="tirai" hidden><div class="kotak"><h2></h2><ol id="h-daftar"></ol><p id="h-info"></p><p id="h-baru" hidden></p><div class="baris"><button class="btn utama" id="h-lagi" type="button"><svg class="ik"><use href="#i-lagi"/></svg><span></span></button><button class="btn" id="h-gudang" type="button"><svg class="ik"><use href="#i-senjata"/></svg>Senjata</button><button class="btn" id="h-menu" type="button"><svg class="ik"><use href="#i-rumah"/></svg>Menu</button></div></div></div>
@@ -126,7 +126,7 @@
 <script src="../jaga.js?v=4" data-dir="sergap" defer></script>
 <script src="../ejek.js?v=2" defer></script>
 <script src="lib/peerjs.min.js?v=1" defer></script>
-<script src="js/aturan.js?v=8" defer></script>
+<script src="js/aturan.js?v=9" defer></script>
 <script src="js/peta.js?v=1" defer></script>
 <script src="js/susun.js?v=1" defer></script>
 <script src="js/tekstur.js?v=1" defer></script>
@@ -143,8 +143,8 @@
 <script src="js/sfx.js?v=4" defer></script>
 <script src="js/net.js?v=4" defer></script>
 <script src="js/kontrol.js?v=5" defer></script>
-<script src="js/main.js?v=6" defer></script>
-<script src="js/hud.js?v=6" defer></script>
+<script src="js/main.js?v=7" defer></script>
+<script src="js/hud.js?v=7" defer></script>
 <script src="js/tata.js?v=1" defer></script>
 <script src="js/menu.js?v=4" defer></script>
 <script src="js/extra.js?v=1" defer></script>
