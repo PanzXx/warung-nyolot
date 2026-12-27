@@ -4,7 +4,7 @@ const Aturan = (() => {
   const K = { badan: 1.0,
     g: 21, r: .35, tinggi: 1.8, rendah: 1.05, mata: 1.62, mataRendah: .88, langkah: .5,
     lari: 7.6, jalan: 4.6, jongkok: 2.9, percepat: 85, rem: 60, udara: 30, lompat: 7.9, panjat: 1.4,
-    luncur: 12.6, luncurLama: .72, luncurSambung: .2, luncurRem: 6.5,
+    luncur: 12.6, luncurLama: 1, luncurRem: 6.5,
     dinding: 1.15, dindingLaju: 8.8, dindingTolak: 6.8,
     kait: 36, kaitTerbang: 120, kaitTarik: 25, kaitJeda: 2, kaitLama: 1.9, maks: 27,
     nyawa: 100, pulihTunggu: 3.6, pulih: 30, bonusKill: 40, bangun: 2.5, kebal: 1.3,
@@ -83,15 +83,15 @@ const Aturan = (() => {
       if (d < (k.j >= 0 ? 2.1 : 1.5) || k.macet > .1 || k.t > K.kaitLama) lepasKait(p, J, false); else if (p.minta > 0) { p.minta = 0; lepasKait(p, J, true); J.push({ t: 'lompat' }); }
     }
     // luncur
-    // Meluncur selama joystick ke depan (atau masih melesat habis kabel), tanpa jeda: boleh ditekan lagi di tengah luncuran, dan tekanan waktu melayang disimpan sampai mendarat.
-    // Selain itu tombolnya = jongkok, tekan lagi atau lompat = berdiri. Bot tidak pernah jongkok dan tidak menyambung luncurannya
-    if (k.st === 2) p.mauLuncur = 0; else if (I.luncur) p.mauLuncur = .28; else if (p.darat) p.mauLuncur -= dt; if (k.st === 2 || p.minta > 0) p.jongkok = 0;
-    if (p.mauLuncur > 0 && p.darat) {
+    // Meluncur selama joystick ke depan (atau masih melesat habis kabel), tepat 1 detik dan tanpa jeda sesudahnya. Ditekan lagi di tengah luncuran = berhenti dan berdiri. Tekanan waktu melayang disimpan sampai mendarat.
+    // Selain itu tombolnya = jongkok, tekan lagi atau lompat = berdiri. Bot tidak pernah jongkok dan tidak menghentikan luncurannya
+    if (k.st === 2) p.mauLuncur = 0; else if (I.luncur && p.luncur > 0) { if (!I.bot) p.luncur = 0; p.mauLuncur = 0; } else if (I.luncur) p.mauLuncur = .28; else if (p.darat) p.mauLuncur -= dt; if (k.st === 2 || p.minta > 0) p.jongkok = 0;
+    if (p.mauLuncur > 0 && p.darat && !p.luncur) {
       const bisa = mag > .2 && (p.lari > .5 || laju > K.lari + 2);
-      if (bisa && (!p.luncur || !I.bot && p.luncur < K.luncurLama - K.luncurSambung)) { const v = Math.max(laju, K.luncur) * (laju > K.luncur ? 1.02 : 1); p.vx = wx * v; p.vz = wz * v; laju = v; p.luncur = K.luncurLama; p.mauLuncur = 0; p.jongkok = 0; J.push({ t: 'luncur' }); }
-      else if (!bisa && !p.luncur) { p.mauLuncur = 0; if (!I.bot) { p.jongkok = p.jongkok ? 0 : 1; J.push({ t: 'jongkok' }); } }
+      if (bisa) { const v = Math.max(laju, K.luncur) * (laju > K.luncur ? 1.02 : 1); p.vx = wx * v; p.vz = wz * v; laju = v; p.luncur = K.luncurLama; p.mauLuncur = 0; p.jongkok = 0; J.push({ t: 'luncur' }); }
+      else { p.mauLuncur = 0; if (!I.bot) { p.jongkok = p.jongkok ? 0 : 1; J.push({ t: 'jongkok' }); } }
     }
-    if (p.luncur > 0) { p.luncur -= dt; if (p.luncur <= 0 || laju < 4 && p.luncur < K.luncurLama - .1) p.luncur = 0; }
+    if (p.luncur > 0) { p.luncur -= dt; if (p.luncur <= 0 || laju < 2 && p.luncur < K.luncurLama - .1) p.luncur = 0; }
     const mau = p.luncur > 0 || p.jongkok ? K.rendah : K.tinggi; if (mau < p.h) p.h = mau; else if (mau > p.h && muat(W, p.x, p.y, p.z, mau)) p.h = mau;
     // lari dan melayang
     if (k.st !== 2) {
