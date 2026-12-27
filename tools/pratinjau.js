@@ -15,6 +15,7 @@ const KATA = {
   'kabel-nyolot': ['Kelebat', 'Temanmu sudah menancapkan kabel. Buka untuk duel satu lawan satu.'],
   'balap-nyolot': ['Supersonik', 'Temanmu sudah di garis start. Buka untuk balapan pesawat.'],
   sergap: ['Sergap', 'Temanmu sudah mengokang senjata. Buka untuk tembak-tembakan di arena.'],
+  adidaya: ['Adidaya', 'Temanmu sudah memilih hero. Buka untuk adu kekuatan di arena 3D.'],
   'stickman-nyolot': ['Jurus Pamungkas', 'Temanmu sudah mengasah senjata. Buka untuk duel satu lawan satu.']
 };
 const GAYA = `<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#000;color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.025em}

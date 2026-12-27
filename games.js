@@ -1,6 +1,7 @@
 // Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman.
 // save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas.
 const GAMES = [
+  { dir: 'adidaya', save: 'adidaya', name: 'Adidaya', jenis: 'Arena hero 3D', line: 'Sepuluh hero dengan kekuatan yang tidak ada kembarannya. Terbang, berayun, menghilang, atau memutar waktu, lalu tumbangkan semua lawan.', info: 'Bot dan online', online: true },
   { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Tiga belas hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Bot dan online', online: true },
   { dir: 'sergap', save: 'sergap', name: 'Sergap', jenis: 'FPS arena', line: 'Bidik, tembakkan kabel, melesat ke atap, lalu tebas dari belakang. Yang pertama mencapai target menang.', info: 'Bot dan online', online: true },
   { dir: 'kabel-nyolot', save: 'kabel-nyolot', name: 'Kelebat', jenis: 'Duel aksi', line: 'Tembakkan kabel, melesat lurus melintasi arena, dan tebas lawan sebelum sempat membalas.', info: 'Bot dan online', online: true },
