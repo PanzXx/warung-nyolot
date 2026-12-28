@@ -39,7 +39,7 @@ const Laga = (() => {
     }
     L.pasang = pasang; function pasang(j, e, m) {
       const q = H[j], s = q.st; if (!e) return; const berat = e.pusing || e.beku || e.angkat; if (berat && ada(q, 'tahanCC')) e = { ...e, pusing: 0, beku: 0, angkat: 0 };
-      for (const k of kunciCC) if (e[k]) { s[k] = Math.max(s[k] || 0, e[k]); q.aksi = null; q.terbang = 0; q.paksa = null; q.tahan.fill(0); q.u.jaga = 0; if (k === 'angkat') s.angkatY = q.y + 3.2; s.tahanCC = e[k] + 1.3; } if (e.akar && !ada(q, 'tahanAkar')) { s.akar = e.akar; s.tahanAkar = e.akar + 1.5; q.terbang = 0; }
+      for (const k of kunciCC) if (e[k]) { s[k] = Math.max(s[k] || 0, e[k]); q.aksi = null; q.terbang = 0; q.paksa = null; q.tahan.fill(0); q.u.jaga = 0; if (k === 'angkat') s.angkatY = q.y + 3.2; s.tahanCC = e[k] + 2.2; } if (e.akar && !ada(q, 'tahanAkar')) { s.akar = e.akar; s.tahanAkar = e.akar + 2.2; q.terbang = 0; }
       if (e.lambat && !(s.lambat > e.lambat[1] && s.lambatK > e.lambat[0])) { s.lambat = e.lambat[1]; s.lambatK = e.lambat[0]; } if (e.bakar) { s.bakar = e.bakar[1]; s.bakarD = e.bakar[0]; s.bakarI = m.i; } if (e.bisu) s.bisu = e.bisu; if (e.tandai) s.tandai = e.tandai;
       if (e.dorong && !ada(q, 'ringan')) { const k = D(j).kokoh || 1; q.paksa = null; q.vx = q.vx * .3 + e.dorong[0] * k; q.vz = q.vz * .3 + e.dorong[2] * k; if (e.dorong[1]) { q.vy = Math.max(q.vy, e.dorong[1] * k); q.darat = 0; q.lekat = 0; } if (e.banting) { s.banting = .5; s.bantingI = m.i; } if (q.tali) Aturan.putusTali(q, []); }
       if (e.ke) { const x = e.ke[0] - q.x, y = e.ke[1] - q.y, z = e.ke[2] - q.z, d = hypot(x, y, z) || 1; q.terbang = 0; if (q.tali) Aturan.putusTali(q, []); q.paksa = { x: x / d, y: y / d, z: z / d, v: Math.min(30, d / .26), t: Math.min(.3, d / 24), sisa: .1, k: -1 }; }
@@ -68,7 +68,7 @@ const Laga = (() => {
     // ---------- jurus ----------
     const siap = (i, k) => { const p = H[i], s = D(i).S[k]; if (!p.hidup || lumpuh(p) || k && ada(p, 'bisu') || p.paksa && k !== 4) return false; if (k === 4) return p.ult >= 100 && !(p.aksi && p.aksi.k === 4); return s.n > 1 ? p.isi[k] > 0 && p.cd[k] <= 0 : p.cd[k] <= 0; }; L.siap = siap;
     function mulai(i, k, a = {}) {
-      const p = H[i], s = D(i).S[k]; if (s.boleh && !s.boleh(L, p, i)) { if (k) siar({ t: 'fx', n: 'gagal', i, k }); return false; } if (ada(p, 'hilang') && !s.diam && k) { /* jurus lain tidak membuka penyamaran, pukulan yang membukanya */ }
+      const p = H[i], s = Hero.waktu(p.h, k, a.n || 0); if (s.boleh && !s.boleh(L, p, i)) { if (k) siar({ t: 'fx', n: 'gagal', i, k }); return false; } if (ada(p, 'hilang') && !s.diam && k) { /* jurus lain tidak membuka penyamaran, pukulan yang membukanya */ }
       p.st.kebalBangun = 0; if (k !== 1 || !s.diam) p.st.kebal = Math.min(p.st.kebal || 0, .2); const cepat = ada(p, 'cepat') && p.st.serangK ? p.st.serangK : 1; p.aksi = { k, t: 0, lama: (s.lama || .35) / (k ? 1 : cepat), kena: (s.kena || 0) / (k ? 1 : cepat), bebas: (s.bebas === undefined ? (s.kena || 0) + .1 : s.bebas) / (k ? 1 : cepat), sudah: 0, n: a.n || 0, ...a };
       if (k === 4) p.ult = 0; else if (k) { if (s.n > 1) { p.isi[k]--; p.cd[k] = s.sela || .3; } else p.cd[k] = s.cd; } const A = p.aksi; if (s.lari) s.lari(L, p, i, A); if (s.kunci) p.kunciGerak = s.kunci; siar({ t: 'aksi', i, k, n: A.n, a: +(p.yaw).toFixed(3), b: +(p.pitch).toFixed(3), w: +(A.kuat || 0).toFixed(2) }); return true;
     }
@@ -81,7 +81,7 @@ const Laga = (() => {
       for (let k = 1; k < 4; k++) { const s = A.S[k]; if (s.mode === 'tahan') { s.tahan(L, p, i, !!I.h[k] && !lumpuh(p) && !ada(p, 'bisu'), dt); continue; }
         if (s.mode === 'isi') { if (I.h[k] && siap(i, k) && bisa) { if (!p.tahan[k]) siar({ t: 'fx', n: 'isi', i }); p.tahan[k] = Math.min(s.penuh, p.tahan[k] + dt); p.pelan = .75; } else if (p.tahan[k] > 0) { const w = p.tahan[k] / s.penuh; p.tahan[k] = 0; if (siap(i, k)) { mulai(i, k, { kuat: w }); return; } } else if (I.s[k] && !I.h[k] && siap(i, k) && bisa) { mulai(i, k, { kuat: .1 }); return; } continue; }
         if (I.s[k]) { if (s.lagi && s.lagi(L, p, i)) return; if (siap(i, k) && (bisa || s.potong)) { mulai(i, k); return; } } }
-      const s = A.S[0]; if (I.serang && p.abT <= 0 && bisa && !lumpuh(p) && !p.paksa && !p.u.jaga && !ada(p, 'lebur') && (!s.boleh || s.boleh(L, p, i))) { const n = p.ab; p.ab = (n + 1) % (s.rantai || 1); p.abT = s.cd / (ada(p, 'cepat') && p.st.serangK ? p.st.serangK : 1); mulai(i, 0, { n }); }
+      const s = A.S[0]; if (I.serang && p.abT <= 0 && bisa && !lumpuh(p) && !p.paksa && !p.u.jaga && !ada(p, 'lebur') && (!s.boleh || s.boleh(L, p, i))) { const m = p.ab, n = s.pilih ? s.pilih(L, p, i, m) : m; p.ab = (m + 1) % (s.rantai || 1); p.abT = Hero.waktu(p.h, 0, n).cd / (ada(p, 'cepat') && p.st.serangK ? p.st.serangK : 1); mulai(i, 0, { n }); }
     }
 
     // ---------- satu langkah ----------

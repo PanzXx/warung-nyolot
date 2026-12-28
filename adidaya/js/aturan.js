@@ -4,9 +4,9 @@ const Aturan = (() => {
   const K = {
     r: .42, tinggi: 1.85, mata: 1.6, langkah: .55, panjat: 1.5,
     lari: 7.4, percepat: 70, rem: 55, udara: 26, lompat: 9, g: 23, maks: 30, atap: 46,
-    geserLaju: 23, geserLama: .19, geserCd: 3.6, geserKebal: .16,
-    pulihTunggu: 6, pulih: 18, bangun: 3.5, kebalBangun: 1.6,
-    ultPasif: 1.0, ultLuka: .105, obat: 80, obatCd: 16,
+    geserLaju: 23, geserLama: .19, geserCd: 2.6, geserKebal: .16,
+    pulihTunggu: 6, pulih: 18, bangun: 2.7, kebalBangun: 1.6,
+    ultPasif: 1.4, ultLuka: .125, obat: 80, obatCd: 16,
     terbangLaju: 11.5, terbangHabis: 1 / 7.5, terbangIsi: 1 / 4.5,
     ayunJauh: 40, ayunMaks: 25, waktu: 360
   };

@@ -10,9 +10,9 @@ Arena hero super 3D untuk 2 sampai 4 pemain, sudut pandang dari belakang badan. 
 | Luka, peluru, zona, ledakan, efek kuncian, siapa mengenai siapa | `js/laga.js` |
 | Denah tiga arena dan suasananya | `js/peta.js`, lalu `node tools/panggang.js` untuk menghitung ulang cahayanya |
 | Cara pikir dan level bot | `js/bot.js` (`LV`) |
-| Peti pasokan | `js/paket.js` |
-| Rupa dan gerak tokoh | `js/tubuh.js`, lalu `tools/potret.js` untuk potret menu |
-| Efek jurus | `js/kilau.js` |
+| Peti pasokan dan hujan batu | `js/paket.js` (jadwal dari `seed`), lukanya di `hujanan()` dalam `js/main.js` |
+| Rupa dan gerak tokoh | `js/tubuh.js`: `JURUS` = pose per saat, `GAYA[hero][jurus]` = pose yang dipakai; lalu `tools/potret.js` untuk potret menu |
+| Efek jurus | `js/kilau.js` (`AKSI` = saat jurus keluar, `PEL` = peluru, `ZON` = zona, `FX` = kejadian) |
 | Kamera, urutan gambar, tingkat grafis | `js/panggung.js`, `js/grafis.js`; shader di `js/gl.js` |
 | Joystick, tombol, bidikan, papan ketik | `js/kontrol.js` |
 | HUD, papan skor, pengumuman, latihan | `js/hud.js` |
@@ -35,13 +35,16 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Kelas CSS `.penuh` = pamungkas siap. Panel menu memakai `.halaman`.
 - Di HP gamenya ada di dalam iframe `datar.js`, jadi alat uji harus masuk ke bingkai itu.
 - Empat tingkat grafis: Kentang, Rendah, Sedang, Tinggi, ditambah Otomatis yang menurunkan resolusi kalau tersendat. Setelannya di `adidaya-setelan` dan tetap milik perangkat.
+- Serangan biasa bercabang: `pilih()` menentukan nomor gerakannya (dekat = pukul, jauh = lempar), `N[nomor]` menimpa jeda dan waktunya. Baca waktunya lewat `Hero.waktu(h, k, n)`, bukan langsung dari `S[k]`.
+- Pose: waktu 0 sampai 1 = ancang-ancang sampai kena, di atas 1 = detik sesudah kena. Jangan membuat jurus dengan dua pose saja, hasilnya kaku.
+- Bentuk efek (`Kilau.bentuk`) digambar berkelompok oleh `bentukan()` di `js/panggung.js`. Jangan digambar satu per satu, FPS langsung turun.
 - Ledakan **tidak boleh berupa cincin yang membesar**: pakai distorsi, percikan, dan serpihan. Lingkaran diam sebagai tanda bahaya boleh.
 
 ## Keputusan pemilik
 - Kendali sentuh nomor satu, FPS di atas gambar, sasaran utama Android menengah.
 - Sepuluh hero harus beda cara main, bukan ganti warna. Tiap jurus terbaca dan ada penangkalnya.
 - Tanpa cari lawan acak, peringkat global, turnamen, atau tantangan harian.
-- Duel ini bukan soal menekan tombol sebanyak-banyaknya: jeda jurus dan waktu geser yang menentukan.
+- Harus ramai dan terasa besar: jeda jurus pendek (3 sampai 10 detik), serangan biasa berguna dari dekat dan jauh, efek tebal, gerak lentur (masukan pemilik sesudah versi pertama: kaku, jeda lama, jurus tipis). Waktu geser tetap menentukan.
 
 ## Mengetes
 - `node tools/uji.js [n] [arena, -1 semua] [level]`: keseimbangan hero dan kejadian aneh (macet, keluar arena).

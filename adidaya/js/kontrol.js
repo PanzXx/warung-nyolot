@@ -66,7 +66,7 @@ const Kontrol = (() => {
     lompatT -= dt; geserT -= dt; if (!boleh || !p.hidup) { for (let k = 0; k < 5; k++) sT[k] = 0; if (bidikan) { batal = true; lepasJurus(bidikan); } return I; }
     let x = tuts('kanan') - tuts('kiri'), y = tuts('maju') - tuts('mundur'); if (joy.id !== null) { const m = Math.hypot(joy.x, joy.y); if (m > .14) { const q = Math.min(1, (m - .14) / .6); x = joy.x / m * q; y = -joy.y / m * q; } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const c = Math.cos(p.yaw), s = Math.sin(p.yaw); I.mx = c * x + s * y; I.mz = s * x - c * y;
     I.lompat = lompatT > 0; lompatT = 0; I.naik = !!(tuts('lompat') || ditahan('lompat')); I.turun = !!(tuts('turun') || ditahan('turun')); if (geserT > 0) { I.geser = true; if (p.geserN > 0) geserT = 0; } I.serang = !!serang;
-    if (!serang && A().otomatis && !laptop) { const j = L.sasar(aku, D.jarak === 'Dekat' ? 6 : D.jarak === 'Menengah' ? 24 : 34, .07); I.serang = j >= 0 && !ada(L.H[j], 'kebal'); }
+    if (!serang && A().otomatis && !laptop) { const j = L.sasar(aku, D.bot.a, .07); I.serang = j >= 0 && !ada(L.H[j], 'kebal'); }
     // jurus yang ditekan sedikit kecepetan ditunggu sebentar, lalu keluar sekali saja
     for (let k = 1; k < 5; k++) { if (sT[k] <= 0) continue; const S = D.S[k], a = p.aksi; sT[k] -= dt; if (S.mode === 'isi') { I.s[k] = 1; continue; } const punya = S.lagi && L.benda.some(b => b.i === aku && b.rupa === 'bayang'); if (punya || L.siap(aku, k) && (k === 4 || !a || a.sudah && a.t >= a.bebas || S.potong)) { I.s[k] = 1; sT[k] = 0; } }
     return I;

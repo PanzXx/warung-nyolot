@@ -1,7 +1,7 @@
 // Sambungan langsung antar HP (WebRTC lewat PeerJS), bentuk bintang: semua tamu tersambung ke pembuat room, yang meneruskan ke tamu lain.
 //   pesan = pasti sampai dan urut (lobi, jurus, luka, tumbang, chat). gerak = paket kecil 40 kali per detik, yang telat atau hilang dibuang.
 const Net = (() => {
-  const PREFIX = 'adidaya-v1-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = typeof Relay === 'undefined' ? { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } : Relay.ES;
+  const PREFIX = 'adidaya-v2-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = typeof Relay === 'undefined' ? { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } : Relay.ES;
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname), kini = () => performance.now(); // delay buatan, hanya jalan di laptop penguji
   const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % ABC.length]).join(''), cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   let peer = null, tuan = false, C = null, timer = 0, beat = 0, prev = 0, redial = null, tutup = false; const line = new Map(); // id -> { c, cepat, still, rtt, selisih, contoh }. Tamu hanya punya satu: 'tuan'
