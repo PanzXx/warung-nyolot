@@ -4,7 +4,7 @@ const Aturan = (() => {
   const K = {
     r: .42, tinggi: 1.85, mata: 1.6, langkah: .55, panjat: 1.5,
     lari: 7.4, percepat: 70, rem: 55, udara: 26, lompat: 9, g: 23, maks: 30, atap: 46,
-    geserLaju: 23, geserLama: .19, geserCd: 2.6, geserKebal: .16,
+    geserLaju: 23, geserLama: .19, geserCd: 2.1, geserKebal: .16,
     pulihTunggu: 6, pulih: 18, bangun: 2.7, kebalBangun: 1.6,
     ultPasif: 1.4, ultLuka: .125, obat: 80, obatCd: 16,
     terbangLaju: 11.5, terbangHabis: 1 / 7.5, terbangIsi: 1 / 4.5,
@@ -77,7 +77,7 @@ const Aturan = (() => {
     if (p.geserN < (D.geserN || 1)) { p.geserIsi += dt; if (p.geserIsi >= (D.geserCd || K.geserCd)) { p.geserIsi = 0; p.geserN++; } } if (p.darat) p.tenaga = Math.min(1, p.tenaga + dt * K.terbangIsi); else if (!p.terbang) p.tenaga = Math.min(1, p.tenaga + dt * K.terbangIsi * .3);
     const ringan = ada(p, 'ringan'), lambat = ada(p, 'lambat') ? 1 - s.lambatK : 1, cepat = K.lari * (D.laju || 1) * lambat * (ada(p, 'cepat') ? 1 + s.cepatK : 1) * (p.pelan || 1) * (mag > .1 && !(p.luncur > 0) ? 1 - .22 * jepit(-(wx * Math.sin(p.yaw) - wz * Math.cos(p.yaw)) * 1.3, 0, 1) : 1); p.laju0 = cepat; // mundur 22% lebih pelan, supaya yang jarak dekat bisa mengejar
     // geser: dorongan pendek ke arah jalan, kebal sebentar di awalnya
-    if (I.geser && p.geserN > 0 && !diam && p.geser <= 0 && !p.paksa) { const a = arah(p.yaw, p.pitch); if (mag > .2) { p.gx = wx; p.gz = wz; p.gy = p.terbang ? jepit((wx * a[0] + wz * a[2]) * a[1], -.6, .6) : 0; } else { p.gx = Math.sin(p.yaw); p.gz = -Math.cos(p.yaw); p.gy = 0; } p.geser = K.geserLama; p.geserN--; s.kebal = Math.max(s.kebal || 0, K.geserKebal); if (p.tali) putusTali(p, J); J.push({ t: 'geser', x: p.gx, z: p.gz }); }
+    if (I.geser && p.geserN > 0 && !diam && p.geser <= 0 && !p.paksa) { const a = arah(p.yaw, p.pitch); if (p.aksi && p.aksi.k === 5) p.aksi = null; if (mag > .03) { p.gx = wx; p.gz = wz; p.gy = p.terbang ? jepit((wx * a[0] + wz * a[2]) * a[1], -.6, .6) : 0; } else { p.gx = Math.sin(p.yaw); p.gz = -Math.cos(p.yaw); p.gy = 0; } p.geser = K.geserLama; p.geserN--; s.kebal = Math.max(s.kebal || 0, K.geserKebal); if (p.tali) putusTali(p, J); J.push({ t: 'geser', x: p.gx, z: p.gz }); }
     // benang ayunan
     if (p.tali && (!I.ayun || lumpuh(p) || ada(p, 'akar'))) putusTali(p, J, !lumpuh(p));
     if (p.paksa) { // gerakan paksa dari jurus: melesat ke titik atau arah

@@ -3,7 +3,7 @@
 // Semua masukan dikumpulkan di sini dan dibaca main.js sekali tiap bingkai lewat baca().
 const Kontrol = (() => {
   const el = s => document.querySelector(s), A = () => Grafis.D, { jepit, beda, arah, ada } = Aturan, TUNGGU = .22;
-  let H = { hidup: () => false, jeda() {}, papan() {}, obrol() {}, aku: () => null }, laptop = matchMedia('(hover:hover) and (pointer:fine)').matches, dYaw = 0, dPitch = 0, bidikan = 0, batal = false, jariT = 0, lompatT = 0, geserT = 0;
+  let H = { hidup: () => false, jeda() {}, papan() {}, obrol() {}, aku: () => null }, laptop = matchMedia('(hover:hover) and (pointer:fine)').matches, dYaw = 0, dPitch = 0, bidikan = 0, batal = false, jariT = 0, lompatT = 0, geserT = 0, arahX = 0, arahY = 0, arahW = 0; // arah joystick terakhir, dipakai dash
   const tekan = new Set(), sT = [0, 0, 0, 0, 0], tahan = [0, 0, 0, 0, 0], tikus = { serang: 0 };
   const gaya = v => { laptop = v; document.documentElement.classList.toggle('laptop', v); }; gaya(laptop);
   const getar = p => { if (A().getar && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(p); } catch { /* tidak didukung */ } };
@@ -64,7 +64,7 @@ const Kontrol = (() => {
     const p = L.H[aku], D = Hero.D[p.h], serang = tikus.serang || ditahan('serang'), I = { mx: 0, mz: 0, lompat: false, naik: false, turun: false, geser: false, serang: false, s: [0, 0, 0, 0, 0], h: tahan.slice() };
     const g = A().bantu && boleh && p.hidup ? bantu(L, aku, dt, serang || bidikan) : 1; if (dYaw || dPitch) { p.yaw += dYaw * g; p.pitch = jepit(p.pitch + dPitch * g, -1.45, 1.45); dYaw = dPitch = 0; } if (p.yaw > 3.1416) p.yaw -= 6.283185; else if (p.yaw < -3.1416) p.yaw += 6.283185;
     lompatT -= dt; geserT -= dt; if (!boleh || !p.hidup) { for (let k = 0; k < 5; k++) sT[k] = 0; if (bidikan) { batal = true; lepasJurus(bidikan); } return I; }
-    let x = tuts('kanan') - tuts('kiri'), y = tuts('maju') - tuts('mundur'); if (joy.id !== null) { const m = Math.hypot(joy.x, joy.y); if (m > .14) { const q = Math.min(1, (m - .14) / .6); x = joy.x / m * q; y = -joy.y / m * q; } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const c = Math.cos(p.yaw), s = Math.sin(p.yaw); I.mx = c * x + s * y; I.mz = s * x - c * y;
+    let x = tuts('kanan') - tuts('kiri'), y = tuts('maju') - tuts('mundur'); if (joy.id !== null) { const m = Math.hypot(joy.x, joy.y); if (m > .08) { const q = Math.min(1, (m - .08) / .6); x = joy.x / m * q; y = -joy.y / m * q; } } const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } const c = Math.cos(p.yaw), s = Math.sin(p.yaw); if (x || y) { arahX = x; arahY = y; arahW = .12; } else if ((arahW -= dt) <= 0) arahX = arahY = 0; else if (geserT > 0) { x = arahX; y = arahY; } I.mx = c * x + s * y; I.mz = s * x - c * y;
     I.lompat = lompatT > 0; lompatT = 0; I.naik = !!(tuts('lompat') || ditahan('lompat')); I.turun = !!(tuts('turun') || ditahan('turun')); if (geserT > 0) { I.geser = true; if (p.geserN > 0) geserT = 0; } I.serang = !!serang;
     if (!serang && A().otomatis && !laptop) { const j = L.sasar(aku, D.bot.a, .07); I.serang = j >= 0 && !ada(L.H[j], 'kebal'); }
     // jurus yang ditekan sedikit kecepetan ditunggu sebentar, lalu keluar sekali saja
@@ -73,5 +73,5 @@ const Kontrol = (() => {
   }
   function bersih() { tekan.clear(); for (const id of [...jari.keys()]) lepasJari(id); if (bidikan) { batal = true; lepasJurus(bidikan); } tahan.fill(0); sT.fill(0); tikus.serang = 0; dYaw = dPitch = lompatT = geserT = 0; }
   function rupa() { const h = hud.classList; for (const b of ['kecil', 'sedang', 'besar']) h.toggle('t-' + b, A().besar === b); h.toggle('tukar', !!A().kiri); hud.style.setProperty('--pekat', A().pekat / 100); requestAnimationFrame(ukurStik); } addEventListener('resize', () => requestAnimationFrame(ukurStik));
-  return { pasang(h) { H = { ...H, ...h }; }, baca, bersih, rupa, getar, kunci, terkunci, lepasKunci() { if (terkunci()) document.exitPointerLock(); }, B, tolehkan, picu, usai, get laptop() { return laptop; }, get bidikan() { return bidikan; }, get batal() { return batal; }, get jx() { return joy.x; }, uji: { tikus, jari, joy } };
+  return { pasang(h) { H = { ...H, ...h }; }, baca, bersih, rupa, getar, kunci, terkunci, lepasKunci() { if (terkunci()) document.exitPointerLock(); }, B, tolehkan, picu, usai, get laptop() { return laptop; }, get bidikan() { return bidikan; }, get batal() { return batal; }, get jx() { return joy.x; }, get arah() { return arahX || arahY ? Math.atan2(arahX, arahY) : null; }, uji: { tikus, jari, joy } };
 })();

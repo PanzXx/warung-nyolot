@@ -6,14 +6,17 @@ Arena hero super 3D untuk 2 sampai 4 pemain, sudut pandang dari belakang badan. 
 | Mau ubah | Buka |
 |---|---|
 | Angka umum (laju, lompat, darah, jeda geser, target, lama tanding), fisika badan, terbang, tali | `js/aturan.js` (`K`) |
-| Hero: darah, pasif, jurus, luka, jeda, kapan bot memakainya | `js/hero.js` (`D.{id}.S[0..4]` = serangan, tiga jurus, pamungkas) |
+| Hero: darah, pasif, jurus, luka, jeda, kapan bot memakainya | `js/hero.js` (`D.{id}.S[0..5]` = serangan, tiga jurus, pamungkas, jurus kombo) |
 | Luka, peluru, zona, ledakan, efek kuncian, siapa mengenai siapa | `js/laga.js` |
 | Denah tiga arena dan suasananya | `js/peta.js`, lalu `node tools/panggang.js` untuk menghitung ulang cahayanya |
 | Cara pikir dan level bot | `js/bot.js` (`LV`) |
 | Peti pasokan dan hujan batu | `js/paket.js` (jadwal dari `seed`), lukanya di `hujanan()` dalam `js/main.js` |
-| Rupa dan gerak tokoh | `js/tubuh.js`: `JURUS` = pose per saat, `GAYA[hero][jurus]` = pose yang dipakai; lalu `tools/potret.js` untuk potret menu |
-| Efek jurus | `js/kilau.js` (`AKSI` = saat jurus keluar, `PEL` = peluru, `ZON` = zona, `FX` = kejadian) |
-| Kamera, urutan gambar, tingkat grafis | `js/panggung.js`, `js/grafis.js`; shader di `js/gl.js` |
+| Rupa tokoh (jala, warna, bahan) | `tools/pahat-hero.js` (bentuk tiap hero) dan `tools/pahat.js` (pemahatnya) → `gambar/t-{hero}.bin`; naikkan `VB` di `js/panggung.js`, lalu `tools/potret.js` untuk potret menu |
+| Rangka (38 tulang), jalan, lari, lompat, dash, kaki menapak | `js/tubuh.js` |
+| Gerak jurus | `js/gerak.js`: satu gerak sendiri untuk tiap serangan dan jurus tiap hero |
+| Efek jurus | `js/kilau.js` (`AKSI` = saat jurus keluar, `KOMBO` = tiap langkah jurus kombo, `PEL` = peluru, `ZON` = zona, `FX` = kejadian) |
+| Kamera, urutan gambar, jejak senjata (`berjejak`), cahaya memancar (`pijar`) | `js/panggung.js`; shader di `js/gl.js` |
+| Tingkat grafis dan tebakan perangkat | `js/grafis.js` (`TK`, `tebak`; naikkan angka `tkV` kalau tebakannya berubah, supaya perangkat lama menebak ulang) |
 | Joystick, tombol, bidikan, papan ketik | `js/kontrol.js` |
 | HUD, papan skor, pengumuman, latihan | `js/hud.js` |
 | Menu, pilih hero, room, setelan, hasil | `js/menu.js`, `index.html`, `style.css` |
@@ -25,7 +28,7 @@ Arena hero super 3D untuk 2 sampai 4 pemain, sudut pandang dari belakang badan. 
 Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pelengkap opsional: tidak perlu dibaca untuk perubahan biasa, dan jangan dihapus.
 
 ## Yang gampang terlewat
-- `aturan`, `peta`, `hero`, `laga`, `bot`, `susun`, `tubuh`, dan `paket` murni hitungan dan bisa dijalankan di Node (`tools/muat.js`). **Mengubah angka hero = jalankan `node tools/uji.js 3`** (duel semua pasangan, sekitar setengah menit). Duel satu lawan satu, bebas berempat, dan tim memberi urutan hero yang berbeda, jadi lihat ketiganya sebelum menurunkan seseorang.
+- `aturan`, `peta`, `hero`, `laga`, `bot`, `susun`, `gerak`, `tubuh`, dan `paket` murni hitungan dan bisa dijalankan di Node (`tools/muat.js`). **Mengubah angka hero = jalankan `node tools/uji.js 3`** (duel semua pasangan, sekitar setengah menit). Duel satu lawan satu, bebas berempat, dan tim memberi urutan hero yang berbeda, jadi lihat ketiganya sebelum menurunkan seseorang.
 - **Yang menyerang menentukan kena atau tidak; yang kena menghitung darah, kematian, dan efek di badannya sendiri.** Pembuat room menjalankan bot dan menentukan akhir pertandingan. Semua lewat pembuat room.
 - Skor akhir dikirim bersama pesan usai dan dikunci (`pasSkor`), supaya semua layar menampilkan angka yang sama walau kabar tumbangnya datang belakangan. `M.mauUsai` menunda pesan itu sampai kabar tumbang terakhir terkirim.
 - `Net.siapJam` itu getter, bukan fungsi. `Net.live()` hanya berarti di tamu; di pembuat room pakai `Net.ada`.
@@ -34,10 +37,15 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Jurus dengan `mode`: `tahan` (selama ditekan), `isi` (makin lama makin kuat), `bidik` (tahan untuk memilih tempat, geser ke "Batal" untuk urung). Tanpa `mode` = langsung keluar.
 - Kelas CSS `.penuh` = pamungkas siap. Panel menu memakai `.halaman`.
 - Di HP gamenya ada di dalam iframe `datar.js`, jadi alat uji harus masuk ke bingkai itu.
-- Empat tingkat grafis: Kentang, Rendah, Sedang, Tinggi, ditambah Otomatis yang menurunkan resolusi kalau tersendat. Setelannya di `adidaya-setelan` dan tetap milik perangkat.
+- Lima tingkat grafis: Kentang (HP lama), Rendah, Sedang (Helio G99), Tinggi, Epik (iPhone 13 Pro ke atas), ditambah Otomatis yang menurunkan resolusi lalu tingkatnya kalau tersendat. `pijar` hanya di Tinggi dan Epik. Setelannya di `adidaya-setelan` dan tetap milik perangkat.
+- **Jurus kombo**: tiap serangan biasa mengisi `p.u.km` sampai sebanyak `pip` atau `rantai` hero itu (3 atau 4). Penuh dan ada yang kena (`p.u.kmK`) = serangan berikutnya otomatis menjadi `S[5]`. Isinya beberapa langkah, tiap langkah mengirim `L.fx('km', { i, q })`. Dash membatalkannya.
+- `L.fx(nama, isi)`: jangan memakai kunci `n` di `isi`, karena menimpa nama kejadiannya.
+- **Dash mengikuti joystick menurut arah kamera**, ke mana pun; joystick diam = maju. Arah terakhir diingat 0,12 detik (`js/kontrol.js`).
+- Model tokoh dimuat saat dibutuhkan (`Panggung.muatBadan`); pertandingan menunggu hero yang ikut, sisanya menyusul (`muatSisa`).
 - Serangan biasa bercabang: `pilih()` menentukan nomor gerakannya (dekat = pukul, jauh = lempar), `N[nomor]` menimpa jeda dan waktunya. Baca waktunya lewat `Hero.waktu(h, k, n)`, bukan langsung dari `S[k]`.
-- Pose: waktu 0 sampai 1 = ancang-ancang sampai kena, di atas 1 = detik sesudah kena. Jangan membuat jurus dengan dua pose saja, hasilnya kaku.
+- Gerak: waktu 0 sampai 1 = ancang-ancang sampai kena, di atas 1 = detik sesudah kena. Jangan membuat jurus dengan dua pose saja, dan panggul serta kaki harus ikut, bukan hanya lengan.
 - Bentuk efek (`Kilau.bentuk`) digambar berkelompok oleh `bentukan()` di `js/panggung.js`. Jangan digambar satu per satu, FPS langsung turun.
+- Efek di dekat kamera sengaja memudar supaya layar tidak putih semua.
 - Ledakan **tidak boleh berupa cincin yang membesar**: pakai distorsi, percikan, dan serpihan. Lingkaran diam sebagai tanda bahaya boleh.
 
 ## Keputusan pemilik
@@ -45,6 +53,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Sepuluh hero harus beda cara main, bukan ganti warna. Tiap jurus terbaca dan ada penangkalnya.
 - Tanpa cari lawan acak, peringkat global, turnamen, atau tantangan harian.
 - Harus ramai dan terasa besar: jeda jurus pendek (3 sampai 10 detik), serangan biasa berguna dari dekat dan jauh, efek tebal, gerak lentur (masukan pemilik sesudah versi pertama: kaku, jeda lama, jurus tipis). Waktu geser tetap menentukan.
+- Masukan kedua: serangan biasa harus beragam dan memunculkan jurus kombo, seluruh badan ikut bergerak, tiap jurus punya geraknya sendiri, efek lebih kacau. Ini game terberat di situs: Helio G99 harus lancar di Sedang, di bawahnya Kentang. Arenanya sudah disukai, jangan diubah.
 
 ## Mengetes
 - `node tools/uji.js [n] [arena, -1 semua] [level]`: keseimbangan hero dan kejadian aneh (macet, keluar arena).
