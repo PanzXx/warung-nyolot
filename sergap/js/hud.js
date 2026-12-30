@@ -81,7 +81,7 @@ const Hud = (() => {
     const k = Math.max(0, p.kaitCd / K.kaitJeda), kk = p.kait.st ? 1 : Math.min(1, k), kd = Math.round(kk * 40) / 40; for (const e of [q('b-kait'), q('l-kait')]) if (e._c !== kd) { e._c = kd; e.style.setProperty('--sisa', kd); e.classList.toggle('siap', kd === 0); }
     // tombol luncur: gambarnya jongkok waktu diam atau jalan, meluncur waktu lari, dan menyala selama meluncur atau jongkok
     { const b = q('b-luncur'), l = p.luncur > 0, j = !l && !!p.jongkok, r = l || !j && p.lari > .5 ? 'luncur' : 'jongkok'; kelas(b, 'nyala', p.hidup && (l || j)); if (b._r !== r) { b._r = r; b.querySelector('use').setAttribute('href', '#i-' + r); } }
-    if (kartuT && M.t > kartuT) { kartuT = 0; q('kartu').className = ''; }
+    if (kartuT && M.t > kartuT) { kartuT = 0; q('kartu').classList.remove('ada'); } // gaya skinnya jangan dilepas di sini: kartunya masih memudar
     teks(qs('#waktu'), `Duluan ${M.target}  ·  ${mmss(Math.max(0, M.t))}`); if (M.mode === 'net') { const g = Net.ping; if (!q('ping')._t0 || performance.now() - q('ping')._t0 > 700) { q('ping')._t0 = performance.now(); teks(qs('#ping i'), g ? g + ' ms' : ''); q('ping').className = g > 180 ? 'buruk' : g > 100 ? 'sedang' : ''; const hening = !M.host && Net.quiet() > 1.4 && !M.akhir; q('sinyal').hidden = !hening; } } if (Grafis.D.lihat) teks(qs('#fps'), Math.round(Grafis.L.fps) + ' fps');
   }
   return { ulang: tayang, pilihan, belum, tertimpa, jurus, susun, skor, papan, hitung, pojok, tutor, kena, kebal, luka, kabar, kill, tumbang, bangun, habis, usai, tutup, silau, bingkai, warna, contoh };

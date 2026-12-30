@@ -26,7 +26,9 @@ Tembak-tembakan sudut pandang mata untuk 2 sampai 4 pemain, lawan bot atau teman
 Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pelengkap opsional: tidak perlu dibaca untuk perubahan biasa, dan jangan dihapus.
 
 ## Yang gampang terlewat
-- **Skin Phoenix** memakai bentuk 3D dari gambar, hanya dimuat kalau ada yang memakainya. Selama belum termuat (dan untuk serpihan tumbang, `K.polos`) dipakai balok bercorak. Jalanya satu sisi, sisi lain dicerminkan. Di pandangan sendiri sayapnya sengaja hanya mengembang 42% supaya musuh tidak tertutup. Uratnya (`TK>1`) hanya di grafis tertinggi.
+- **Kartu kill (`#kartu`)**: waktu menghilang cukup lepas kelas `ada`. Kalau kelas skinnya (`sk4`) ikut dilepas, kartunya melar jadi kotak besar selama memudar (pernah jadi bug).
+- **Hentakan** ada dua: `rv` di `js/aturan.js` menggeser bidikan sungguhan (ikut memengaruhi keseimbangan), sedangkan pegas `R.en` di `js/main.js` hanya menggerakkan tangan dan kamera, besarnya mengikuti `rv`. Bagian kamera mengikuti setelan guncangan.
+- **Skin Phoenix** memakai bentuk 3D dari gambar, hanya dimuat kalau ada yang memakainya. Selama belum termuat (dan untuk serpihan tumbang, `K.polos`) dipakai balok bercorak. Jalanya satu sisi, sisi lain dicerminkan. Di pandangan sendiri sayapnya sengaja hanya mengembang 42% supaya musuh tidak tertutup. Urat baranya menyala terus di semua grafis (pemilik minta nyala aktif), api di larasnya meredup waktu membidik.
 - `aturan`, `peta`, `susun`, `jurus`, dan `bot` murni hitungan dan jalan di Node. **Sesudah mengubah angka: `node tools/uji.js aturan`, `bot`, dan `senjata`.**
 - Yang menembak menentukan kena; yang kena menghitung darah dan kematiannya sendiri. Pembuat room menjalankan bot dan mengesahkan skor.
 - `Aturan.langkah` menulis kejadian ke daftar `J` (`tembak`, `isi`, `satu`, `penuh`, `batal`, `pukul`, `kenaPukul`, `jurus`), lalu `kejadian()` di `js/main.js` yang membunyikan dan menggambarnya.

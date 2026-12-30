@@ -81,11 +81,15 @@ vec3 e=langit(vec3(r.x,abs(r.y),r.z))*(r.y<0.?.4:1.);c+=mix(vec3(.05),a*1.5+.03,
 float h=max(dot(normalize(uSun-v),n),0.);c+=uSunW*s*mix(vec3(.06),a*1.6+.04,mt)*(pow(h,18.)*.35+pow(h,90.)*1.6);
 vec3 kl=uKilat.xyz-vP;float kd=dot(kl,kl);c+=(a+.03)*uKilatW*uKilat.w*max(dot(n,kl)/sqrt(kd+.01),0.)/(1.+kd*.22);
 float al=ns(vec2(vU.x*.030-uT*1.1,vU.y*.055+uT*.35))*.65+ns(vec2(vU.x*.085-uT*2.1,vU.y*.12))*.35,ny=.75+.25*sin(uT*2.4+vL.z*7.);
-c=mix(c,a*(1.05+.35*al),em*.85)+a*em*vec3(1.25,.72,.34)*(smoothstep(.35,.8,al)*1.5+uPanas*1.6)*ny;
+float gl=pow(.5+.5*sin(vL.z*9.+uT*3.6),6.);c=mix(c,a*(1.25+.5*al),em*.85)+a*em*vec3(1.35,.74,.32)*(.45+smoothstep(.35,.8,al)*1.9+gl*1.1+uPanas*1.6)*ny;
+// Urat bara: selalu menyala, dengan gelombang terang yang merambat dari popor ke moncong
 #if TK>1
-float u=abs(ns(vU*.055)*.6+ns(vU*.12+7.)*.4-.5),lj=pow(.5+.5*sin(vL.z*11.+uT*2.6),8.),rt=smoothstep(.034,.0,u)*gelap*(lj*.75+uPanas*1.35);c+=vec3(1.5,.36,.05)*rt;
+float u=abs(ns(vU*.055)*.6+ns(vU*.12+7.)*.4-.5);
+#else
+float u=abs(ns(vU*.062)-.5)*.62;
 #endif
-float lb=vO.w*smoothstep(-.8,-.95,vO.z/(length(vO.xyz)+.001))*step(vL.z,-.5);c=mix(c,vec3(.02,.008,.004)+vec3(1.6,.42,.06)*uPanas,lb*.85);c+=vec3(1.2,.30,.04)*uPanas*(smoothstep(-.12,-.58,vL.z)*.38*(.4+a.r)+f*.55);c+=vec3(1.,.34,.07)*f*(.10+.05*sin(uT*3.));
+float rt=smoothstep(.036,.0,u)*gelap*(.42+al*.5+gl*1.3+uPanas*1.2);c+=vec3(1.7,.42,.055)*rt+vec3(.55,.10,.012)*smoothstep(.12,.0,u)*gelap*(.25+gl*.7+uPanas*.5);
+float lb=vO.w*smoothstep(-.8,-.95,vO.z/(length(vO.xyz)+.001))*step(vL.z,-.5);c=mix(c,vec3(.02,.008,.004)+vec3(1.6,.42,.06)*uPanas,lb*.85);c+=vec3(1.2,.30,.04)*uPanas*(smoothstep(-.12,-.58,vL.z)*.38*(.4+a.r)+f*.55);c+=vec3(1.,.34,.07)*f*(.30+.12*sin(uT*5.+vL.z*8.));
 if(bakar<8.)c=mix(vec3(2.6,1.15,.25),c,smoothstep(.0,.16,bakar));o=vec4(akhir(uTeduh>=0.?c:berkabut(c,v,j)),1.);}`;
   const LANGIT_V = `out vec2 vD;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=p;gl_Position=vec4(p,.99999,1.);}`;
   const LANGIT_F = `${LANGIT}${AKHIR}
