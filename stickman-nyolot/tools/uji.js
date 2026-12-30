@@ -16,7 +16,7 @@ function periksa(S, H, tag) {
     for (const k in f) if (typeof f[k] === 'number' && !Number.isFinite(f[k])) lapor(`${tag} ${k}=${f[k]} t=${S.t}`);
     if (Math.abs(f.x) > K.L || f.y < 0 || f.y > K.ATAP + 1) lapor(`${tag} keluar arena x=${f.x} y=${f.y} ${nama[f.st]} ${LIST[f.j].id}`);
     const v = Math.max(Math.abs(f.vx), Math.abs(f.vy)), h = H[f.i], korban = f.st === ST.KENA || f.st === ST.TERBANG; if (v > K.VMAX) lapor(`${tag} laju ${v} ${LIST[f.j].id}`); M.v = Math.max(M.v, v); M.y = Math.max(M.y, f.y); M.kombo = Math.max(M.kombo, f.cb); if (korban) M.vk = Math.max(M.vk, v);
-    h.k = (korban || f.st === ST.KUNCI) && S.fs === 1 ? h.k + 1 : 0; M.kaku = Math.max(M.kaku, h.k); if (h.k > 900) { lapor(`${tag} terkunci ${h.k} langkah, ${nama[f.st]} kombo ${f.cb}`); h.k = 0; }
+    h.k = (korban || f.st === ST.KUNCI) && S.fs === 1 ? h.k + (S.fk > 0 ? 0 : 1) : 0; /* adegan beku tidak dihitung */ M.kaku = Math.max(M.kaku, h.k); if (h.k > 900) { lapor(`${tag} terkunci ${h.k} langkah, ${nama[f.st]} kombo ${f.cb}`); h.k = 0; }
     const id = f.st + '_' + f.j, bebas = [ST.DIAM, ST.TAHAN, ST.UDARA, ST.KO, ST.MENANG].includes(f.st); h.d = id === h.id && !bebas && S.fs === 1 && f.f <= h.f && f.bk <= 0 && f.lm <= 0 && S.lt <= 0 && S.fk <= 0 ? h.d + 1 : 0; if (h.d > 400) { lapor(`${tag} macet ${nama[f.st]} ${LIST[f.j].id} f=${f.f}`); h.d = 0; } h.id = id; h.f = f.f;
   }
   if (S.tb.length > 14) lapor(`${tag} peluru ${S.tb.length}`);

@@ -1,6 +1,6 @@
 // Data semua jurus. Murni angka: tidak menyentuh layar, jadi bisa diuji di Node. Waktu dalam langkah (60 per detik), jarak dalam satuan dunia (tinggi badan 180).
 // Satu pukulan b: a..z = kapan kena, k = kotak [x0,y0,x1,y1] di depan badan, l = luka, s = lama kaku, vx/vy = dorongan ke korban (MENGGANTI lajunya, bukan menambah),
-//   q = lama beku saat kena, tg = beban ke pertahanan, bb = beban kombo (100 = korban lepas), br = berat, tr = korban ditarik ke depan badan, li = korban diangkat walau sedang di udara, tk = korban ditarik dari jauh dalam sekian langkah
+//   q = lama beku saat kena, tg = beban ke pertahanan, bb = beban kombo (100 = korban lepas), br = berat, tr = korban ditarik ke depan badan, li = korban diangkat walau sedang di udara, tk = korban ditarik dari jauh dalam sekian langkah, rv = kiri dan kanan korban tertukar sekian langkah, rc = korban keracunan sekian langkah
 // Satu jurus: n = panjang, sl = ancang-ancang sambil mengejar, jk = jarak ideal, kj = jauh kejarnya, mj = maju kalau tidak ada yang dikejar, g = [kapan, vx, vy, rem] pengatur laju,
 //   bk = boleh disambung sesudah kena, bw = boleh disambung kalau luput, nx = sambungan tombol serang, or = warna bola (0 merah, 1 emas, 2 biru), lv = kelas (1 biasa, 2 jurus, 3 jurus kuat, 4 ulti),
 //   ud = 1 jurus udara, 2 = dari tanah lalu naik, tb = menembus badan lawan, kb = [dari, sampai] kebal, zr = [dari, sampai] tidak goyah, pr = [kapan, peluru]
@@ -11,7 +11,7 @@
 const Jurus = (() => {
   const D = {}, LIST = [], P = {};
   const BIASA = { kaki: 0, el: 0, n: 24, sl: 5, jk: 74, kj: 120, mj: 5, g: [], rem: .8, bk: 9, bw: 15, bh: 0, nx: '', nj: '', tp: null, th: 1, or: -1, lv: 1, ud: 0, tb: 0, lo: 0, gr: 1, b: [], pr: [] };
-  const PUKUL = { l: 25, s: 17, vx: 4, vy: 0, q: 5, tg: 9, bb: 5, br: 0, tr: 0, li: 0, tk: 0 };
+  const PUKUL = { l: 25, s: 17, vx: 4, vy: 0, q: 5, tg: 9, bb: 5, br: 0, tr: 0, li: 0, tk: 0, rv: 0, rc: 0 };
   const j = (id, o) => { const m = { id, ...BIASA, ...o }; m.b = m.b.map(b => ({ ...PUKUL, ...b })); for (const k of ['bs', 'ba']) if (m[k]) m[k] = { ...PUKUL, ...m[k] }; if (!m.bh) m.bh = Math.max(4, m.bw - 3); m.no = LIST.length; D[id] = m; LIST.push(m); };
   const peluru = (id, o) => { P[id] = { id, n: 70, w: 40, t: 60, vx: 20, vy: 0, dx: 56, kali: 1, tunda: 0, sasar: 0, balik: 0, utuh: 0, ...o, b: { ...PUKUL, ...o.b } }; };
 
@@ -317,9 +317,9 @@ const Jurus = (() => {
   peluru('khodam', { vx: 0, sasar: 1, dx: 0, y: 100, w: 60, t: 130, tunda: 8, n: 10, utuh: 1, b: { l: 38, s: 30, vx: 2, q: 7, br: 1, tg: 12, bb: 4 } });
 
   // ---------- 10. KEBUT, sepatu kilat: lari mengisi tenaganya. Begitu penuh, serangan berikutnya jadi terjangan petir dari jauh, dan ultinya lari menembus waktu ----------
-  j('kb_a1', { kaki: 1, n: 21, sl: 5, jk: 66, bk: 7, bw: 12, nx: 'kb_a2', or: 1, b: [{ a: 5, z: 7, k: [0, 40, 124, 165], l: 17, s: 17, vx: 3, q: 4, tg: 7 }] });
+  j('kb_a1', { kaki: 2, n: 23, sl: 4, jk: 62, bk: 10, bw: 14, nx: 'kb_a2', or: 1, b: [{ a: 4, z: 5, k: [0, 50, 122, 165], l: 7, s: 16, vx: 2, q: 2, tg: 3, bb: 2, tr: 1 }, { a: 9, z: 11, k: [0, 50, 128, 165], l: 11, s: 17, vx: 3, q: 4, tg: 4, bb: 3 }] });
   j('kb_a2', { kaki: 1, n: 22, sl: 4, jk: 74, bk: 8, bw: 13, nx: 'kb_a3', nj: 'kb_aj', or: 0, b: [{ a: 5, z: 8, k: [0, 30, 134, 160], l: 18, s: 18, vx: 3, tg: 8 }] });
-  j('kb_a3', { kaki: 2, n: 30, sl: 5, jk: 66, bk: 15, bw: 21, nx: 'kb_a4', nj: 'kb_aj', th: 2, or: 2, b: [{ a: 5, z: 7, k: [-10, 0, 128, 110], l: 12, s: 19, tr: 1, q: 3 }, { a: 11, z: 14, k: [-10, 40, 132, 190], l: 17, s: 20, vx: 3 }] });
+  j('kb_a3', { kaki: 1, n: 34, sl: 4, jk: 64, bk: 19, bw: 25, nx: 'kb_a4', nj: 'kb_aj', th: 2, or: 2, b: [{ a: 4, z: 5, k: [-10, 40, 124, 165], l: 7, s: 18, tr: 1, q: 2, bb: 2, tg: 4 }, { a: 9, z: 11, k: [-10, 30, 124, 185], l: 9, s: 19, tr: 1, q: 3, bb: 3, tg: 5 }, { a: 15, z: 18, k: [-10, 40, 134, 190], l: 16, s: 20, vx: 3 }] });
   j('kb_a4', { kaki: 1, n: 36, sl: 8, jk: 72, bk: 15, bw: 26, nx: 'kb_a5', nj: 'kb_ak', th: 3, or: 1, b: [{ a: 9, z: 13, k: [-20, 20, 146, 180], l: 30, s: 34, vx: 7, q: 8, br: 1, tg: 14, bb: 7 }] });
   j('kb_a5', { kaki: 1, n: 40, sl: 0, mj: 0, tp: [8, 62], kb: [4, 10], bk: 22, bw: 31, nx: 'kb_a6', th: 4, or: 0, b: [{ a: 16, z: 19, k: [-30, 0, 128, 190], l: 28, s: 26, vx: 2, q: 7, br: 1, tg: 13, bb: 6 }] });
   j('kb_a6', { kaki: 7, n: 54, sl: 5, jk: 64, kj: 160, bk: 37, bw: 46, nx: 'kb_a7', th: 5, or: 2, b: [...[6, 11, 16, 20, 24, 27].map(a => ({ a, z: a + 1, k: [-20, 10, 134, 190], l: 7, s: 18, tr: 1, q: 2, bb: 2, tg: 4 })), { a: 33, z: 36, k: [-10, 0, 142, 200], l: 24, s: 36, vx: 4, q: 8, br: 1, tg: 13 }] });
@@ -473,6 +473,93 @@ const Jurus = (() => {
     jv: [[0, 0, 0], [40, 40, 10, 6], [54, 0, 10, 6], [68, 40, 10, 6], [90, 0, 0, 8], [218, 0, 0], [226, 0, 30, 10], [244, 90, 60, 6], [256, -40, 120, 6], [268, 80, 150, 6], [280, 0, 90, 8], [298, -80, 70, 14], [316, 0, 40, 1], [372, 0, 0]],
     pk: [[44, 24, 0], [58, 24, 0], [72, 24, 1], ...[246, 258, 270].map(t => [t, 26, 0]), [284, 24, 0], [316, 165, 2]], buang: [316, 22, 14], kaku: [[24, 218], [218, 300]] });
 
+  // ---------- tiga hero yang kerangkanya sama: serangan maju, mundur, atas, dan udara. o = { r: jangkauan, l: pengali luka } ----------
+  const umum = (w, r, l) => { const J = (id, o) => j(`${w}_${id}`, o), q = v => Math.round(v * l * 10) / 10;
+    J('af', { n: 36, sl: 0, g: [[1, 4, null, .9], [8, 30, null, 1], [15, 9, null, .78]], bk: 14, bw: 26, nx: w + '_a2', or: 1, b: [{ a: 8, z: 15, k: [0, 30, r - 10, 150], l: q(40), s: 22, vx: 7, q: 7, tg: 13 }] });
+    J('ab', { n: 40, sl: 4, kj: 60, kb: [7, 18], g: [[8, -21, null, .9]], bk: 22, bw: 29, th: 2, or: 0, b: [{ a: 6, z: 10, k: [0, 0, r + 14, 175], l: q(36), s: 26, vx: 15, q: 7, br: 1, tg: 14 }] });
+    J('au', { n: 38, sl: 6, jk: r * .56, kj: 130, bk: 12, bw: 27, nx: w + '_u0', th: 2, or: 2, lo: 1, b: [{ a: 7, z: 12, k: [-10, 0, r - 12, 235], l: q(38), vx: 2.4, vy: 20, q: 8, tg: 14, li: 1 }] });
+    J('u0', { n: 27, sl: 9, jk: r * .54, kj: 200, ud: 2, g: [[1, null, 19.3, .96]], bk: 13, bw: 17, nx: w + '_u2', or: 0, b: [{ a: 10, z: 14, k: [-10, 0, r - 8, 180], l: q(27), vx: 2.6, vy: 9, q: 6, li: 1 }] });
+    J('u1', { n: 24, sl: 5, jk: r * .54, ud: 1, bk: 9, bw: 15, nx: w + '_u2', or: 2, b: [{ a: 5, z: 8, k: [-10, 0, r - 8, 170], l: q(27), vx: 2.6, vy: 8.5, q: 6, li: 1 }] });
+    J('u2', { n: 34, sl: 6, jk: r * .52, ud: 1, gr: .5, bk: 19, bw: 24, nx: w + '_u4', th: 3, or: 0, b: [{ a: 6, z: 9, k: [-50, -30, r - 6, 190], l: q(17), vx: 2.4, vy: 7.5, q: 4, li: 1 }, { a: 14, z: 17, k: [-50, -30, r - 6, 190], l: q(20), vx: 2.4, vy: 8.8, li: 1 }] });
+    J('u4', { n: 36, sl: 0, mj: 0, ud: 1, gr: .3, tp: [7, 70], kb: [4, 9], bk: 20, bw: 26, nx: w + '_u3', th: 4, or: 1, b: [{ a: 14, z: 17, k: [-30, -30, r - 6, 185], l: q(33), vx: 2.6, vy: 10, q: 7, li: 1 }] });
+    J('u3', { n: 40, sl: 8, jk: r * .5, ud: 1, g: [[9, 3, 3, .98], [12, 4, -32, 1]], jatuh: 1, bk: 15, bw: 30, th: 5, or: 1, b: [{ a: 9, z: 15, k: [-30, -60, r - 6, 180], l: q(56), vx: 6, vy: -32, q: 11, br: 1, tg: 18, bb: 9 }] }); };
+  // kerangka ulti yang sama: babak satu sampai 88, adu ketuk 98 sampai 218, babak dua sampai lemparan terakhir di 316. Yang beda pukulannya, dunianya, dan gerakannya
+  const ultiB = (w, o) => j(w + '_ul', { n: 60, sl: 0, lv: 4, th: 9, kb: [0, 28], beku: 58, g: [[1, 2, null, .9], [6, 46, null, 1], [14, 6, null, .7]], bk: 99, bw: 50, b: [{ a: 6, z: 16, k: [-30, 0, 190, 260], l: 22.7, q: 10, tg: 60, bb: 0 }], n2: 372, naik: 0, adu: [98, 218], jl: [[0, -130, 0, 1], [18, -210, 0, 1, 14], [88, -160, 0, 1, 10], [218, -160, 0, 1], [224, -230, 0, 1, 14], [296, -200, 0, 1, 12], [372, -200, 0, 1]], kaku: [[24, 218], [218, 300]], buang: [316, 20, 15], ...o });
+
+  // ---------- 13. SEKAK, tongkat raja: tidak mengumpulkan bola dari pukulan. Tiap bidak punya jamnya sendiri (W.jam), jadi selalu ada langkah yang siap ----------
+  j('sk_a1', { n: 26, sl: 6, jk: 96, kj: 120, bk: 10, bw: 16, nx: 'sk_a2', or: 0, b: [{ a: 7, z: 10, k: [0, 30, 158, 170], l: 30, s: 20, q: 5, tg: 10 }] });
+  j('sk_a2', { n: 26, sl: 5, jk: 92, bk: 10, bw: 16, nx: 'sk_a3', nj: 'sk_aj', or: 1, b: [{ a: 6, z: 9, k: [0, 10, 152, 180], l: 30, s: 20, q: 5, tg: 10 }] });
+  j('sk_a3', { n: 38, sl: 6, jk: 88, bk: 20, bw: 27, nx: 'sk_a4', nj: 'sk_aj', th: 2, or: 2, b: [{ a: 6, z: 9, k: [-20, 20, 146, 180], l: 19, s: 21, tr: 1 }, { a: 14, z: 18, k: [-20, 20, 156, 180], l: 26, s: 25, vx: 4, q: 6 }] });
+  j('sk_a4', { n: 46, sl: 0, mj: 0, tp: [11, 76], kb: [6, 13], bk: 28, bw: 37, nx: 'sk_a5', th: 3, or: 0, b: [{ a: 20, z: 24, k: [-30, 0, 144, 215], l: 42, s: 30, vx: 3, q: 8, br: 1, tg: 15, bb: 7 }] });
+  j('sk_a5', { n: 48, sl: 5, jk: 84, kj: 150, bk: 28, bw: 38, nx: 'sk_a6', th: 4, or: 1, b: [{ a: 8, z: 12, k: [-10, 0, 160, 200], l: 19, s: 24, tr: 1, q: 4 }, { a: 18, z: 22, k: [-10, 0, 166, 200], l: 30, s: 32, vx: 4, q: 8, br: 1, tg: 13 }] });
+  j('sk_a6', { n: 60, sl: 5, jk: 78, kj: 160, bk: 40, bw: 50, nx: 'sk_a7', th: 5, or: 2, b: [...[7, 13, 19].map(a => ({ a, z: a + 3, k: [-20, 0, 154, 190], l: 15, s: 22, tr: 1, q: 3, bb: 3, tg: 6 })), { a: 31, z: 36, k: [-20, 0, 176, 200], l: 38, s: 38, vx: 5, q: 9, br: 1, tg: 14 }] });
+  j('sk_a7', { n: 82, sl: 0, mj: 0, tp: [10, 72], kb: [8, 22], bk: 60, bw: 72, th: 7, or: 1, b: [{ a: 25, z: 31, k: [-60, 0, 180, 230], l: 80, s: 40, vx: 18, vy: 14, q: 15, br: 2, tg: 30, bb: 13 }] });
+  j('sk_aj', { n: 52, sl: 6, jk: 78, kj: 160, bk: 28, bw: 40, nx: 'sk_u0', lo: 1, th: 4, or: 1, b: [{ a: 8, z: 12, k: [-20, 0, 158, 90], l: 22, s: 26, tr: 1, q: 4, tg: 8 }, { a: 22, z: 28, k: [-40, 0, 140, 245], l: 42, vx: 2.4, vy: 20.5, q: 9, br: 1, bb: 6, tg: 13, li: 1 }] }); umum('sk', 154, 1.02);
+  j('sk_m1', { n: 44, sl: 0, mj: 0, bk: 26, bw: 32, lv: 2, pr: [[9, 'kuda']] });
+  j('sk_m3', { n: 84, sl: 0, mj: 0, zr: [1, 40], bk: 62, bw: 72, lv: 3, pr: [[10, 'garpu'], [32, 'garpu2']] });
+  j('sk_e1', { n: 42, sl: 0, mj: 0, bk: 25, bw: 32, lv: 2, pr: [[11, 'gajah']] });
+  j('sk_e3', { n: 74, sl: 0, mj: 0, zr: [1, 38], bk: 54, bw: 64, lv: 3, pr: [[12, 'gajah'], [22, 'gajah'], [36, 'gajah2']] });
+  j('sk_b1', { n: 46, sl: 0, mj: 0, bk: 28, bw: 36, lv: 2, pr: [[13, 'benteng']] });
+  j('sk_b3', { n: 82, sl: 0, mj: 0, tp: [12, 84], kb: [6, 26], zr: [1, 44], bk: 62, bw: 72, lv: 3, pr: [[26, 'rokade']], b: [{ a: 20, z: 25, k: [-30, 0, 160, 200], l: 30, s: 52, vx: 0, q: 7, tg: 12 }] });
+  peluru('kuda', { vx: 0, sasar: 1, dx: 0, y: 110, w: 66, t: 140, tunda: 17, n: 10, utuh: 1, b: { l: 80, vx: 5, vy: 17, q: 11, br: 1, tg: 20, bb: 9, li: 1 } });
+  peluru('garpu', { vx: 0, sasar: 1, dx: 0, y: 110, w: 70, t: 140, tunda: 15, n: 10, utuh: 1, b: { l: 48, s: 62, vx: 0, q: 8, br: 1, tg: 16, bb: 5 } });
+  peluru('garpu2', { vx: 0, sasar: 1, dx: 0, y: 140, w: 90, t: 170, tunda: 14, n: 12, utuh: 1, b: { l: 104, vx: 6, vy: 18, q: 16, br: 2, tg: 34, bb: 14, li: 1 } });
+  peluru('gajah', { vx: 24, w: 46, t: 70, y: 96, dx: 60, n: 48, b: { l: 50, s: 34, vx: 9, q: 8, br: 1, tg: 15, bb: 6 } });
+  peluru('gajah2', { vx: 28, w: 74, t: 120, y: 112, dx: 50, n: 54, utuh: 1, b: { l: 80, vx: 20, vy: 13, q: 15, br: 2, tg: 28, bb: 12 } });
+  peluru('benteng', { vx: 17, w: 60, t: 110, y: 84, dx: 70, n: 60, utuh: 1, b: { l: 86, vx: 19, vy: 10, q: 13, br: 1, tg: 28, bb: 9 } });
+  peluru('rokade', { vx: 0, sasar: 1, dx: 0, y: 150, w: 96, t: 190, tunda: 13, n: 12, utuh: 1, b: { l: 126, vx: 8, vy: 17, q: 17, br: 2, tg: 38, bb: 14, li: 1 } });
+  peluru('ratu', { vx: 0, sasar: 1, dx: 0, y: 100, w: 64, t: 140, tunda: 9, n: 10, utuh: 1, b: { l: 48, s: 34, vx: 3, q: 8, br: 1, tg: 14, bb: 4 } });
+  ultiB('sk', { jv: [[0, 0, 0], [40, 26, 10, 6], [56, -20, 30, 6], [74, 30, 20, 6], [90, 0, 0, 8], [218, 0, 0], [226, 0, 30, 10], [242, 70, 70, 6], [256, -50, 110, 6], [270, 60, 140, 6], [284, 0, 60, 8], [300, 0, 0, 10], [372, 0, 0]], pk: [[40, 26, 0], [56, 26, 0], [74, 28, 1], [242, 26, 0], [256, 26, 0], [270, 28, 1], [316, 188, 2]], buang: [316, 14, 18] });
+
+  // ---------- 14. RETAS, tangan kosong dan papan ketik: rapat dan cepat. Virusnya membalik arah jalan lawan (rv = lamanya) ----------
+  j('hk_a1', { n: 21, sl: 5, jk: 64, bk: 7, bw: 12, nx: 'hk_a2', or: 0, b: [{ a: 5, z: 7, k: [0, 40, 118, 165], l: 24, s: 17, q: 4, tg: 7 }] });
+  j('hk_a2', { n: 21, sl: 5, jk: 64, bk: 7, bw: 12, nx: 'hk_a3', nj: 'hk_aj', or: 2, b: [{ a: 5, z: 7, k: [0, 40, 120, 165], l: 22, s: 17, q: 4, tg: 7 }] });
+  j('hk_a3', { n: 31, sl: 5, jk: 60, bk: 15, bw: 21, nx: 'hk_a4', nj: 'hk_aj', th: 2, or: 1, b: [{ a: 5, z: 7, k: [-10, 20, 118, 165], l: 15, s: 19, tr: 1, q: 3 }, { a: 11, z: 14, k: [-10, 30, 122, 185], l: 20, s: 20, vx: 3 }] });
+  j('hk_a4', { n: 37, sl: 8, jk: 70, kj: 140, bk: 16, bw: 27, nx: 'hk_a5', th: 3, or: 0, b: [{ a: 8, z: 12, k: [0, 10, 134, 180], l: 36, s: 33, vx: 7, q: 8, br: 1, tg: 15, bb: 7 }] });
+  j('hk_a5', { n: 44, sl: 0, mj: 0, tp: [9, 62], kb: [5, 11], bk: 27, bw: 35, nx: 'hk_a6', th: 4, or: 2, b: [{ a: 17, z: 20, k: [-20, 0, 122, 190], l: 16, s: 22, tr: 1, q: 4 }, { a: 23, z: 26, k: [-20, 0, 126, 190], l: 21, s: 28, vx: 3, q: 7, tg: 12 }] });
+  j('hk_a6', { n: 52, sl: 4, jk: 60, kj: 160, bk: 33, bw: 42, nx: 'hk_a7', th: 5, or: 1, b: [...[5, 8, 11, 14, 17, 20].map(a => ({ a, z: a + 2, k: [-30, 10, 124, 180], l: 8, s: 17, tr: 1, q: 2, bb: 2.5, tg: 4 })), { a: 28, z: 31, k: [-10, 0, 138, 185], l: 29, s: 35, vx: 5, q: 8, br: 1, tg: 12 }] });
+  j('hk_a7', { n: 46, sl: 4, jk: 68, bk: 27, bw: 37, nx: 'hk_a8', th: 6, or: 0, g: [[7, -16, null, .9]], pr: [[15, 'paket']], b: [{ a: 6, z: 9, k: [0, 10, 124, 180], l: 13, s: 36, vx: 5, q: 4, bb: 4 }] });
+  j('hk_a8', { n: 74, sl: 0, mj: 0, tp: [9, 60], kb: [6, 20], bk: 54, bw: 65, th: 8, or: 2, b: [...[16, 20].map(a => ({ a, z: a + 2, k: [-30, 0, 126, 190], l: 11, s: 24, tr: 1, q: 3, bb: 3 })), { a: 28, z: 33, k: [-40, -10, 150, 210], l: 58, s: 34, vx: 17, vy: 14, q: 14, br: 2, tg: 28, bb: 12 }] });
+  j('hk_aj', { n: 50, sl: 5, jk: 56, kj: 160, bk: 28, bw: 38, nx: 'hk_u0', lo: 1, th: 4, or: 1, b: [...[6, 12].map(a => ({ a, z: a + 3, k: [-20, 0, 122, 120], l: 14, s: 20, tr: 1, q: 3, bb: 4, tg: 7 })), { a: 22, z: 27, k: [-30, 0, 116, 235], l: 34, vx: 2.4, vy: 20.5, q: 9, br: 1, bb: 6, tg: 12, li: 1 }] }); umum('hk', 124, 1.04);
+  j('hk_m1', { n: 34, sl: 0, mj: 0, bk: 18, bw: 24, lv: 2, pr: [[8, 'paket'], [15, 'paket']] });
+  j('hk_m3', { n: 78, sl: 0, mj: 0, zr: [1, 50], bk: 60, bw: 70, lv: 3, pr: [...[10, 15, 20, 25, 30, 35].map(t => [t, 'banjir']), [48, 'banjir2']] });
+  j('hk_e1', { n: 38, sl: 0, mj: 0, tp: [8, 60], kb: [3, 12], bk: 22, bw: 29, lv: 2, b: [{ a: 15, z: 19, k: [-30, 0, 124, 190], l: 72, s: 40, vx: 6, q: 10, br: 1, tg: 18, bb: 8 }] });
+  j('hk_e3', { n: 78, sl: 0, mj: 0, zr: [1, 40], bk: 58, bw: 68, lv: 3, b: [{ a: 14, z: 19, k: [10, 0, 460, 230], l: 30, s: 52, tk: 9, q: 7, tg: 16, rv: 210 }, { a: 28, z: 31, k: [-40, 0, 170, 210], l: 26, s: 36, q: 5, tr: 1 }, { a: 42, z: 47, k: [-40, 0, 180, 220], l: 62, vx: 17, vy: 13, q: 13, br: 2, tg: 24, bb: 11 }] });
+  j('hk_b1', { n: 40, sl: 0, mj: 0, bk: 24, bw: 31, lv: 2, pr: [[9, 'tembokapi']] });
+  j('hk_b3', { n: 80, sl: 0, mj: 0, zr: [1, 38], bk: 60, bw: 70, lv: 3, pr: [[14, 'birus'], [28, 'birus2']] });
+  peluru('paket', { vx: 30, w: 34, t: 34, y: 100, dx: 60, n: 40, b: { l: 36, s: 28, vx: 7, q: 5, tg: 11, bb: 5 } });
+  peluru('banjir', { vx: 32, w: 40, t: 60, y: 100, dx: 56, n: 40, b: { l: 14, s: 30, vx: 3, q: 2, tg: 6, bb: 3 } });
+  peluru('banjir2', { vx: 30, w: 64, t: 110, y: 104, dx: 50, n: 46, utuh: 1, b: { l: 70, vx: 20, vy: 13, q: 14, br: 2, tg: 28, bb: 12 } });
+  peluru('tembokapi', { vx: 0, sasar: 1, dx: 0, y: 110, w: 58, t: 140, tunda: 12, n: 14, utuh: 1, b: { l: 74, vx: 4, vy: 16, q: 10, br: 1, tg: 18, bb: 8, li: 1 } });
+  peluru('birus', { vx: 0, sasar: 1, dx: 0, y: 120, w: 70, t: 140, tunda: 10, n: 10, utuh: 1, b: { l: 34, s: 56, vx: 0, q: 7, tg: 12, bb: 4 } });
+  peluru('birus2', { vx: 0, sasar: 1, dx: 0, y: 140, w: 116, t: 180, tunda: 15, n: 12, utuh: 1, b: { l: 114, vx: 6, vy: 17, q: 17, br: 2, tg: 36, bb: 14, li: 1 } });
+  ultiB('hk', { jv: [[0, 0, 0], [38, 30, 16, 5], [50, -26, 30, 5], [62, 30, 40, 5], [76, 0, 20, 6], [90, 0, 0, 8], [218, 0, 0], [226, 0, 40, 10], [238, -60, 80, 4], [248, 60, 110, 4], [258, -50, 90, 4], [268, 50, 130, 4], [280, 0, 90, 8], [300, 0, 74, 10], [372, 0, 0]], pk: [[38, 19, 0], [50, 19, 0], [62, 19, 0], [76, 23, 1], ...[238, 248, 258, 268].map(t => [t, 21, 0]), [316, 180, 2]] });
+
+  // ---------- 15. KEBUL, pod rakitan: menaruh asap di arena. Asapnya meracun (rc = lamanya), diam sebentar mengisi tangkinya ----------
+  j('vp_a1', { n: 25, sl: 6, jk: 74, bk: 9, bw: 15, nx: 'vp_a2', or: 0, b: [{ a: 6, z: 9, k: [0, 40, 128, 165], l: 27, s: 19, q: 5, tg: 9 }] });
+  j('vp_a2', { n: 25, sl: 5, jk: 74, bk: 9, bw: 15, nx: 'vp_a3', nj: 'vp_aj', or: 1, b: [{ a: 6, z: 9, k: [0, 20, 130, 170], l: 27, s: 19, q: 5, tg: 9 }] });
+  j('vp_a3', { n: 36, sl: 6, jk: 70, bk: 19, bw: 25, nx: 'vp_a4', nj: 'vp_aj', th: 2, or: 2, b: [{ a: 6, z: 9, k: [-20, 20, 128, 175], l: 18, s: 21, tr: 1 }, { a: 14, z: 17, k: [-20, 20, 134, 180], l: 24, s: 23, vx: 4, q: 6 }] });
+  j('vp_a4', { n: 44, sl: 9, jk: 82, kj: 145, bk: 20, bw: 31, nx: 'vp_a5', th: 3, or: 0, b: [{ a: 10, z: 15, k: [-10, 0, 190, 185], l: 38, s: 36, vx: 7, q: 8, br: 1, tg: 16, bb: 7, rc: 60 }] });
+  j('vp_a5', { n: 46, sl: 0, mj: 0, tp: [11, 70], kb: [5, 14], bk: 28, bw: 37, nx: 'vp_a6', th: 4, or: 1, b: [{ a: 19, z: 23, k: [-30, 0, 136, 210], l: 40, s: 29, vx: 3, q: 8, br: 1, tg: 14, bb: 7 }] });
+  j('vp_a6', { n: 56, sl: 5, jk: 68, kj: 160, bk: 37, bw: 46, nx: 'vp_a7', th: 5, or: 2, b: [...[6, 11, 16].map(a => ({ a, z: a + 2, k: [-30, 10, 136, 185], l: 14, s: 20, tr: 1, q: 3, bb: 3, tg: 5 })), { a: 27, z: 31, k: [-20, 0, 156, 195], l: 36, s: 36, vx: 5, q: 9, br: 1, tg: 13 }] });
+  j('vp_a7', { n: 80, sl: 8, jk: 70, kj: 200, bk: 58, bw: 70, th: 7, or: 1, pr: [[32, 'sisa']], b: [{ a: 24, z: 30, k: [-40, 0, 210, 220], l: 72, s: 40, vx: 17, vy: 13, q: 14, br: 2, tg: 28, bb: 12, rc: 150 }] });
+  j('vp_ap', { n: 48, sl: 9, jk: 110, kj: 300, bk: 24, bw: 34, nx: 'vp_a4', th: 5, or: 0, b: [{ a: 11, z: 18, k: [-10, 0, 270, 200], l: 66, s: 42, vx: 6, q: 10, br: 1, tg: 22, bb: 8, rc: 150 }] });
+  j('vp_aj', { n: 52, sl: 6, jk: 66, kj: 160, bk: 30, bw: 41, nx: 'vp_u0', lo: 1, th: 4, or: 1, b: [...[7, 14].map(a => ({ a, z: a + 3, k: [-30, 0, 132, 120], l: 16, s: 21, tr: 1, q: 3, bb: 4, tg: 7 })), { a: 24, z: 30, k: [-40, 0, 128, 240], l: 38, vx: 2.4, vy: 20.5, q: 9, br: 1, bb: 6, tg: 13, li: 1, rc: 40 }] }); umum('vp', 134, 1.16);
+  j('vp_m1', { n: 40, sl: 0, mj: 0, bk: 24, bw: 30, lv: 2, pr: [[11, 'awan']] });
+  j('vp_m3', { n: 80, sl: 0, mj: 0, zr: [1, 40], bk: 60, bw: 70, lv: 3, pr: [[20, 'awan2']], b: [{ a: 18, z: 24, k: [-10, 0, 220, 210], l: 46, s: 40, vx: 6, q: 9, br: 1, tg: 18, rc: 90 }] });
+  j('vp_e1', { n: 42, sl: 0, tb: 1, kb: [3, 14], g: [[1, 3, null, .9], [5, 40, null, 1], [14, 8, null, .8]], bk: 24, bw: 32, lv: 2, b: [{ a: 6, z: 14, k: [-40, 0, 90, 180], l: 74, s: 38, vx: 2, vy: 0, q: 9, br: 1, tg: 18, bb: 8, rc: 60 }] });
+  j('vp_e3', { n: 78, sl: 0, mj: 0, zr: [1, 42], bk: 58, bw: 68, lv: 3, pr: [[26, 'naga']] });
+  j('vp_b1', { n: 42, sl: 0, mj: 0, bk: 25, bw: 33, lv: 2, pr: [[10, 'letus']] });
+  j('vp_b3', { n: 82, sl: 0, mj: 0, zr: [1, 40], bk: 62, bw: 72, lv: 3, pr: [[12, 'kabut'], [34, 'kabut2']] });
+  peluru('awan', { vx: 5.5, w: 74, t: 120, y: 92, dx: 80, n: 90, kali: 4, utuh: 1, b: { l: 21, s: 26, vx: 3, q: 2, tg: 7, bb: 3, rc: 100 } });
+  peluru('awan2', { vx: 6, w: 112, t: 160, y: 104, dx: 100, n: 120, kali: 6, utuh: 1, b: { l: 18, s: 30, vx: 3, q: 2, tg: 8, bb: 3, rc: 120 } });
+  peluru('sisa', { vx: 1.5, w: 90, t: 110, y: 80, dx: 130, n: 80, kali: 2, utuh: 1, b: { l: 9, s: 20, vx: 2, q: 1, tg: 4, bb: 2, rc: 90 } });
+  peluru('naga', { vx: 22, w: 88, t: 130, y: 112, dx: 40, n: 62, utuh: 1, b: { l: 116, vx: 22, vy: 14, q: 16, br: 2, tg: 32, bb: 13, rc: 150 } });
+  peluru('letus', { vx: 0, sasar: 1, dx: 0, y: 110, w: 64, t: 140, tunda: 14, n: 10, utuh: 1, b: { l: 70, vx: 3, vy: 17, q: 10, br: 1, tg: 18, bb: 8, li: 1, rc: 60 } });
+  peluru('kabut', { vx: 0, sasar: 1, dx: 0, y: 120, w: 90, t: 150, tunda: 13, n: 12, utuh: 1, b: { l: 44, s: 60, vx: 0, q: 7, br: 1, tg: 14, bb: 5, rc: 90 } });
+  peluru('kabut2', { vx: 0, sasar: 1, dx: 0, y: 140, w: 112, t: 180, tunda: 14, n: 12, utuh: 1, b: { l: 100, vx: 6, vy: 17, q: 16, br: 2, tg: 34, bb: 14, li: 1, rc: 150 } });
+  ultiB('vp', { jv: [[0, 0, 0], [44, 30, 30, 8], [60, -20, 50, 8], [76, 20, 40, 8], [90, 0, 0, 8], [218, 0, 0], [226, 0, 40, 10], [244, 40, 90, 10], [258, -40, 110, 10], [274, 30, 120, 10], [296, -110, 90, 12], [316, -90, 90, 4], [372, 0, 0]], pk: [[44, 24, 0], [60, 24, 0], [76, 25, 1], [244, 26, 0], [258, 26, 0], [274, 26, 0], [316, 178, 2]], buang: [316, 24, 13] });
+
   // ---------- hero: senjata, pasif, dan tombol mana memanggil jurus mana. a = serang, af = maju, ab = mundur, au = atas, u = udara, ub = udara ke bawah, ap = saat pasifnya terisi.
   // jauh = jarak mulai menyerang, tembak = jurus mana yang bisa dari jauh (untuk bot). Pasif: lanjutHindar, isi (langkah), ujung (jarak), badak, panas (tambahan tiap kena), kait,
   // telan (bagian luka yang jadi darah sendiri), pertama (pengali pukulan pertama kombo), wujud (lama wujud kedua), khodam (naganya menggigit tiap sekian kena), gas (jarak lari sampai tenaganya penuh), musim (pengali luka waktu ganti unsur), jarak (isi garis ukur: 30 tiap serangan yang diperlambat) ----------
@@ -489,11 +576,16 @@ const Jurus = (() => {
     { id: 'ng', nama: 'Sisik', senjata: 'Pedang naga', pasif: 'Ada Khodamnya', ketPasif: 'Tiap 7 pukulan yang kena, khodam naganya ikut menggigit.', sifat: 'Datang sendirian, pulangnya rombongan naga.', a: 'ng_a1', af: 'ng_af', ab: 'ng_ab', au: 'ng_au', u: 'ng_u1', ub: 'ng_u3', khodam: 7, j: [['ng_m1', 'ng_m3'], ['ng_e1', 'ng_e3'], ['ng_b1', 'ng_b3']], ul: 'ng_ul', lari: 8.5, jauh: 142, ulti: 'DIKEROYOK NAGA', namaj: [['Sembur', 'Naga Numpang Lewat'], ['Cakar', 'Cakar Bolak-balik'], ['Naga Naik', 'Naga Turun']], tembak: 2 },
     { id: 'kb', nama: 'Kebut', senjata: 'Sepatu kilat', pasif: 'Ngegas', ketPasif: 'Lari mengisi tenaganya. Begitu penuh, serangan berikutnya jadi terjangan petir dari jauh.', sifat: 'Paling kencang di sini. Pukulannya ringan, tapi datangnya dari mana-mana.', a: 'kb_a1', af: 'kb_af', ab: 'kb_ab', au: 'kb_au', u: 'kb_u1', ub: 'kb_u3', ap: 'kb_ap', gas: 900, j: [['kb_m1', 'kb_m3'], ['kb_e1', 'kb_e3'], ['kb_b1', 'kb_b3']], ul: 'kb_ul', lari: 10.6, jauh: 116, ulti: 'KETEMU KEMARIN', namaj: [['Kaki Seribu', 'Kaki Sejuta'], ['Numpang Lewat', 'Bolak-balik Terus'], ['Lempar Petir', 'Pusaran Kilat']], tembak: 2 },
     { id: 'md', nama: 'Mendung', senjata: 'Tongkat bambu', pasif: 'Pancaroba', ketPasif: 'Tiap jurus mengganti cuaca di sekitarnya. Ganti unsur, jurus itu jadi lebih sakit.', sifat: 'Angin, hujan, batu, kemarau. Datangnya gantian.', a: 'md_a1', af: 'md_af', ab: 'md_ab', au: 'md_au', u: 'md_u1', ub: 'md_u3', musim: 1.16, j: [['md_m1', 'md_m3'], ['md_e1', 'md_e3'], ['md_b1', 'md_b3']], ul: 'md_ul', lari: 8.8, jauh: 140, ulti: 'SEMUA MUSIM', namaj: [['Cambuk Hujan', 'Ombak Kiriman'], ['Lempar Batu', 'Pagar Batu'], ['Kesamber', 'Kemarau Panjang']], tembak: 1 },
-    { id: 'jr', nama: 'Jarak', senjata: 'Meteran kuningan', pasif: 'Jaga Jarak', ketPasif: 'Serangan yang mendekat jadi lambat selama garis ukurnya masih ada. Habis tiga kali, lalu pulih pelan-pelan.', sifat: 'Dia tidak ke mana-mana. Ruangnya yang pindah.', a: 'jr_a1', af: 'jr_af', ab: 'jr_ab', au: 'jr_au', u: 'jr_u1', ub: 'jr_u3', jarak: 90, j: [['jr_m1', 'jr_m3'], ['jr_e1', 'jr_e3'], ['jr_b1', 'jr_b3']], ul: 'jr_ul', lari: 8.8, jauh: 150, ulti: 'SALAH ALAMAT', namaj: [['Sini Dulu', 'Sini Semua'], ['Sana Dulu', 'Sana Jauh'], ['Lipat', 'Lipat Rapat']], tembak: 2 }
+    { id: 'jr', nama: 'Jarak', senjata: 'Meteran kuningan', pasif: 'Jaga Jarak', ketPasif: 'Serangan yang mendekat jadi lambat selama garis ukurnya masih ada. Habis tiga kali, lalu pulih pelan-pelan.', sifat: 'Dia tidak ke mana-mana. Ruangnya yang pindah.', a: 'jr_a1', af: 'jr_af', ab: 'jr_ab', au: 'jr_au', u: 'jr_u1', ub: 'jr_u3', jarak: 90, j: [['jr_m1', 'jr_m3'], ['jr_e1', 'jr_e3'], ['jr_b1', 'jr_b3']], ul: 'jr_ul', lari: 8.8, jauh: 150, ulti: 'SALAH ALAMAT', namaj: [['Sini Dulu', 'Sini Semua'], ['Sana Dulu', 'Sana Jauh'], ['Lipat', 'Lipat Rapat']], tembak: 2 },
+    { id: 'sk', nama: 'Sekak', senjata: 'Tongkat raja', pasif: 'Promosi', ketPasif: 'Jurusnya tidak pakai bola: tiap bidak punya jamnya sendiri dan terisi sendiri. Tiap 8 pukulan, pionnya jadi ratu.', sifat: 'Mikirnya delapan langkah ke depan. Bidaknya yang capek.', a: 'sk_a1', af: 'sk_af', ab: 'sk_ab', au: 'sk_au', u: 'sk_u1', ub: 'sk_u3', khodam: 8, khodamP: 'ratu', jam: [330, 270, 390], j: [['sk_m1', 'sk_m3'], ['sk_e1', 'sk_e3'], ['sk_b1', 'sk_b3']], ul: 'sk_ul', lari: 8.6, jauh: 142, ulti: 'SKAK MATI', namaj: [['Langkah Kuda', 'Garpu Kuda'], ['Gajah Miring', 'Gajah Kembar'], ['Benteng Lurus', 'Rokade']], tembak: 2 },
+    { id: 'hk', nama: 'Retas', senjata: 'Papan ketik', pasif: 'Kena Virus', ketPasif: 'Tiap pukulan menanam virus. Begitu 100 persen, tombol kiri dan kanan lawan tertukar 2 detik.', sifat: 'Tidak kelihatan ngapa-ngapain, tahu-tahu kamu jalan mundur.', a: 'hk_a1', af: 'hk_af', ab: 'hk_ab', au: 'hk_au', u: 'hk_u1', ub: 'hk_u3', virus: 9, j: [['hk_m1', 'hk_m3'], ['hk_e1', 'hk_e3'], ['hk_b1', 'hk_b3']], ul: 'hk_ul', lari: 9.2, jauh: 128, ulti: 'HAPUS PERMANEN', namaj: [['Kirim Paket', 'Banjir Paket'], ['Pintu Belakang', 'Ambil Alih'], ['Tembok Api', 'Layar Biru']], tembak: 2 },
+    { id: 'vp', nama: 'Kebul', senjata: 'Pod rakitan', pasif: 'Isi Tangki', ketPasif: 'Asapnya beracun dan tinggal di arena. Diam atau menjaga sebentar mengisi tangkinya, serangan berikutnya jadi hembusan panjang.', sifat: 'Santai banget. Yang batuk selalu orang lain.', a: 'vp_a1', af: 'vp_af', ab: 'vp_ab', au: 'vp_au', u: 'vp_u1', ub: 'vp_u3', ap: 'vp_ap', isi: 74, j: [['vp_m1', 'vp_m3'], ['vp_e1', 'vp_e3'], ['vp_b1', 'vp_b3']], ul: 'vp_ul', lari: 8.8, jauh: 138, ulti: 'SEKALI SEDOT', namaj: [['Kebulan', 'Kebulan Satu RT'], ['Numpang Lewat', 'Naga Asap'], ['Pod Bocor', 'Kabut Tebal']], tembak: 2 }
   ].map(w => ({ ap: '', lanjutHindar: 0, isi: 0, ujung: 0, badak: 0, panas: 0, kait: 0, telan: 0, pertama: 0, wujud: 0, khodam: 0, gas: 0, musim: 0, jarak: 0, tembak: -1, ...w }));
   // Nama jurus jadi nomor, supaya keadaan pertarungan hanya berisi angka
   const no = id => id ? D[id].no : -1; for (const m of LIST) { m.nx = no(m.nx); m.nj = no(m.nj); } for (const w of W) { for (const k of ['a', 'af', 'ab', 'au', 'u', 'ub', 'ap', 'ul']) w[k] = no(w[k]); w.j = w.j.map(p => p.map(no)); }
-  const PL = Object.values(P); PL.forEach((p, i) => { p.no = i; }); for (const m of LIST) m.pr = m.pr.map(([t, id]) => [t, P[id].no]);
+  for (const m of LIST) if (m.lv === 1 && !m.kaki) m.kaki = 1; // kaki depan dan belakang bergantian di tiap serangan biasa, lihat js/kaki.js
+  for (const m of LIST) if (m.lv === 1 && /^(hk|vp)_/.test(m.id)) for (const b of m.b) if (b.k) b.k = [b.k[0], b.k[1], b.k[2] + 18, b.k[3]]; // papan ketik dan hembusan asap menjangkau lebih jauh dari tangannya
+  const PL = Object.values(P); PL.forEach((p, i) => { p.no = i; }); for (const w of W) if (w.khodam) w.khodamP = P[w.khodamP || 'khodam'].no; for (const m of LIST) m.pr = m.pr.map(([t, id]) => [t, P[id].no]);
   return { D, LIST, W, PL };
 })();
 if (typeof module !== 'undefined') module.exports = Jurus;

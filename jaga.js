@@ -31,6 +31,20 @@ const Jaga = (() => {
   addEventListener('pointerup', e => { const k = tekan; tekan = null; if (!k || Math.hypot(e.clientX - k.x, e.clientY - k.y) > 10 || performance.now() - k.t > 600) return; tunggu.push(setTimeout(() => { if (++gagal >= 4) { gagal = 0; lapor('tombol mati', 'Tombol ditekan empat kali tanpa hasil: ' + k.nama); } }, 700)); }, true);
   addEventListener('click', e => { if (!(e.target instanceof Element && e.target.closest('button,a[href],input,label,select,summary'))) return; /* tombolnya keburu diganti: kliknya jatuh ke wadahnya, jadi tetap dihitung macet */ for (const t of tunggu) clearTimeout(t); tunggu = []; gagal = 0; }, true);
 
+  // ---------- jari yang nyangkut ----------
+  // Kabar "jari diangkat" (pointerup) kadang tidak sampai di HP: digeser sampai tepi layar, menarik stik berulang-ulang, atau layar berputar. Akibatnya stik dan tombol nyangkut.
+  // Jari yang menempel dicatat dari dua jalur, pointer dan touch. Kalau menurut touch jarinya sudah tidak ada, game diberi pointercancel supaya melepasnya. Berlaku untuk semua game
+  const tempel = new Map(); // pointerId -> { el, t, x, y, s: nomor jari di touch }
+  const lepaskan = id => { const h = tempel.get(id); if (!h) return; tempel.delete(id); (h.el.isConnected ? h.el : document.body).dispatchEvent(new PointerEvent('pointercancel', { pointerId: id, pointerType: 'touch', bubbles: true, cancelable: false, clientX: h.x, clientY: h.y })); };
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || !e.isTrusted || !(e.target instanceof Element)) return; if (e.isPrimary) for (const id of [...tempel.keys()]) lepaskan(id); tempel.set(e.pointerId, { el: e.target, t: performance.now(), x: e.clientX, y: e.clientY, s: null }); }, true);
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => tempel.delete(e.pointerId), true);
+  const periksaJari = e => {
+    if (e.type === 'touchstart') for (const t of e.changedTouches) { let h = null, d = 30; for (const x of tempel.values()) { const q = Math.hypot(x.x - t.clientX, x.y - t.clientY); if (x.s === null && q < d) { d = q; h = x; } } if (h) h.s = t.identifier; }
+    if (!tempel.size) return; const ada = new Set([...e.touches].map(t => t.identifier)), w = performance.now(), mati = [...tempel].filter(([, h]) => h.s !== null ? !ada.has(h.s) : !ada.size && w - h.t > 80);
+    if (mati.length) setTimeout(() => { for (const [id, h] of mati) if (tempel.get(id) === h) lepaskan(id); }, 50); // pointerup yang sah diberi kesempatan dulu
+  };
+  for (const n of ['touchstart', 'touchend', 'touchcancel']) addEventListener(n, periksaJari, { capture: true, passive: true });
+
   // ---------- pesan kecil ----------
   let pil = null, pilT = 0;
   function kabar(teks, lama = 3600) {

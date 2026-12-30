@@ -4,7 +4,7 @@
 // Tidak ada halaman, waktu nyata, atau jaringan di sini, jadi bisa diuji di Node (tools/uji-online.js).
 const Gulung = (() => {
   const T = typeof Tarung !== 'undefined' ? Tarung : require('./tarung.js'), { LIST, PL, W } = T;
-  const JEDA = 2, MAKS = 14, N = 256, CEK = 30, MUAT = 110, GENTING = new Set(['ulti', 'aduUlti', 'aduKetuk', 'aduMenang', 'batal', 'ko', 'habis', 'mulai', 'ronde', 'masuk', 'selesai']); // MAKS = paling jauh menebak (langkah)
+  const JEDA = 2, MAKS = 14, N = 256, CEK = 30, MUAT = 110, GENTING = new Set(['ulti', 'sinema', 'aduUlti', 'aduKetuk', 'aduMenang', 'batal', 'ko', 'habis', 'mulai', 'ronde', 'masuk', 'selesai']); // MAKS = paling jauh menebak (langkah)
   const genting = ev => ev.some(e => GENTING.has(e.t) || e.t === 'kena' && e.lv === 4), kunci = e => `${e.t}|${e.i}|${e.d}|${e.no}|${e.k}|${e.c}|${e.dua}|${e.ulti || 0}|${e.gema || 0}`;
   const tukar = (S, foto) => { const s = T.salin(foto), ev = S.ev; Object.assign(S, s); S.ev = ev; ev.length = 0; }; // objek S-nya tetap sama, karena panggung dan HUD memegangnya
 
