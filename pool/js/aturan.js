@@ -8,7 +8,8 @@ const Aturan = (() => {
   const SUSUN = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 15, 7];
   const PESAN = {
     putih: 'Bola putih masuk', kena: 'Kena bola lawan duluan', tidakKena: 'Tidak kena bola apa pun', rel: 'Tidak ada bola yang kena bantalan',
-    delapan: 'Kena bola 8 duluan', dulu8: 'Bola 8 masuk sebelum waktunya', foul8: 'Bola 8 masuk, tapi foul', ulang: 'Bola 8 masuk waktu pecah. Rak disusun ulang.'
+    delapan: 'Kena bola 8 duluan', dulu8: 'Bola 8 masuk sebelum waktunya', foul8: 'Bola 8 masuk, tapi foul', ulang: 'Bola 8 masuk waktu pecah. Rak disusun ulang.',
+    semua: 'Semua bola masuk sekali pukul'
   };
 
   // Rak baru: bola 8 di tengah, satu solid dan satu belang di pojok belakang
@@ -53,6 +54,11 @@ const Aturan = (() => {
     const rel = tRel.some(r => r.t >= tKena);
     if (kena >= 0 && !rel && !masuk.length) info.alasan.push(PESAN.rel);
     info.foul = info.alasan.length > 0;
+
+    if (res.penuh && info.delapan && masuk.length === 15) {
+      const pad = salin(G); pad.b = res.bola.map(o => ({ x: o.x, y: o.y, on: o.on })); pad.pertama = false; pad.n = G.n + 1; pad.cit = false; pad.menang = s;
+      info.foul = false; info.alasan = []; info.punya = 14; info.lanjut = false; info.pesan = PESAN.semua; return { G: pad, info };
+    }
 
     // Bola 8 masuk waktu pecah: rak disusun ulang. Kalau sekaligus foul, lawan yang memecah.
     if (G.pertama && info.delapan) {

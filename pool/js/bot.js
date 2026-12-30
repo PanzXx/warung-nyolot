@@ -61,7 +61,7 @@ const Bot = (() => {
   }
   // Tenaga yang cukup supaya bola sasaran sampai ke lubang dengan sisa kecepatan (perkiraan dari gesekan)
   function tenaga(k) {
-    const roll = 2 * .026 * 9810, vT = Math.sqrt(520 * 520 + roll * k.dT) * (k.bank ? 1.5 : 1.2), vC = vT / Math.max(.25, k.potong) / .97;
+    const roll = 2 * Fisika.MU_R * Fisika.G, vT = Math.sqrt(520 * 520 + roll * k.dT) * (k.bank ? 1.5 : 1.2), vC = vT / Math.max(.25, k.potong) / .97;
     return Fisika.daya(Math.sqrt(vC * vC + roll * 2.2 * k.dC));
   }
   // Nilai satu hasil simulasi, dari sudut pandang pemain s
@@ -83,7 +83,7 @@ const Bot = (() => {
     }
     const daftar = kandidat(G, L), coba = tem => { const v = nilai(G, uji(G, tem), s, L); if (v > sc) { sc = v; best = tem; } return v; };
     for (const k of daftar) {
-      const p = tenaga(k), semua = L.putar ? [[1, 0], [1.25, 0], [1, -.6], [1.1, .6]] : [[1, 0], [1.3, 0]]; let kena = false;
+      const p = tenaga(k), semua = L.putar ? [[1, 0], [1.25, 0], [1.1, -.6], [1.2, .6]] : [[1, 0], [1.3, 0]]; let kena = false;
       for (const [f, sy] of semua) { if (coba({ dx: k.dx, dy: k.dy, v: Math.max(.06, Math.min(1, p * f)), sx: 0, sy, cx: k.cx, cy: k.cy }) > 100) kena = true; yield 0; }
       if (!kena && L.halus) for (const g of [.004, -.004, .009, -.009]) { const v = coba({ dx: k.dx - k.dy * g, dy: k.dy + k.dx * g, v: Math.max(.06, Math.min(1, p * 1.1)), sx: 0, sy: 0, cx: k.cx, cy: k.cy }); yield 0; if (v > 100) break; }
       if (sc > 9e4) break;

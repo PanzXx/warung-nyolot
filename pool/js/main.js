@@ -8,7 +8,7 @@ const Game = (() => {
   const FOUL_AKU = ['Itu stik, bukan sapu, {b}!', 'Kacung banget, {b}.', 'Bawak latak, {b}!', 'Bisa main gak lu, {b}?', 'Surend dek, {b}.', 'Bola putihnya ikut malu, {b}.', 'Woilah, {b}! Bola putihnya salah apa?', 'Stiknya gak beres, {b}.'], FOUL_LAWAN = ['Kacung! Makasih bolanya, {b}.', 'Foul terus, {b}. Sa tampung ko.', 'Bawak latak, {b}!', 'Apa coba, {b}?', 'Weladalah, {b}. Foul kok hobi.'];
   const LUPUT_AKU = ['Hampir. Hampir kacung.', 'Hoki aja nggak punya.', 'Mejanya miring? Bukan, kamunya.', 'Anginnya kencang ya, bro?', 'Bolanya nyasar ke Ngawi.', 'Hanya bisa tersenyum.'], LUPUT_LAWAN = ['Meleset. Gampang banget.', 'Cuma segitu, {b}?', 'Loco, {b}. Loco.', 'Lucu banget loh ya, {b}.', 'Hamba penat lihatnya, {b}.'], BANK = ['Pantulan maut!', 'Dihitung pakai rumus!', 'Gua kasih paham!', 'Unjuk kebolehan!', 'Amboy, mantulnya!', 'Mendut-mendut, terus blukutuk!'];
   const MENANG = ['Ko semua sa tampung, {b}!', 'Gampang banget, {b}.', 'Pulang, {b}. Belajar nyapu dulu.', 'Hamba penat menang terus, {b}.', '{b} hanya bisa tersenyum.'], KALAH = ['Sa tampung ko, {b}!', 'Bisa main gak lu, {b}?', 'Kacung resmi: {b}.', 'Stikmu mending buat jemuran, {b}.', 'Weladalah, {b}. Mejanya dipel aja.', 'Pulang ke Ngawi, {b}. Stiknya ditinggal.'];
-  const Mod = { lintas: false, bank: false, fisika: false };
+  const Mod = { lintas: false, bank: false, fisika: false, pecah: false };
 
   let mode = '', lv = 'mudah', G = null, aku = 0, P = [], benih = 0, ancang = null, anim = null, sisaStik = null, botIt = null, hold = 0, mulaiAt = 0, lastT = 0, usai = false, tandaSampai = 0, runtun = 0, hening = 0, kunci = false, stat = {}, jeda = false, acara = null, ramalan = null, tutor = 0, terkirim = false;
   const aim = { a: 0, power: 0, putih: null, mode: '' }, spin = { sx: 0, sy: 0 }; let onTembak = null, onHasil = null;
@@ -49,7 +49,7 @@ const Game = (() => {
   // ---------- tembakan ----------
   // siapa: 'aku' (stik sudah ditarik), 'bot' atau 'net' (stiknya diayun dulu supaya lawan terlihat membidik)
   function mulaiTembak(tem, siapa, rec) {
-    if (anim || ancang) return; const res = Fisika.sim(G.b, tem, { rekam: true }), out = Aturan.hitung(G, res); if (siapa === 'net') out.G = Net.buka(rec.g); else if (mode === 'online') out.G = Net.buka(Net.kemas(out.G)); // dua layar memakai angka yang sama persis
+    if (anim || ancang) return; if (G.pertama && (siapa === 'aku' ? Mod.pecah : siapa === 'net' && rec.g.m >= 0)) tem = { ...tem, penuh: true }; const res = Fisika.sim(G.b, tem, { rekam: true }), out = Aturan.hitung(G, res); if (siapa === 'net') out.G = Net.buka(rec.g); else if (mode === 'online') out.G = Net.buka(Net.kemas(out.G)); // dua layar memakai angka yang sama persis
     if (siapa === 'aku') { stat.tembak++; if (mode === 'online' && onTembak) onTembak(tem, out); lulus(1); Ui.tip(''); }
     if (tem.cx !== undefined) aim.putih = { x: tem.cx, y: tem.cy }; ancang = { tem, siapa, res, out, t: 0, dari: aim.a, ke: Math.atan2(tem.dy, tem.dx), tarik: siapa === 'aku' ? aim.power * TARIK : 40 + tem.v * 230, dur: siapa === 'aku' ? .06 : 1.25 }; aim.mode = ''; Ui.kendali(false);
   }
@@ -152,6 +152,11 @@ const Game = (() => {
     const [dx, dy] = arah(), c = putih(), v = aim.power > .02 ? aim.power : .5, k = [aim.a, v, c.x, c.y, spin.sx, spin.sy].join(); if (ramalan && ramalan.k === k) return ramalan; const res = Fisika.sim(G.b, { dx, dy, v, sx: spin.sx, sy: spin.sy, cx: c.x, cy: c.y }, { rekam: true, dt: 1 / 800 }), jalur = [];
     for (let i = 0; i < 16; i++) { if (!G.b[i].on && i) continue; const p = []; for (const f of res.rec) { const x = f.p[i * 3], y = f.p[i * 3 + 1], q = p.at(-1); if (!q || Math.hypot(x - q[0], y - q[1]) > 9) p.push([x, y]); if (!f.p[i * 3 + 2]) break; } if (p.length > 2) jalur.push({ id: i, p, masuk: !res.bola[i].on }); } return (ramalan = { k, res, jalur, v });
   }
+  // Garis bidik: arah kedua bola sesudah bersentuhan diambil dari fisika yang sama dengan tembakannya
+  let bidik = null; function garis(c, dx, dy) {
+    const v = aim.power > .02 ? aim.power : .5, k = [aim.a, v, c.x, c.y, spin.sx, spin.sy].join(); if (bidik && bidik.k === k && bidik.b === G.b) return bidik.j; const j = Fisika.jalur(G.b, c.x, c.y, dx, dy, 0), s = j.kena && Fisika.sesudah(G.b, { dx, dy, v, sx: spin.sx, sy: spin.sy, cx: c.x, cy: c.y });
+    if (s && s.id === j.kena.id) { const o = Math.hypot(s.ox, s.oy), p = Math.hypot(s.vx, s.vy); if (o > 1) j.objDir = { x: s.ox / o, y: s.oy / o }; j.cueDir = p > .06 * o ? { x: s.vx / p, y: s.vy / p } : null; } bidik = { k, b: G.b, j }; return j;
+  }
   function bantuan(c, dx, dy) {
     if (Mod.lintas) Gambar.lintasan(ramal().jalur);
     if (Mod.bank) { const j = Fisika.jalur(G.b, c.x, c.y, dx, dy, 3), garis = [{ id: 0, p: [[c.x, c.y], ...j.seg.map(s => [s.x1, s.y1])], masuk: false }]; if (j.kena) { const t = j.kena.id, b = G.b[t], o = Fisika.jalur(G.b.map((q, i) => i === t ? { ...q, on: false } : q), b.x, b.y, j.objDir.x, j.objDir.y, 3); garis.push({ id: t, p: [[b.x, b.y], ...o.seg.map(s => [s.x1, s.y1])], masuk: o.lubang }); } Gambar.lintasan(garis); }
@@ -165,7 +170,7 @@ const Game = (() => {
     for (const [, x, y, k] of daftar) if (!k) Gambar.bayangan(x, y); const saya = giliranAku() && now >= hold - 1200, c = anim ? null : putih(), [dx, dy] = arah();
     if (saya && now < tandaSampai && G.kel[aku]) for (const i of Aturan.sasaran(G)) Gambar.tanda(G.b[i].x, G.b[i].y, t); if (!anim && P[G.giliran] && P[G.giliran].stik === 'ultima' && G.menang < 0) { Gambar.tanda(c.x, c.y, t * .6, '#ff62dc'); if (Math.random() < .25) Gambar.percik(c.x, c.y, 1, '#ff9ff0', { v: 120, r: 9 }); }
     for (const [i, x, y, k] of daftar) Gambar.bola(i, x, y, Math.max(0, k)); gambarAcara(now);
-    if (saya) { if (Mod.lintas || Mod.bank || Mod.fisika) bantuan(c, dx, dy); if (Ui.Simpan.get().jejak && !Mod.lintas && !Mod.bank) { const j = Fisika.jalur(G.b, c.x, c.y, dx, dy, 0); Gambar.bidikan(j, dx, dy, !j.kena || Aturan.sasaran(G).includes(j.kena.id)); } if (bisaGeser() && aim.mode !== 'tarik') Gambar.tangan(c.x, c.y, t); }
+    if (saya) { if (Mod.lintas || Mod.bank || Mod.fisika) bantuan(c, dx, dy); if (Ui.Simpan.get().jejak && !Mod.lintas && !Mod.bank) { const j = garis(c, dx, dy); Gambar.bidikan(j, dx, dy, !j.kena || Aturan.sasaran(G).includes(j.kena.id)); } if (bisaGeser() && aim.mode !== 'tarik') Gambar.tangan(c.x, c.y, t); }
     if (G.menang < 0 && !anim) { const st = P[G.giliran].stik; if (ancang) { const k = ancang.t / ancang.dur, me = ancang.siapa === 'aku'; let a = ancang.ke, tr = ancang.tarik; if (me) tr *= 1 - k; else { let s = ancang.ke - ancang.dari; while (s > Math.PI) s -= 2 * Math.PI; while (s < -Math.PI) s += 2 * Math.PI; const m = Math.min(1, k / .5), h = m * m * (3 - 2 * m); a = ancang.dari + s * h; tr = k < .5 ? 8 : k < .93 ? 8 + (ancang.tarik - 8) * Math.sin((k - .5) / .43 * Math.PI / 2) : ancang.tarik * (1 - (k - .93) / .07); } Gambar.tongkat(c.x, c.y, Math.cos(a), Math.sin(a), Math.max(0, tr), st, t); } else Gambar.tongkat(c.x, c.y, dx, dy, aim.power * TARIK + 5 + Math.sin(t * 2.4) * 3, st, t, saya || G.giliran !== aku ? 1 : .5); }
     if (sisaStik) { const s = sisaStik, k = s.t / .4; if (k < 1) Gambar.tongkat(s.x, s.y, s.dx, s.dy, k * 90, P[G.giliran] ? P[G.giliran].stik : 'kayu-jati', t, 1 - k); } Gambar.gambarPartikel();
   }

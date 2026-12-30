@@ -3,7 +3,7 @@
 // gaya 'agresif' = masuk terus dan bola putih parkir di tempat enak. 'freestyle' = mengutamakan pantulan, bola 8 wajib lewat pantulan.
 if (typeof importScripts === 'function') importScripts(...['fisika', 'aturan', 'bot'].map(n => n + '.js' + self.location.search));
 const Otak = (() => {
-  const { R, W, H, DT, SPIN_K } = Fisika, D = 2 * R, r = Math.random, acak = () => r() * 2 - 1, jepit = (v, a, b) => Math.max(a, Math.min(b, v)), kini = () => performance.now();
+  const { R, W, H, DT } = Fisika, D = 2 * R, r = Math.random, acak = () => r() * 2 - 1, jepit = (v, a, b) => Math.max(a, Math.min(b, v)), kini = () => performance.now();
   const kocok = a => { for (let i = a.length; i-- > 1;) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const tembakan = (a, v, sx, sy, c) => ({ dx: Math.cos(a), dy: Math.sin(a), v: jepit(v, .05, 1), sx, sy, ...(c && c.pindah ? { cx: c.x, cy: c.y } : {}) });
 
@@ -20,8 +20,8 @@ const Otak = (() => {
   function betulkan(G, k, v, sx, sy) {
     const o = G.b[k.t], cx = k.cx ?? G.b[0].x, cy = k.cy ?? G.b[0].y, P = Fisika.MULUT[k.k], mau = Math.atan2(P[1] - o.y, P[0] - o.x);
     const lari = a => {
-      const c = { id: 0, x: cx, y: cy, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0 }, b = { id: 1, x: o.x, y: o.y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0 }, s = SPIN_K * DT; Fisika.pukul(c, tembakan(a, v, sx, sy));
-      for (let i = 0; i < 4000; i++) { Fisika.gulir(c, DT); c.wz = c.wz > s ? c.wz - s : c.wz < -s ? c.wz + s : 0; c.x += c.vx * DT; c.y += c.vy * DT; const x = b.x - c.x, y = b.y - c.y; if (x * x + y * y < D * D) { Fisika.bolaBola(c, b, [], 0); let e = Math.atan2(b.vy, b.vx) - mau; if (e > Math.PI) e -= 2 * Math.PI; if (e < -Math.PI) e += 2 * Math.PI; return e; } if (c.vx * c.vx + c.vy * c.vy < 4) break; }
+      const c = { id: 0, x: cx, y: cy, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0 }, b = { id: 1, x: o.x, y: o.y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0 }; Fisika.pukul(c, tembakan(a, v, sx, sy));
+      for (let i = 0; i < 4000; i++) { Fisika.gulir(c, DT); Fisika.pusar(c, DT); const x = b.x - c.x, y = b.y - c.y; if (x * x + y * y < D * D) { Fisika.bolaBola(c, b, [], 0, Fisika.sejakSentuh(c, b, DT)); let e = Math.atan2(b.vy, b.vx) - mau; if (e > Math.PI) e -= 2 * Math.PI; if (e < -Math.PI) e += 2 * Math.PI; return e; } if (c.vx * c.vx + c.vy * c.vy < 4) break; }
       return null;
     };
     let a = Math.atan2(k.dy, k.dx), e = lari(a), b = a + .0015, f = lari(b); if (e === null || f === null) return null;

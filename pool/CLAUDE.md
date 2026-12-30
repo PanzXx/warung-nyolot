@@ -30,6 +30,13 @@ Bilyar 8-ball, satu folder berdiri sendiri (path relatif, tanpa build, HTML/CSS/
 - Bola putih bisa digeser waktu memecah (di belakang garis) dan setelah lawan foul.
 - Petunjuk pertama kali ada tiga langkah (`Simpan.tutor` 0–3).
 
+## Fisika
+- Luncur dan gelinding memakai rumus eksak, dan tiap tabrakan dimundurkan ke saat sentuhnya (`sejakSentuh`). Karena itu sudut potong sama persis di semua besar langkah: bot boleh menghitung dengan langkah 1/400, tembakan sungguhan 1/800. Jangan kembali ke "tumpang tindih lalu didorong".
+- Angkanya dari meja sungguhan: gesek luncur 0,2, gelinding 0,013, pusaran 10,9 rad/dtk², bola 0,95. Gesek antarbola makin besar kalau pelan (`gesekBola`), jadi bola sasaran sedikit membelok (throw). Bantalan menyentuh 0,27 R di atas tengah bola dan makin menyerap kalau dihantam keras (`lentur`).
+- Garis bidik memakai `Fisika.sesudah`, yaitu fisika yang sama dengan tembakannya. Kalau rumusnya berubah, garisnya ikut sendiri.
+- Hanya `+ - * /` dan akar di dalam langkah, supaya dua HP mendapat hasil yang sama.
+- Mengubah angka = cek lagi persentase masuk tiap bot (sekarang sekitar 37, 55, 70, dan 81 persen).
+
 ## Hal yang gampang terlewat
 - `Ejek`, `Akun`, `Game`, dan lainnya dibuat dengan `const`, jadi **`window.Ejek` selalu kosong**. Panggil langsung, atau cek dengan `typeof`.
 - Banyak baris panjang. Komentar `//` di tengah baris ikut mematikan kode sesudahnya; taruh di akhir baris atau pakai `/* */`.
@@ -42,7 +49,7 @@ Bilyar 8-ball, satu folder berdiri sendiri (path relatif, tanpa build, HTML/CSS/
 - Id `#aman` membaca tepi aman iPhone; `--mk`, `--ma`, `--mt`, `--al` diisi `render.js` dan dipakai `style.css`.
 - **Jangan membongkar tombol yang sedang tampil.** Safari di iPhone membatalkan ketukan kalau isi layar diganti waktu jarinya masih menempel, sedangkan scroll tetap jalan, jadi terlihat seperti semua tombol mati. Kartu stik dibuat sekali (`kartuStik`), dan kabar dompet hanya mengubah tulisannya (`isiKalauBeda`).
 - Kalau server menolak menulis dompet (aturan belum diterbitkan), `Dompet` berhenti mencoba dan memakai dompet perangkat (`Dompet.ditolak`). Jangan menulis ulang dari dalam `onValue` tanpa batas: dulu itu berputar tanpa henti.
-- Semua script di `index.html` memakai `?v=` yang sama (sekarang 5). Naikkan kalau ada yang berubah.
+- Naikkan `?v=` script yang berubah di `index.html`. `otak.js` memakai versi `extra.js`, dan memuat `fisika`, `aturan`, dan `bot` dengan versi itu juga, jadi kalau salah satunya berubah, naikkan `extra.js`.
 
 ## Keputusan pemilik dan pembuat
 - Harus terlihat seperti game 8 ball sungguhan: meja, bola, dan tombol mengilap. Versi pertama yang datar ditolak pemilik.

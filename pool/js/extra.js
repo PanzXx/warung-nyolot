@@ -20,7 +20,7 @@
   const isi = box.lastChild, [kecil, tutup] = box.querySelectorAll('header button');
   const lampu = [], saklar = (teks, baca, tulis) => { const b = document.createElement('button'); b.className = 'r'; b.innerHTML = '<span></span><i></i>'; b.firstChild.textContent = teks; b.setAttribute('role', 'switch'); const lihat = () => b.setAttribute('aria-checked', !!baca()); lihat(); lampu.push(lihat); b.onclick = () => { tulis(!baca()); lihat(); }; isi.append(b); };
   const dompet = (teks, k) => saklar(teks, () => Dompet.mod[k], v => Dompet.atur(k, v)), main = (teks, k) => saklar(teks, () => Game.Mod[k], v => { Game.Mod[k] = v; });
-  dompet('Buka semua stik', 'semua'); dompet('Koin tak terbatas', 'koin'); dompet('Beli stik gratis', 'gratis'); main('Bantuan lintasan', 'lintas'); main('Prediksi bank shot', 'bank'); main('Wawasan fisika', 'fisika');
+  dompet('Buka semua stik', 'semua'); dompet('Koin tak terbatas', 'koin'); dompet('Beli stik gratis', 'gratis'); main('Bantuan lintasan', 'lintas'); main('Prediksi bank shot', 'bank'); main('Wawasan fisika', 'fisika'); main('Miracle ball', 'pecah');
 
   // Main sendiri: pencarinya jalan di Worker, lalu bidikan, putaran, dan tenaganya digerakkan seperti orang
   let gaya = '', kerja = [], tugas = null, nomor = 0; const info = document.createElement('p'); info.hidden = true; info.style.cssText = 'margin:0;padding:9px 12px;border-top:1px solid #ffffff1f'; const tulis = t => { info.hidden = !gaya; info.textContent = t; };
