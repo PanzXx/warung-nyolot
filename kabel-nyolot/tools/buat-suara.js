@@ -48,15 +48,14 @@ JOBS.kabel = () => fx(.42, -17, (d, w) => { const x = desis(.3, 1300, 6400, 1.6,
 // Pengait menancap: KLAK
 JOBS.kait = () => fx(.5, -15, (d, w) => { const a = logam(1180, .055, 3), b = logam(1930, .035, 9); put(d, thud(190, .035, 4), 0, .8); put(d, a, .002, .8, .1); put(d, b, .03, .4, -.2); put(w, a, .002, .5); }, { t60: .7, damp: 7500, mix: .35 });
 // Empat saudaranya, diputar bergantian secara acak. Sengaja sama panjang, sama keras, dan sama-sama KLAK di awal; yang beda hanya bahan dan ekornya
-const klak = (r, isi) => () => fx(.5, -15, (d, w) => { put(d, thud(...r), 0, .8); isi(d, w); }, { t60: .7, damp: 7500, mix: .35 });
-// Batu: berat, dengan kerikil rontok
-JOBS.kait2 = klak([155, .042, 14], (d, w) => { const a = logam(880, .05, 13), k = norm(env(bp(noise(.16, 15), 2300, 1), t => Math.exp(-t / .03))); put(d, a, .002, .75, -.1); put(d, k, .004, .5, .15); put(w, a, .002, .45); });
-// Baja: lebih bening dan sedikit berdenging
-JOBS.kait3 = klak([205, .032, 24], (d, w) => { const a = logam(1490, .075, 23), b = logam(2240, .05, 25); put(d, a, .002, .75, .1); put(d, b, .016, .35, .25); put(w, a, .002, .6); });
-// Gerigi: dua klik rapat lalu mengunci
-JOBS.kait4 = klak([180, .035, 34], (d, w) => { const a = logam(1320, .022, 33), b = logam(1050, .055, 35); put(d, a, .002, .7, -.2); put(d, a, .032, .5, .2); put(d, b, .062, .7); put(w, b, .062, .5); });
-// Tali kencang: klak lalu senar kabelnya bergetar
-JOBS.kait5 = klak([170, .036, 44], (d, w) => { const a = logam(1100, .04, 43), s = norm(env(osc('saw', t => 262 - 40 * smooth(t, 0, .2), .3), t => smooth(t, 0, .004) * Math.exp(-t / .07))); put(d, a, .002, .8, .1); put(d, bp(s, 900, .8), .008, .4, -.15); put(w, a, .002, .5); });
+// Pengait menggigit batu atau kayu: kepala bunyi yang pendek dan kering, badan yang berat, dua gigi yang mengunci, lalu tali yang menegang. Tanpa dengung logam, supaya tidak seperti kaleng
+const kait = (o, s) => () => fx(.5, -15, (d, w) => {
+  const kepala = norm(env(sum(bp(noise(.05, s), o.gigit, .9), gain(hp(noise(.05, s + 1), 5200), .35)), t => Math.exp(-t / .0045))), badan = thud(o.f, o.tau, s + 2), remuk = norm(env(lp(noise(.14, s + 3), t => 1500 - 1000 * smooth(t, 0, .06)), t => smooth(t, 0, .0015) * Math.exp(-t / .026)));
+  const gigi = q => norm(env(bp(noise(.03, s + 5 + q), 1500 + q * 420, 1.8), t => Math.exp(-t / .0038))), tali = norm(env(lp(osc('saw', t => o.tali * (1 + .22 * smooth(t, 0, .07)) * (1 + .006 * Math.sin(t * 190)), .24), 1250), t => smooth(t, 0, .014) * Math.exp(-t / .05))), angin = desis(.22, 900, 420, .8, s + 9, t => smooth(t, 0, .02) * Math.exp(-t / .06));
+  const ketuk = norm(env(osc('sin', t => o.f * 3.3 * (1 + .5 * Math.exp(-t * 90)), .16), t => smooth(t, 0, .0008) * Math.exp(-t / .017))); // terdengar juga di speaker HP yang tidak punya bas
+  put(d, env(badan, t => 1 - smooth(t, .2, .34)), 0, .8); put(d, ketuk, 0, .62); put(d, kepala, 0, .72, .05); put(d, remuk, .001, .6, -.08); put(d, gigi(0), o.kunci, .24, .16); put(d, gigi(1), o.kunci + .021, .17, .2); put(d, tali, .012, .15, -.12); put(d, angin, .02, .16, .1); put(w, remuk, .001, .3); put(w, kepala, 0, .18);
+}, { t60: .28, damp: 3200, mix: .22 });
+JOBS.kait = kait({ f: 118, tau: .05, gigit: 2100, kunci: .034, tali: 196 }, 60); JOBS.kait2 = kait({ f: 106, tau: .055, gigit: 1750, kunci: .04, tali: 175 }, 75); JOBS.kait3 = kait({ f: 130, tau: .044, gigit: 2450, kunci: .03, tali: 208 }, 90); JOBS.kait4 = kait({ f: 112, tau: .05, gigit: 1950, kunci: .046, tali: 185 }, 105); JOBS.kait5 = kait({ f: 124, tau: .047, gigit: 2250, kunci: .036, tali: 165 }, 120);
 // Pedang memutar tiga kali
 JOBS.bilah = () => fx(.6, -14, (d, w) => { for (let i = 0; i < 4; i++) { const x = desis(.15, 900 + i * 250, 5200, 1.2, 20 + i, t => smooth(t, 0, .035) * (1 - smooth(t, .06, .14))); put(d, x, i * .085, .85 - i * .08, i % 2 ? .6 : -.6); put(w, x, i * .085, .3); } const l = logam(2650, .13, 6); put(d, l, .03, .2); put(w, l, .03, .3); }, { t60: .6, damp: 8000, mix: .3 });
 JOBS.tebas = () => fx(.35, -17, (d, w) => { const x = desis(.18, 1000, 5600, 1.1, 31, t => smooth(t, 0, .03) * (1 - smooth(t, .07, .17))); put(d, x, 0, .9, .15); put(w, x, 0, .25); const l = logam(3100, .05, 8); put(d, l, .05, .14); }, { t60: .4, damp: 8000, mix: .25 });

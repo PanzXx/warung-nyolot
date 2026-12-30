@@ -1,6 +1,6 @@
 // Pemutar suara. File-nya ada di audio/ dan dibuat oleh tools/buat-suara.js, kecuali frog.mp3 (dari pemilik game).
 const Sfx = (() => {
-  const VER = '?v=1', FILES = ['click', 'pop', 'cheer', 'frog', 'go', 'low', 'lose', 'win', 'ooh', 'say1', 'say2', 'say3', 'say4', 'tick', 'ting', 'womp', 'yes', 'kabel', 'bilah', 'tebas', 'ulti', 'luka', 'luka2', 'gugur', 'lurus', 'bentur', 'klakson', 'kereta', 'kebo', 'seruput', 'padam'];
+  const VER = '?v=2', FILES = ['click', 'pop', 'cheer', 'frog', 'go', 'low', 'lose', 'win', 'ooh', 'say1', 'say2', 'say3', 'say4', 'tick', 'ting', 'womp', 'yes', 'kabel', 'bilah', 'tebas', 'ulti', 'luka', 'luka2', 'gugur', 'lurus', 'bentur', 'klakson', 'kereta', 'kebo', 'seruput', 'padam'];
   // Kabel menancap: lima suara yang sekeluarga dan sama kerasnya, jadi cocok untuk kabel keberapa pun. Diacak, tapi tidak pernah sama dua kali berturut-turut
   const KAIT = ['kait', 'kait2', 'kait3', 'kait4', 'kait5']; let kaitLalu = -1;
   function pilihKait() { let k = Math.floor(Math.random() * (KAIT.length - (kaitLalu >= 0 ? 1 : 0))); if (kaitLalu >= 0 && k >= kaitLalu) k++; kaitLalu = k; return KAIT[k]; }
