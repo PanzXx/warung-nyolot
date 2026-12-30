@@ -75,34 +75,42 @@ vec3 kl=uKilat.xyz-vP;float kd=dot(kl,kl),ki=uKilat.w*max(dot(n,kl)/sqrt(kd+.01)
   const DALAM_V = `layout(location=0) in vec3 aP;uniform mat4 uMB;void main(){gl_Position=uMB*vec4(aP,1.);}`, KOSONG_F = `out vec4 o;void main(){o=vec4(1.);}`;
 
   // ---------- tokoh bertulang ----------
-  const TULANG = `layout(location=0) in vec3 aP;layout(location=1) in vec4 aN;layout(location=2) in vec4 aW;layout(location=3) in uvec2 aT;layout(location=4) in vec2 aM;layout(location=5) in vec2 aO;uniform vec4 uB[114];
-void tekuk(out vec3 p,out vec3 n){int a=int(aT.x)*3,b=int(aT.y)*3;float k=aM.x;vec4 x=mix(uB[b],uB[a],k),y=mix(uB[b+1],uB[a+1],k),z=mix(uB[b+2],uB[a+2],k);vec4 q=vec4(aP*2.4,1.);p=vec3(dot(x,q),dot(y,q),dot(z,q));n=normalize(vec3(dot(x.xyz,aN.xyz),dot(y.xyz,aN.xyz),dot(z.xyz,aN.xyz)));}`;
+  const TULANG = `layout(location=0) in vec3 aP;layout(location=1) in vec4 aN;layout(location=2) in vec4 aW;layout(location=3) in uvec2 aT;layout(location=4) in vec2 aM;layout(location=5) in vec2 aO;uniform vec4 uB[114];vec3 sumbuY;
+void tekuk(out vec3 p,out vec3 n){int a=int(aT.x)*3,b=int(aT.y)*3;float k=aM.x;vec4 x=mix(uB[b],uB[a],k),y=mix(uB[b+1],uB[a+1],k),z=mix(uB[b+2],uB[a+2],k);sumbuY=vec3(x.y,y.y,z.y);vec4 q=vec4(aP*2.4,1.);p=vec3(dot(x,q),dot(y,q),dot(z,q));n=normalize(vec3(dot(x.xyz,aN.xyz),dot(y.xyz,aN.xyz),dot(z.xyz,aN.xyz)));}`;
   // vJ: kilap, bayangan sela, lekuk permukaan (+ menonjol, - cekung), jenis bahan (0 kain 1 kulit badan 2 logam 3 rambut 4 kulit bahan 5 energi)
-  const BADAN_V = `${TULANG}uniform mat4 uVP;out vec3 vP,vN,vL;out vec4 vW,vJ;void main(){vec3 p,n;tekuk(p,n);vP=p;vN=n;vL=aP*2.4;vW=vec4(aW.rgb*aW.rgb,aW.a);vJ=vec4(aM.y,aO.x,aN.w,floor(aO.y*255.+.5));gl_Position=uVP*vec4(p,1.);}`;
+  const BADAN_V = `${TULANG}uniform mat4 uVP;out vec3 vP,vN,vL,vT;out vec4 vW,vJ;void main(){vec3 p,n;tekuk(p,n);vP=p;int tl=int(aT.x);vT=(tl>15&&tl<19)||(tl>31&&tl<36)?vec3(0.):normalize(sumbuY);vN=n;vL=aP*2.4;vW=vec4(aW.rgb*aW.rgb,aW.a);vJ=vec4(aM.y,aO.x,aN.w,floor(aO.y*255.+.5));gl_Position=uVP*vec4(p,1.);}`;
   const BADAN_F = `${LANGIT}${TEDUH}${AKHIR}
-in vec3 vP,vN,vL;in vec4 vW,vJ;uniform vec3 uCam,uAmb,uPan,uRim;uniform float uTeduh,uPudar,uKilas,uEs,uGelap;uniform vec3 uKilasW;uniform vec4 uKilat;uniform vec3 uKilatW;uniform sampler2D uNs;out vec4 o;
+in vec3 vP,vN,vL,vT;in vec4 vW,vJ;uniform vec3 uCam,uAmb,uPan,uRim;uniform float uTeduh,uPudar,uKilas,uEs,uGelap;uniform vec3 uKilasW;uniform vec4 uKilat;uniform vec3 uKilatW;uniform sampler2D uNs;out vec4 o;
 float by(vec2 p){ivec2 q=ivec2(p)&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[q.y*4+q.x])+.5)/16.;}
-void main(){if(uPudar<1.&&by(gl_FragCoord.xy)>uPudar)discard;vec3 n=normalize(vN),v=vP-uCam;float j=length(v);v/=j;if(dot(n,v)>.25)n=-n;vec3 a=vW.rgb;float g=vJ.x,ao=vJ.y,cv=vJ.z,jn=vJ.w,kulit=jn>.5&&jn<1.5?1.:0.,logam=jn>1.5&&jn<2.5?1.:0.,rmb=jn>2.5&&jn<3.5?1.:0.;
-#if TX>1
-{vec4 t=texture(uNs,vL.xy*vec2(5.,5.)+vL.z*3.1);vec2 q=vL.xy*vec2(230.,230.)+vL.z*120.;float dk=smoothstep(5.,2.,j);if(jn<.5)a*=1.+(.10*(t.r-.5)+dk*.035*sin(q.x)*sin(q.y))*1.6;else if(jn>3.5&&jn<4.5){a*=1.+.34*(t.g-.5);g*=.8+.5*t.r;}else if(logam>0.){a*=1.+.22*(t.r-.5);g*=.82+.36*t.g;}}
+// pantulan tiruan: langit di atas, lantai di bawah, garis cakrawala gelap di antaranya. Logam jadi terbaca sebagai logam
+vec3 pantul(vec3 r){vec3 e=mix(uPan*.42,langit(vec3(r.x,max(r.y,.03),r.z)),smoothstep(-.10,.10,r.y));e*=1.-.55*exp(-r.y*r.y*46.);return e+uAmb*smoothstep(.45,.8,r.y)*.7;}
+void main(){if(uPudar<1.&&by(gl_FragCoord.xy)>uPudar)discard;vec3 n=normalize(vN),v=vP-uCam;float j=length(v);v/=j;if(dot(n,v)>.25)n=-n;vec3 a=vW.rgb;float g=vJ.x,ao=vJ.y,cv=vJ.z,jn=vJ.w,kain=jn<.5?1.:0.,kulit=jn>.5&&jn<1.5?1.:0.,logam=jn>1.5&&jn<2.5?1.:0.,rmb=jn>2.5&&jn<3.5?1.:0.,belulang=jn>3.5&&jn<4.5?1.:0.;
+#if TX>0
+// lipatan kain dan kerut kulit bahan: hanya arah permukaannya yang dibelokkan, sepanjang tulangnya
+if(kain+belulang>0.){float dk=smoothstep(11.,3.,j);vec2 q=vec2((vL.x+vL.z*.7)*.62,vL.y*.86+vL.x*.5);float h0=texture(uNs,q).r,h1=texture(uNs,q+vec2(0.,.024)).r;n=normalize(n-vT*(h1-h0)*(kain*2.8+belulang*1.6)*dk);a*=1.+(h0-.5)*.18*dk;}
 #endif
-// lukisan tangan: tepi yang menonjol terang, celah gelap
-a=mix(a,a*1.45+.035,smoothstep(.12,.62,cv)*(1.-kulit*.75)*.75);a*=1.-.42*smoothstep(-.08,-.7,cv)*(1.-kulit*.45);
-if(uEs>0.){float k=uEs*(.72+.28*sin(vL.y*9.+vL.x*13.));a=mix(a,vec3(.42,.70,.92),k*.8);}
-float nv=max(dot(-v,n),0.),d=dot(n,uSun),s=uTeduh;
+#if TX>1
+{float dk=smoothstep(5.,1.6,j);if(dk>0.&&kulit<.5){vec2 q=vL.xy*3.6+vL.z*2.7;vec4 t=texture(uNs,q);if(belulang>0.||logam>0.){float t1=texture(uNs,q+vec2(0.,.006)).g;n=normalize(n-vT*(t1-t.g)*(belulang*.55+logam*.16)*dk);}g*=1.+(t.g-.5)*(logam*.5+belulang*.8)*dk;a*=1.+(t.r-.5)*.12*(1.-rmb);}}
+#endif
+// tepi yang menonjol terang, celah gelap
+a=mix(a,a*1.35+.022,smoothstep(.16,.7,cv)*(1.-kulit*.85)*(.45+.3*logam+.2*belulang));a*=1.-.40*smoothstep(-.10,-.75,cv)*(1.-kulit*.6);
+if(uEs>0.){float k=uEs*(.72+.28*sin(vL.y*9.+vL.x*13.));a=mix(a,vec3(.42,.70,.92),k*.8);g=mix(g,.9,k);}
+float nv=max(dot(-v,n),0.),d=dot(n,uSun),dp=max(d,0.),s=uTeduh;
 #if BY==2
 s=min(s,teduh(vP+n*.06,1.));
 #endif
-float ab=ao*ao*.45+ao*.55,li=smoothstep(-.06,.24,d)*s;vec3 am=mix(uPan,uAmb,n.y*.5+.5)*mix(vec3(ab),vec3(1.),.12);vec3 w=mix(vec3(1.,.55,.4),vec3(1.,.36,.24),kulit);float md=1.-logam*.55;
-vec3 c=a*(am*.98+uSunW*li*.66*md*(.35+.65*ao));c+=a*uSunW*s*smoothstep(-.42,.06,d)*(1.-smoothstep(.06,.34,d))*(.10+.16*kulit)*w;
-vec3 h=normalize(uSun-v);float nh=max(dot(n,h),0.),kp=10.+150.*g*g;vec3 sw=mix(vec3(.10+.22*g),a*1.7+.08,logam);
-if(rmb>0.){float th=dot(normalize(cross(n,vec3(1.,0.,0.))+n*(cv*.5)),h);float b=pow(sqrt(max(1.-th*th,0.)),42.)*smoothstep(-.1,.4,d);c+=(a*1.5+.05)*uSunW*s*b*.42*ao;}else c+=sw*uSunW*s*pow(nh,kp)*(.05+g*1.15)*ao;
+float ab=ao*ao*.5+ao*.5,li=(smoothstep(-.08,.30,d)*.40+dp*.66)*s;vec3 am=mix(uPan,uAmb,smoothstep(-.9,.9,n.y)*(dot(vT,vT)<.1?.7:1.))*mix(vec3(ab),vec3(1.),.10+.10*kulit),w=mix(vec3(1.,.55,.4),vec3(1.,.34,.22),kulit);float md=1.-logam*.72;
+vec3 c=a*(am*(1.-logam*.45)+uSunW*li*.74*md*(.35+.65*ao));c+=a*uSunW*s*smoothstep(-.45,.04,d)*(1.-smoothstep(.04,.42,d))*(.08+.22*kulit)*w;
+vec3 h=normalize(uSun-v);float nh=max(dot(n,h),0.),f5=pow(1.-nv,4.);
+if(rmb>0.){vec3 tg=normalize(cross(n,vec3(1.,0.,0.))+n*(cv*.5));float th=dot(tg,h),q=sqrt(max(1.-th*th,0.));c+=((a*1.4+.03)*pow(q,60.)*.5+a*pow(q,14.)*.22)*uSunW*s*smoothstep(-.1,.4,d)*ao;c+=a*uAmb*f5*.9*ab;}
+else{float al=mix(.62,.20,clamp(g,0.,1.)),a2=al*al,dd=nh*nh*(a2-1.)+1.,D=min(a2/(dd*dd),22.);vec3 F=mix(vec3(.030+.045*g),a*1.1+.05,logam);F+=(1.-F)*pow(1.-max(dot(h,-v),0.),5.)*g*g;c+=min(F*D*.42,vec3(1.6))*uSunW*s*dp*ao;}
 #if TX>0
-vec3 r=reflect(v,n);float fr=pow(1.-nv,4.);c+=langit(vec3(r.x,abs(r.y)*.9+.08,r.z))*mix(vec3(.04+.5*fr*g),a*1.25+.03,logam)*g*(.35+.75*logam)*ab;
+vec3 r=reflect(v,n);if(g>.16)c+=pantul(r)*mix(vec3(.035+.42*f5)*g,a*1.35+.03+f5*.35,logam)*mix(1.,.62+.38*g,logam)*ab;c+=a*uAmb*kain*pow(1.-nv,2.6)*.55*ab; // kain berbulu halus: tepinya lebih terang
 #else
-c+=a*logam*g*.25*uAmb;
+c+=a*logam*g*.45*mix(uPan,uAmb,smoothstep(-.3,.5,n.y));
 #endif
-float rm=pow(1.-nv,3.)*(.35+.65*ao);c+=uRim*rm*(.5+.5*max(n.y+.15,0.));c+=uSunW*s*pow(1.-nv,4.)*smoothstep(.1,-.6,dot(n,-v)-1.2+max(d,0.))*0.;float gl2=vW.a;c+=vW.rgb*gl2*2.1+gl2*gl2*vec3(.10);
+// cahaya belakang: tepi badan menyala lembut supaya bentuknya terbaca dari latarnya
+float rm=pow(1.-nv,3.)*(.35+.65*ao)*(dot(vT,vT)<.1&&jn<.5?.16:1.),bl=smoothstep(-.35,.75,dot(n,normalize(vec3(-uSun.x,.75,-uSun.z))));c+=uRim*rm*(.28+.95*bl);float gl2=vW.a;c+=vW.rgb*gl2*2.1+gl2*gl2*vec3(.10);
 vec3 kl=uKilat.xyz-vP;float kd=dot(kl,kl),ki=uKilat.w*max(dot(n,kl)/sqrt(kd+.01),0.)/(1.+kd*.10);c+=a*uKilatW*ki*1.15/(1.+ki*.45);
 c=mix(c,uKilasW*(.55+.6*nv),uKilas);c=mix(c,vec3(.02,.004,.03)+uRim*rm*1.6,uGelap);o=vec4(akhir(berkabut(c,v,j)),1.);}`;
   const GARIS_V = `${TULANG}uniform mat4 uVP;uniform vec2 uPx;uniform float uTebal;void main(){vec3 p,n;tekuk(p,n);vec4 q=uVP*vec4(p,1.),r=uVP*vec4(p+n*.05,1.);vec2 d=r.xy/r.w-q.xy/q.w;d/=max(length(d/uPx),1e-4);q.xy+=d*uTebal*q.w*min(1.,14./max(q.w,.1));q.z+=.0006*q.w;gl_Position=q;}`;

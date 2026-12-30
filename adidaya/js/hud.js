@@ -1,6 +1,6 @@
 // Layar permainan: darah, jurus, skor, kabar tumbang, bar darah lawan, tabel, dan jeda. Tombolnya mengikuti hero yang dipakai.
 const Hud = (() => {
-  const hud = $('#hud'), { D } = Hero, buat = (t, k = '', isi = '') => { const e = document.createElement(t); if (k) e.className = k; if (isi) e.innerHTML = isi; return e; }, muka = h => `<img src="gambar/h-${h}.webp?v=2" alt="" draggable="false">`;
+  const hud = $('#hud'), { D } = Hero, buat = (t, k = '', isi = '') => { const e = document.createElement(t); if (k) e.className = k; if (isi) e.innerHTML = isi; return e; }, muka = h => `<img src="gambar/h-${h}.webp?v=3" alt="" draggable="false">`;
   const TUTS = ['', 'Q', 'E', 'R', 'F'], B = [], kepala = []; let hp0 = -1, rusakT = 0, rusakW = 1, ultPenuh = false, detakT = 0, pojokT = 0, awasT = 0, arahL = [], pan = 0, hudH = '';
 
   // ---------- tombol menurut hero ----------

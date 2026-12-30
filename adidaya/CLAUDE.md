@@ -52,6 +52,11 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Serangan biasa bercabang: `pilih()` menentukan nomor gerakannya (dekat = pukul, jauh = lempar), `N[nomor]` menimpa jeda dan waktunya. Baca waktunya lewat `Hero.waktu(h, k, n)`, bukan langsung dari `S[k]`.
 - Gerak: waktu 0 sampai 1 = ancang-ancang sampai kena, di atas 1 = detik sesudah kena. Jangan membuat jurus dengan dua pose saja, dan panggul serta kaki harus ikut, bukan hanya lengan.
 - Bentuk efek (`Kilau.bentuk`) digambar berkelompok oleh `bentukan()` di `js/panggung.js`. Jangan digambar satu per satu, FPS langsung turun.
+- **Kerapatan jala hero** diatur di `RINCI` (`tools/pahat-hero.js`), sekitar 18 sampai 27 ribu segitiga untuk yang dekat dan 4 sampai 7 ribu untuk yang jauh. Bibir, mata, dan alis adalah tempelan (`tempel`), bukan pahatan, supaya batasnya rapi. Bahan kain ditentukan tiap petak supaya pinggirannya tegas.
+- Lipatan kain dibuat di shader (`BADAN_F`), bukan di jala. Lembaran jubah dan rok ditandai `vT` nol: tanpa lipatan tambahan dan hampir tanpa cahaya tepi, supaya kain hitam tidak jadi abu-abu.
+- Garis tepi hanya untuk lawan (merah) dan kawan (biru), bukan hero sendiri.
+- **Kamera menyusul badan dengan pegas** (`menyusul()` di `js/panggung.js`). Tertinggal ke belakang boleh jauh, ke samping dan ke atas hanya beberapa senti, karena geseran itu menggeser bidikan. Usapan jari diratakan sekitar satu bingkai di `baca()` (`js/kontrol.js`).
+- Penghalus tepi hanya bisa dipilih waktu halaman dibuka (`Grafis.haluskan`). Di Sedang hanya untuk HP: di laptop biayanya sekitar 3 ms tiap bingkai.
 - Efek di dekat kamera sengaja memudar supaya layar tidak putih semua.
 - Ledakan **tidak boleh berupa cincin yang membesar**: pakai distorsi, percikan, dan serpihan. Lingkaran diam sebagai tanda bahaya boleh.
 
@@ -64,6 +69,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Masukan ketiga: lari dulu terasa seperti pin boling karena kaki terkunci sewaktu menyerang, jadi kaki harus selalu melangkah ke arah joystick. Tombol serang seperti analog yang bisa digeser ke kepala, luka beda tiap bagian badan, bantuan bidik sekitar 75% dan harus bisa lepas.
 - Masukan keempat (dengan rekaman contoh): joystick memutar badan, bukan memaksa badan menghadap bidikan. Jangan dikembalikan ke lari menyamping terus-menerus.
 - Masukan kelima: miring badan waktu berbelok harus kecil (paling banyak sekitar 10 derajat, dibatasi di `js/tubuh.js`) dan pinggul ikut bergeser, karena miring besar membuat pinggang tampak patah. Bantuan bidik naik ke 85%. Bidikan (`#bidikan`) membesar tiap kali serangan kena, lebih besar lagi di kepala.
+- Masukan keenam: hero dulu terlihat kotak-kotak dan geraknya kurang halus. Muka, bahan, cahaya, dan kamera dibuat ulang tanpa menambah beban kartu grafis; jangan kembali ke garis hitam tebal atau corak kain kotak.
 
 ## Mengetes
 - `node tools/uji.js [n] [arena, -1 semua] [level]`: keseimbangan hero dan kejadian aneh (macet, keluar arena).

@@ -85,7 +85,7 @@ function skor(m) {
   if (M.host && !M.akhir) { const [s, seri] = puncak(); if (s >= M.target || M.tentu && !seri) M.mauUsai = true; }
 }
 function akuTumbang(m) { const i = m.i, h = M.H[i] && i !== M.aku ? M.H[i].h : 'tumbang', a = nama(i); Kontrol.bersih(); Kontrol.getar([90, 40, 140]); Hud.tumbang(m); nanti(320, () => { if (M.H[M.aku].hidup || M.akhir) return; if (typeof Ejek !== 'undefined') Ejek.show(Kata.ambil(Math.random() < .55 ? h : 'tumbang', { a, b: save.name }), { who: i === M.aku ? 'Ulah sendiri' : `${a} pakai ${Hero.D[M.H[i].h].nama}`, face: mukaHero(M.H[i].h), bad: true, at: 'atas', sec: 2 }); if (M.catat.mati % 2) Sfx.frog(.5); }); }
-const mukaHero = h => `<svg viewBox="0 0 48 48"><image href="gambar/h-${h}.webp?v=2" width="48" height="48" preserveAspectRatio="xMidYMin slice"/></svg>`;
+const mukaHero = h => `<svg viewBox="0 0 48 48"><image href="gambar/h-${h}.webp?v=3" width="48" height="48" preserveAspectRatio="xMidYMin slice"/></svg>`;
 
 // ---------- selesai ----------
 const skorTim = t => M.H.reduce((s, p) => s + (p.tim === t ? p.skor : 0), 0);
