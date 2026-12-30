@@ -12,6 +12,7 @@ Tembak-tembakan sudut pandang mata untuk 2 sampai 4 pemain, lawan bot atau teman
 | Cara pikir dan level bot | `js/bot.js` (`LV`) |
 | Tayangan ulang tumbang (hanya berdua) | `js/ulang.js` |
 | Bentuk senjata, tokoh, tangan, gerak isi ulang | `js/bentuk.js` |
+| Skin Phoenix (senjata, sayap, burung, api) | `js/kulit.js` memuat dan menggambar, `KULIT_*` di `js/gl.js` bahannya, `tools/potong-phoenix.js` memotong `tools/lembar-phoenix.png` (butuh ffmpeg). Sesudah memotong ulang, naikkan `VK` di `js/kulit.js` |
 | Garis peluru, percikan, urutan gambar | `js/panggung.js`; efek skin di `js/kilau.js`; shader di `js/gl.js` |
 | Tombol, bidikan, gyro, papan ketik | `js/kontrol.js`; letak tombol di `style.css` dan `js/tata.js` |
 | HUD, angka luka, layar pengaruh jurus | `js/hud.js` |
@@ -25,6 +26,7 @@ Tembak-tembakan sudut pandang mata untuk 2 sampai 4 pemain, lawan bot atau teman
 Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pelengkap opsional: tidak perlu dibaca untuk perubahan biasa, dan jangan dihapus.
 
 ## Yang gampang terlewat
+- **Skin Phoenix** memakai bentuk 3D dari gambar, hanya dimuat kalau ada yang memakainya. Selama belum termuat (dan untuk serpihan tumbang, `K.polos`) dipakai balok bercorak. Jalanya satu sisi, sisi lain dicerminkan. Di pandangan sendiri sayapnya sengaja hanya mengembang 42% supaya musuh tidak tertutup. Uratnya (`TK>1`) hanya di grafis tertinggi.
 - `aturan`, `peta`, `susun`, `jurus`, dan `bot` murni hitungan dan jalan di Node. **Sesudah mengubah angka: `node tools/uji.js aturan`, `bot`, dan `senjata`.**
 - Yang menembak menentukan kena; yang kena menghitung darah dan kematiannya sendiri. Pembuat room menjalankan bot dan mengesahkan skor.
 - `Aturan.langkah` menulis kejadian ke daftar `J` (`tembak`, `isi`, `satu`, `penuh`, `batal`, `pukul`, `kenaPukul`, `jurus`), lalu `kejadian()` di `js/main.js` yang membunyikan dan menggambarnya.
@@ -37,6 +39,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Di HP gamenya ada di dalam iframe `datar.js`, jadi alat uji harus masuk ke bingkai itu.
 
 ## Keputusan pemilik
+- Skin Myth Phoenix dibuat ulang (Desember 2026) karena yang lama terlihat murahan: efek tembak, kena, kill, kartu kill, dan suara semuanya punya gaya sendiri. Kekuatan senjatanya tidak boleh ikut berubah.
 - Senjata hanya SMG (Tawon, Kilat), shotgun (Gledek, Badak), sniper (Elang), ditambah tinju dan kabel. **Pedang dihapus, jangan dikembalikan.**
 - Darah 200. Tiap tokoh dua jurus dan satu pamungkas.
 - Arena baru harus lapang dan sedikit pagar supaya enak meluncur.

@@ -63,6 +63,30 @@ vec3 e=langit(vec3(r.x,abs(r.y),r.z));e*=r.y<0.?.35:1.;c+=mix(vec3(.04),a,mt)*e*
 float h=max(dot(normalize(uSun-v),n),0.);c+=uSunW*s*mix(vec3(.05),a,mt)*pow(h,24.+60.*mt)*(.5+mt*2.2);c+=f*vA*.18;
 vec3 kl=uKilat.xyz-vP;float kd=dot(kl,kl);c+=a*uKilatW*uKilat.w*max(dot(n,kl)/sqrt(kd+.01),0.)/(1.+kd*.22);
 c=mix(c,a*2.2+vec3(.02),clamp(gl,0.,1.))+a*max(gl-1.,0.)*1.5;o=vec4(akhir(uTeduh>=0.?c:berkabut(c,v,j)),1.);}`;
+  // ---------- jala senjata skin Phoenix (js/kulit.js). uCermin = sisi kiri dibuat dari sisi kanan. aP.w = bagian: 2 sayap ----------
+  const KULIT_V = `layout(location=0) in vec4 aP;layout(location=1) in vec4 aN;layout(location=2) in vec2 aU;uniform mat4 uVP,uM;uniform float uCermin,uLentur,uBesar;uniform vec3 uAmb[8];uniform int uKe;out vec3 vP,vN,vL,vA,vTz,vTy;out vec2 vU;out vec4 vO;
+void main(){vO=vec4(abs(aN.x),aN.y,aN.z,aP.w>1.5?0.:1.);vec3 p=aP.xyz/32000.*uBesar;p.x*=uCermin;vec3 n=aN.xyz;n.x*=uCermin;if(aP.w>1.5){float r=length(p.yz);p.x+=uCermin*uLentur*r*r*2.2;}vP=(uM*vec4(p,1.)).xyz;vN=mat3(uM)*n;vTz=uM[2].xyz;vTy=uM[1].xyz;vL=vec3(p.x*uCermin,p.y,p.z);vU=vec2(aU.x/31.,aU.y/63.);vA=uAmb[uKe];gl_Position=uVP*vec4(vP,1.);}`;
+  const KULIT_B = `layout(location=0) in vec4 aP;uniform mat4 uMB,uM;uniform float uCermin,uLentur,uBesar;void main(){vec3 p=aP.xyz/32000.*uBesar;p.x*=uCermin;if(aP.w>1.5){float r=length(p.yz);p.x+=uCermin*uLentur*r*r*2.2;}gl_Position=uMB*uM*vec4(p,1.);}`;
+  const KULIT_F = `${LANGIT}${BAYANG}${AKHIR}
+in vec3 vP,vN,vL,vA,vTz,vTy;in vec2 vU;in vec4 vO;uniform sampler2D uA,uR;uniform vec3 uCam;uniform float uTeduh,uPanas,uAda;uniform vec4 uKilat;uniform vec3 uKilatW;out vec4 o;
+float ha(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}
+// Punggung dan ujungnya tegak lurus gambar: gambarnya dilipat masuk, supaya tidak tertarik panjang
+void main(){float lp=vO.w*(1.-smoothstep(.35,.8,vO.x/(length(vO.xyz)+.001)));vec2 u0=vU+normalize(vec2(-vO.z,vO.y)+1e-4)*lp*max(.030-abs(vL.x),0.)/.00064;vec2 gx=dFdx(u0),gy=dFdy(u0);vec3 a=textureGrad(uA,u0/vec2(2048.,1024.),gx/vec2(2048.,1024.),gy/vec2(2048.,1024.)).rgb,q=textureGrad(uR,u0/vec2(2048.,624.),gx/vec2(2048.,624.),gy/vec2(2048.,624.)).rgb;float bakar=9.;if(uAda<.995){float h=ns(vU*.045+vec2(0.,uT))*.6+ns(vU*.13+vec2(uT*.8,uT*1.7))*.4;bakar=uAda*1.2-.05-h;if(bakar<0.)discard;}
+vec3 v=vP-uCam;float j=length(v);v/=j;vec3 n0=normalize(vN);if(dot(n0,v)>.25)n0=-n0;vec2 g=(q.xy-.502)*2.;vec3 n=normalize(n0+vTz*g.x*.8-vTy*g.y*.8);
+float em=max(q.z-.5,0.)*2.,mt=q.z<.5?q.z*2.:.3,gelap=1.-smoothstep(.16,.42,max(a.r,a.g));a=a*a;
+float d=max(dot(n,uSun),0.),s=uTeduh>=0.?uTeduh:d>0.?teduh(vP+n0*.03):0.;vec3 l=vA*(.95+.35*n.y)+uSunW*d*s*.9+.05;vec3 c=a*l*(1.12-mt*.3);float f=pow(1.-max(dot(-v,n),0.),4.)*(.22+.78*vO.w);vec3 r=reflect(v,n);
+#if TK>0
+vec3 e=langit(vec3(r.x,abs(r.y),r.z))*(r.y<0.?.4:1.);c+=mix(vec3(.05),a*1.5+.03,mt)*e*(mt*.42+f*.5)*min(vA.g*2.4+.2,1.4);
+#endif
+float h=max(dot(normalize(uSun-v),n),0.);c+=uSunW*s*mix(vec3(.06),a*1.6+.04,mt)*(pow(h,18.)*.35+pow(h,90.)*1.6);
+vec3 kl=uKilat.xyz-vP;float kd=dot(kl,kl);c+=(a+.03)*uKilatW*uKilat.w*max(dot(n,kl)/sqrt(kd+.01),0.)/(1.+kd*.22);
+float al=ns(vec2(vU.x*.030-uT*1.1,vU.y*.055+uT*.35))*.65+ns(vec2(vU.x*.085-uT*2.1,vU.y*.12))*.35,ny=.75+.25*sin(uT*2.4+vL.z*7.);
+c=mix(c,a*(1.05+.35*al),em*.85)+a*em*vec3(1.25,.72,.34)*(smoothstep(.35,.8,al)*1.5+uPanas*1.6)*ny;
+#if TK>1
+float u=abs(ns(vU*.055)*.6+ns(vU*.12+7.)*.4-.5),lj=pow(.5+.5*sin(vL.z*11.+uT*2.6),8.),rt=smoothstep(.034,.0,u)*gelap*(lj*.75+uPanas*1.35);c+=vec3(1.5,.36,.05)*rt;
+#endif
+float lb=vO.w*smoothstep(-.8,-.95,vO.z/(length(vO.xyz)+.001))*step(vL.z,-.5);c=mix(c,vec3(.02,.008,.004)+vec3(1.6,.42,.06)*uPanas,lb*.85);c+=vec3(1.2,.30,.04)*uPanas*(smoothstep(-.12,-.58,vL.z)*.38*(.4+a.r)+f*.55);c+=vec3(1.,.34,.07)*f*(.10+.05*sin(uT*3.));
+if(bakar<8.)c=mix(vec3(2.6,1.15,.25),c,smoothstep(.0,.16,bakar));o=vec4(akhir(uTeduh>=0.?c:berkabut(c,v,j)),1.);}`;
   const LANGIT_V = `out vec2 vD;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vD=p;gl_Position=vec4(p,.99999,1.);}`;
   const LANGIT_F = `${LANGIT}${AKHIR}
 in vec2 vD;uniform mat3 uArah;uniform vec2 uTan;uniform float uAwan;out vec4 o;
@@ -75,14 +99,17 @@ if(d.y>.02){vec2 u=d.xz/(d.y+.12)*1.15+uT*.006;float n=ns(u)*.55+ns(u*2.3+3.)*.2
 c=mix(uKabut.rgb*uKabut.rgb,c,smoothstep(-.02,.13,d.y));o=vec4(akhir(c),1.);}`;
   // ---------- percikan, asap, jejak peluru, bekas tembakan: semuanya kotak menghadap kamera dalam satu gambar ----------
   // i0 = letak + jenis, i1 = sumbu + ukuran, i2 = warna, i3 = ukuran kedua, putaran, tambah(1)/tutup(0), acak
-  const SERPIH_V = `layout(location=0) in vec2 aP;layout(location=1) in vec4 i0;layout(location=2) in vec4 i1;layout(location=3) in vec4 i2;layout(location=4) in vec4 i3;uniform mat4 uVP;uniform vec3 uCam,uKn,uAt;out vec2 vU;flat out vec4 vW,vI;out float vJ;
-void main(){int k=int(i0.w+.5);vec3 p=i0.xyz;vec2 q=aP;if(k==1||k==7||k==10){vec3 a=i1.xyz;float l=length(a);a/=max(l,1e-4);vec3 s=cross(a,normalize(p-uCam));s/=max(length(s),1e-3);p+=a*(q.y*.5+.5)*l+s*q.x*i1.w*.5;}
+  const SERPIH_V = `layout(location=0) in vec2 aP;layout(location=1) in vec4 i0;layout(location=2) in vec4 i1;layout(location=3) in vec4 i2;layout(location=4) in vec4 i3;uniform mat4 uVP;uniform vec3 uCam,uKn,uAt;out vec2 vU;flat out vec4 vW,vI,vR;out float vJ;
+void main(){int k=int(i0.w+.5);vec3 p=i0.xyz;vec2 q=aP;vR=vec4(0.);if(k==1||k==7||k==10||k==12){vec3 a=i1.xyz;float l=length(a);a/=max(l,1e-4);vec3 s=cross(a,normalize(p-uCam));s/=max(length(s),1e-3);p+=a*(q.y*.5+.5)*l+s*q.x*i1.w*.5;if(k==12)vR=vec4(254.,640.,300.,190.);}
+else if(k==11){float w=floor(i1.z/1024.);vR=vec4(i1.xy,w,i1.z-w*1024.);float c=cos(i3.y),s=sin(i3.y);vec2 e=vec2(q.x*vR.z/vR.w*sign(i3.w),q.y);p+=(uKn*(e.x*c-e.y*s)+uAt*(e.x*s+e.y*c))*i1.w*.5;}
 else if(k==4||k==5){vec3 n=i1.xyz,t=normalize(abs(n.y)>.9?vec3(1,0,0):cross(vec3(0,1,0),n)),b=cross(n,t);float c=cos(i3.y),s=sin(i3.y);p+=(t*(q.x*c-q.y*s)+b*(q.x*s+q.y*c))*i1.w*.5+n*.012;}
 else{float c=cos(i3.y),s=sin(i3.y);p+=(uKn*(q.x*c-q.y*s)+uAt*(q.x*s+q.y*c))*i1.w*.5;}
 vU=q;vW=i2;vI=vec4(i0.w,i3.x,i3.z,i3.w);vJ=length(p-uCam);gl_Position=uVP*vec4(p,1.);}`;
-  const SERPIH_F = `in vec2 vU;flat in vec4 vW,vI;in float vJ;out vec4 o;
+  const SERPIH_F = `in vec2 vU;flat in vec4 vW,vI,vR;in float vJ;uniform sampler2D uG;out vec4 o;
 float ha(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}
-void main(){int k=int(vI.x+.5);float r=length(vU),a=0.;vec3 c=vW.rgb;
+void main(){int k=int(vI.x+.5);float r=length(vU),a=0.;vec3 c=vW.rgb;float ld=length(fwidth(vU));
+// 11 = potongan gambar menghadap kamera, 12 = semburan api searah sumbunya. vI.y = seberapa habis terbakar
+if(k>10){vec2 q=k==12?vec2(vU.y,vU.x):vec2(vU.x,-vU.y);vec4 t=textureLod(uG,(vR.xy+(q*.496+.5)*vR.zw)/vec2(2048.,1024.),clamp(log2(ld*vR.w*.36+.001),0.,4.));float m=max(t.r,max(t.g,t.b));a=t.a*vW.a;if(vI.y>.0)a*=smoothstep(vI.y,min(vI.y+.35,1.1),m+.08);if(a<.004)discard;o=vec4(t.rgb/max(t.a,.004)*c*a,a*vI.z);return;}
 if(k==0){a=smoothstep(1.,.0,r);a*=a;}
 else if(k==1){float x=1.-abs(vU.x);a=x*x*smoothstep(-1.,.8,vU.y)*smoothstep(1.,.9,vU.y);c=mix(c,vec3(1.),x*x*x*.8);}
 else if(k==2){float n=ns(vU*1.8+vI.w*31.)*.6+ns(vU*4.1+vI.w*17.)*.4;a=smoothstep(1.,.15,r+(.5-n)*.75);c*=.75+.45*n-.12*vU.y;}
@@ -95,13 +122,13 @@ else if(k==9){float y=vU.y*.5+.5,x=vU.x+.22*(y-.5)*(y-.5)*4.-.1,d=.30*pow(max(si
 else if(k==10){float x=1.-abs(vU.x),q=pow(x,6.);a=q+x*x*.30;c=mix(c,vec3(1.),q);}
 else if(k==7){float x=abs(vU.x);a=smoothstep(1.,.85,x);c*=.55+.6*(1.-x*x)+.35*step(.5,fract((vU.y*.5+.5)*vI.y));}
 a*=vW.a;if(a<.004)discard;c=vI.z>.5?c*a:sqrt(max(c,0.))*a;o=vec4(c,vI.z>.5?0.:a);}`;
-  // Burung phoenix (gambar/phoenix.webp: sayap kiri, sayap kanan, badan) yang mengepak dan bisa terbakar habis. uAda = 0 hangus, 1 utuh
+  // Burung phoenix (potongan atlas: sayap jauh, badan, sayap dekat) yang mengepak dan bisa terbakar habis. uAda = 0 hangus, 1 utuh
   const BURUNG_V = `layout(location=0) in vec2 aP;uniform mat4 uVP;uniform vec4 uR,uS;uniform vec3 uBahu,uP,uKn,uAt,uBl;uniform float uKepak,uBesar;out vec2 vU,vQ;
-void main(){vU=(uS.xy+aP*uS.zw)/vec2(1010.,1070.);vec2 p=uR.xy+aP*uR.zw;float z=0.;if(uBahu.z!=0.){vec2 d=p-uBahu.xy;float j=abs(d.x)/520.,o=(sin(uKepak-j*1.1)*.44-.06)*(.35+.8*j)*uBahu.z,c=cos(o),s=sin(o);z=sin(uKepak-j*1.1-1.4)*abs(d.x)*.42;d=vec2(d.x*c-d.y*s,d.x*s+d.y*c);d.x*=1.-.16*j*max(0.,cos(uKepak-j));p=uBahu.xy+d;}else p.y+=sin(uKepak-.9)*16.;
+void main(){vU=(uS.xy+aP*uS.zw)/vec2(2048.,1024.);vec2 p=uR.xy+aP*uR.zw;float z=0.;if(uBahu.z!=0.){vec2 d=p-uBahu.xy;float j=abs(d.x)/520.,o=(sin(uKepak-j*1.1)*.44-.06)*(.35+.8*j)*uBahu.z,c=cos(o),s=sin(o);z=sin(uKepak-j*1.1-1.4)*abs(d.x)*.42;d=vec2(d.x*c-d.y*s,d.x*s+d.y*c);d.x*=1.-.16*j*max(0.,cos(uKepak-j));p=uBahu.xy+d;}else p.y+=sin(uKepak-.9)*16.;
 vQ=p/1254.;gl_Position=uVP*vec4(uP+(uKn*(p.x-627.)-uAt*(p.y-470.)+uBl*z)/1254.*uBesar,1.);}`;
-  const BURUNG_F = `in vec2 vU,vQ;uniform sampler2D uG;uniform float uAda,uT;out vec4 o;
+  const BURUNG_F = `in vec2 vU,vQ;uniform sampler2D uG;uniform float uAda,uT,uRedup;out vec4 o;
 float ha(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha(i),ha(i+vec2(1,0)),f.x),mix(ha(i+vec2(0,1)),ha(i+vec2(1,1)),f.x),f.y);}
-void main(){vec4 k=texture(uG,vU);if(k.a<.01)discard;float n=ns(vQ*11.+vec2(0.,uT*1.3))*.6+ns(vQ*27.+vec2(uT*.7,uT*2.4))*.4,z=uAda*1.25-n,a=smoothstep(.0,.06,z);vec3 c=k.rgb*(1.05+.55*smoothstep(.45,.8,n));c=mix(vec3(1.,.80,.34)*k.a*1.2,c,smoothstep(.02,.22,z));o=vec4(c,k.a)*a;}`;
+void main(){vec4 k=texture(uG,vU);if(k.a<.01)discard;float n=ns(vQ*11.+vec2(0.,uT*1.3))*.6+ns(vQ*27.+vec2(uT*.7,uT*2.4))*.4,z=uAda*1.25-n,a=smoothstep(.0,.06,z);float mr=smoothstep(.75,1.,k.r/max(k.a,.01));vec3 c=k.rgb*(1.12+mr*(.25+.9*smoothstep(.4,.75,n)))*uRedup;c+=vec3(1.,.36,.06)*k.a*.16*smoothstep(.5,.8,n);c=mix(vec3(1.,.80,.34)*k.a*1.2,c,smoothstep(.02,.22,z));o=vec4(c,k.a)*a;}`;
   const PITA_V = `layout(location=0) in vec3 aP;layout(location=1) in vec2 aU;layout(location=2) in vec4 aW;uniform mat4 uVP;out vec2 vU;out vec4 vW;void main(){vU=aU;vW=aW;gl_Position=uVP*vec4(aP,1.);}`;
   const PITA_F = `in vec2 vU;in vec4 vW;out vec4 o;void main(){float t=vU.y,e=smoothstep(0.,.12,t)*pow(1.-t,1.6),k=smoothstep(.0,.1,t)*smoothstep(.26,.1,t);float a=vW.a*vU.x;vec3 c=(vW.rgb*e*.62+vec3(1.)*k*.8)*a;o=vec4(c,(e*.3+k*.6)*a);}`;
 
@@ -112,5 +139,5 @@ void main(){vec4 k=texture(uG,vU);if(k.a<.01)discard;float n=ns(vQ*11.+vec2(0.,u
   const pandang = (fy, as, n, f) => { const t = 1 / Math.tan(fy / 2); return new Float32Array([t / as, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); };
   // k = kanan, a = atas, b = belakang (sumbu kamera di dunia)
   const lihat = (k, a, b, p) => new Float32Array([k[0], a[0], b[0], 0, k[1], a[1], b[1], 0, k[2], a[2], b[2], 0, -(k[0] * p[0] + k[1] * p[1] + k[2] * p[2]), -(a[0] * p[0] + a[1] * p[1] + a[2] * p[2]), -(b[0] * p[0] + b[1] * p[1] + b[2] * p[2]), 1]);
-  return { DUNIA_V, DUNIA_F, BAYANG_V, KOSONG_F, BALOK_V, BALOK_B, BALOK_F, LANGIT_V, LANGIT_F, SERPIH_V, SERPIH_F, PITA_V, PITA_F, BURUNG_V, BURUNG_F, program, siap, kali, pandang, lihat };
+  return { DUNIA_V, DUNIA_F, BAYANG_V, KOSONG_F, BALOK_V, BALOK_B, BALOK_F, LANGIT_V, LANGIT_F, SERPIH_V, SERPIH_F, PITA_V, PITA_F, BURUNG_V, BURUNG_F, KULIT_V, KULIT_B, KULIT_F, program, siap, kali, pandang, lihat };
 })();

@@ -7,7 +7,7 @@ const Gaya = (() => {
     { id: 'elit', tk: 1, tingkat: 'Elit', nama: 'Parang Pesisir', harga: 400, ket: 'Corak batik parang, biru tua dan krem. Tanpa efek.', w: [.95, .82, .60], css: 'repeating-linear-gradient(-48deg,#10213f 0 9px,#eadcba 9px 11px,#b4632c 11px 14px,#eadcba 14px 16px)' },
     { id: 'special', tk: 2, tingkat: 'Special', nama: 'Arus Dalam', harga: 1000, ket: 'Badannya menyala mengalir. Peluru dan percikannya ikut hijau laut.', w: [.10, .95, .72], css: 'repeating-linear-gradient(112deg,#04262a 0 10px,#1cf0b9 11px 12px,#06383b 14px 22px)' },
     { id: 'legend', tk: 3, tingkat: 'Legend', nama: 'Raja Petir', harga: 2400, ket: 'Pelurunya sambaran listrik. Yang tumbang disambar petir dari langit.', w: [.50, .80, 1], css: 'linear-gradient(118deg,#0b1737 30%,#8fd6ff 31% 33%,#0b1737 34% 52%,#f1c766 53% 60%,#0b1737 61%)' },
-    { id: 'myth', tk: 4, tingkat: 'Myth', nama: 'Phoenix', harga: 5000, ket: 'Bersayap dan terbakar. Tahan tombol isi peluru buat memanggil phoenix-nya.', w: [1, .42, .08], css: 'linear-gradient(100deg,#4d0508,#c81c0a 38%,#ff7a12 64%,#ffd45c)' }
+    { id: 'myth', tk: 4, tingkat: 'Myth', nama: 'Phoenix', harga: 5000, ket: 'Uratnya menyala tiap menembak, sayapnya mengembang tiap menumbangkan. Tahan tombol isi peluru buat memanggil burungnya.', w: [1, .42, .08], css: 'radial-gradient(ellipse at 60% 120%,#ff7a12,#8f1408 42%,#1d0507 88%)' }
   ];
   const BERSKIN = ['gledek', 'elang'], kode = (sen, id) => sen + '-' + id;
   const KABEL = [.78, .60, .34];
