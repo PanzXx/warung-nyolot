@@ -1,6 +1,6 @@
 # Kelebat: panduan untuk AI
 
-Duel 1 lawan 1 waktu nyata dilihat dari atas, terinspirasi cara main hero contoh di Mobile Legends: tembak kabel ke benda, ketarik, terbang, lalu pedang memutar sendiri waktu nabrak musuh. Duluan 5 tebasan, menang. Tokoh, nama, dan gambarnya buatan sendiri; **jangan memakai nama, gambar, atau suara milik Moonton**, karena situsnya publik.
+Duel 1 lawan 1 waktu nyata dilihat dari atas, terinspirasi cara main rekaman contoh dari pemilik: tembak kabel ke benda, ketarik, terbang, lalu pedang memutar sendiri waktu nabrak musuh. Duluan 5 tebasan, menang. Tokoh, nama, dan gambarnya buatan sendiri; **jangan memakai nama, gambar, atau suara milik Moonton**, karena situsnya publik.
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
