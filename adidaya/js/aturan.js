@@ -6,6 +6,7 @@ const Aturan = (() => {
     lari: 7.4, percepat: 70, rem: 55, udara: 26, lompat: 9, g: 23, maks: 30, atap: 46,
     geserLaju: 23, geserLama: .19, geserCd: 2.1, geserKebal: .16,
     pulihTunggu: 6, pulih: 18, bangun: 2.7, kebalBangun: 1.6,
+    kepala: 1.5, kaki: .8, batasKepala: 1.42, batasKaki: .7, // pengali luka tiap bagian badan dan batas tingginya dari tanah
     ultPasif: 1.4, ultLuka: .125, obat: 80, obatCd: 16,
     terbangLaju: 11.5, terbangHabis: 1 / 7.5, terbangIsi: 1 / 4.5,
     ayunJauh: 40, ayunMaks: 25, waktu: 360

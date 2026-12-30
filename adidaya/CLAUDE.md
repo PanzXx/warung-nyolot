@@ -12,7 +12,10 @@ Arena hero super 3D untuk 2 sampai 4 pemain, sudut pandang dari belakang badan. 
 | Cara pikir dan level bot | `js/bot.js` (`LV`) |
 | Peti pasokan dan hujan batu | `js/paket.js` (jadwal dari `seed`), lukanya di `hujanan()` dalam `js/main.js` |
 | Rupa tokoh (jala, warna, bahan) | `tools/pahat-hero.js` (bentuk tiap hero) dan `tools/pahat.js` (pemahatnya) → `gambar/t-{hero}.bin`; naikkan `VB` di `js/panggung.js`, lalu `tools/potret.js` untuk potret menu |
-| Rangka (38 tulang), jalan, lari, lompat, dash, kaki menapak | `js/tubuh.js` |
+| Rangka (38 tulang), lompat, dash, kaki menapak | `js/tubuh.js` |
+| Jalan dan lari ke segala arah | `langkah()` dan `arahLangkah()` di `js/tubuh.js` |
+| Luka kepala, badan, kaki | `K.kepala`, `K.kaki`, `K.batasKepala`, `K.batasKaki` di `js/aturan.js`; pembacaannya di `js/laga.js` (`L.bagian`, `bg`) |
+| Bantuan bidik, tombol serang yang digeser | `bantu()` dan `gerakJari()` di `js/kontrol.js` |
 | Gerak jurus | `js/gerak.js`: satu gerak sendiri untuk tiap serangan dan jurus tiap hero |
 | Efek jurus | `js/kilau.js` (`AKSI` = saat jurus keluar, `KOMBO` = tiap langkah jurus kombo, `PEL` = peluru, `ZON` = zona, `FX` = kejadian) |
 | Kamera, urutan gambar, jejak senjata (`berjejak`), cahaya memancar (`pijar`) | `js/panggung.js`; shader di `js/gl.js` |
@@ -39,6 +42,9 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Di HP gamenya ada di dalam iframe `datar.js`, jadi alat uji harus masuk ke bingkai itu.
 - Lima tingkat grafis: Kentang (HP lama), Rendah, Sedang (Helio G99), Tinggi, Epik (iPhone 13 Pro ke atas), ditambah Otomatis yang menurunkan resolusi lalu tingkatnya kalau tersendat. `pijar` hanya di Tinggi dan Epik. Setelannya di `adidaya-setelan` dan tetap milik perangkat.
 - **Jurus kombo**: tiap serangan biasa mengisi `p.u.km` sampai sebanyak `pip` atau `rantai` hero itu (3 atau 4). Penuh dan ada yang kena (`p.u.kmK`) = serangan berikutnya otomatis menjadi `S[5]`. Isinya beberapa langkah, tiap langkah mengirim `L.fx('km', { i, q })`. Dash membatalkannya.
+- **Langkah kaki dihitung, bukan pose tetap**: telapak yang menapak diam di tanah dan mundur sepelan laju badan, lutut dicari dari letak telapak. Pinggul menghadap arah lari (joystick), dada tetap ke bidikan. Dihitung sesudah `tumpuk()`, jadi serangan biasa sambil berlari hanya memakai badan atas. Gerak bertanda `tendang` meminjam kaki sebentar. Jangan ada hero yang meluncur tanpa melangkah di tanah.
+- **Bagian badan** (`g` di pesan `luka`: 1 kepala, 2 kaki, 0 badan) ditentukan penyerang. Ledakan dan zona tidak membedakan bagian. Peluru hanya menuju kepala kalau garis bidiknya memang di kepala; `L.peluru` membetulkan tiga perempat selisih samping, tidak pernah tingginya.
+- **Bantuan bidik** (`bantuK`, bawaan 75): melambat, ikut bergeser, dan menarik ke badan saat tombol serang ditahan. Geser tombolnya ke atas = sasaran pindah ke kepala. Ditarik menjauh melewati `batas` = lepas 0,55 detik. Mouse hanya mendapat 30 persennya.
 - `L.fx(nama, isi)`: jangan memakai kunci `n` di `isi`, karena menimpa nama kejadiannya.
 - **Dash mengikuti joystick menurut arah kamera**, ke mana pun; joystick diam = maju. Arah terakhir diingat 0,12 detik (`js/kontrol.js`).
 - Model tokoh dimuat saat dibutuhkan (`Panggung.muatBadan`); pertandingan menunggu hero yang ikut, sisanya menyusul (`muatSisa`).
@@ -54,6 +60,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Tanpa cari lawan acak, peringkat global, turnamen, atau tantangan harian.
 - Harus ramai dan terasa besar: jeda jurus pendek (3 sampai 10 detik), serangan biasa berguna dari dekat dan jauh, efek tebal, gerak lentur (masukan pemilik sesudah versi pertama: kaku, jeda lama, jurus tipis). Waktu geser tetap menentukan.
 - Masukan kedua: serangan biasa harus beragam dan memunculkan jurus kombo, seluruh badan ikut bergerak, tiap jurus punya geraknya sendiri, efek lebih kacau. Ini game terberat di situs: Helio G99 harus lancar di Sedang, di bawahnya Kentang. Arenanya sudah disukai, jangan diubah.
+- Masukan ketiga: lari dulu terasa seperti pin boling karena kaki terkunci sewaktu menyerang, jadi kaki harus selalu melangkah ke arah joystick. Tombol serang seperti analog yang bisa digeser ke kepala, luka beda tiap bagian badan, bantuan bidik sekitar 75% dan harus bisa lepas.
 
 ## Mengetes
 - `node tools/uji.js [n] [arena, -1 semua] [level]`: keseimbangan hero dan kejadian aneh (macet, keluar arena).
