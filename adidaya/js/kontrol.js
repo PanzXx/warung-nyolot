@@ -52,7 +52,7 @@ const Kontrol = (() => {
   for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { const ada2 = new Set([...e.touches].map(t => t.identifier)); for (const id of [...jari.keys()]) if (!ada2.has(id)) lepasJari(id); }, { passive: true, capture: true });
   const ditahan = k => { for (const j of jari.values()) if (j.k === k) return 1; return 0; };
 
-  // ---------- bantuan bidik (kekuatannya A().bantuK, bawaan 75%). Tiga hal: menoleh melambat di atas badan lawan, ikut bergeser bersamanya, dan waktu menyerang ditarik pelan ke badan.
+  // ---------- bantuan bidik (kekuatannya A().bantuK, bawaan 85%). Tiga hal: menoleh melambat di atas badan lawan, ikut bergeser bersamanya, dan waktu menyerang ditarik pelan ke badan.
   // Menggeser tombol serang ke atas memindahkan sasarannya ke kepala. Bidikan yang ditarik menjauh melewati batas lepas sama sekali selama LEPAS detik. Mouse hanya dapat sebagian kecil ----------
   const B = { j: -1, y: 0, p: 0, dekat: 0, lepas: 0, regang: 0, naik: 0, kepala: 0 }, LEPAS = .55, DADA = 1.1, KPL = 1.62;
   function bantu(L, aku, dt, aktif, ix, iy) { // ix, iy = usapan bingkai ini dalam radian. Kembali pengali usapannya
@@ -62,7 +62,7 @@ const Kontrol = (() => {
     // usapan yang menjauh dari sasaran menegangkan ikatan; naik menuju kepala tidak dihitung
     const ex = beda(p.yaw, ya) * Math.cos(p.pitch), ey = p.pitch - Math.atan2(oy + tg, dh), l = Math.hypot(ix, iy), vy = tembak && iy > 0 && p.pitch < pk ? 0 : iy, el = Math.hypot(ex, ey), batas = (.05 + .8 / kd) * (.6 + .8 * s); if (l) B.regang += el < .02 ? Math.hypot(ix, vy) * .6 : Math.max(0, (ix * ex + vy * ey) / el); if (B.regang > batas) { B.lepas = LEPAS; B.regang = B.naik = B.kepala = 0; } if (B.lepas > 0) return [1, 1];
     const sisa = 1 - Math.min(1, B.regang / batas), ik = Math.min(1, w * 1.8) * sisa, pakai = laptop || performance.now() - jariT < 260 || joy.id !== null || aktif; if (lama && pakai) { p.yaw += jepit(beda(ya, lama[0]), -.06, .06) * s * ik; p.pitch = jepit(p.pitch + jepit(pc - lama[1], -.04, .04) * .7 * s * ik, -1.45, 1.45); }
-    if (aktif) { const lebih = (v, b) => v - jepit(v, -b, b), kuat = Math.min(1, w * 2) * sisa, q = 1 - Math.exp(-dt * 5.5 * s * kuat); p.yaw += lebih(beda(ya, p.yaw), (B.kepala ? .1 : .24) / kd) * q; if (B.kepala) p.pitch = jepit(p.pitch + lebih(pk - p.pitch, .07 / kd) * (1 - Math.exp(-dt * 11 * s * kuat)), -1.45, 1.45); else { const y = Math.tan(p.pitch) * dh - oy; if (y < .85 || y > 1.85) p.pitch = jepit(p.pitch + (pc - p.pitch) * q, -1.45, 1.45); } }
+    if (aktif) { const lebih = (v, b) => v - jepit(v, -b, b), kuat = Math.min(1, w * 2) * sisa, q = 1 - Math.exp(-dt * 7.3 * s * s * kuat); p.yaw += lebih(beda(ya, p.yaw), (B.kepala ? .1 : jepit(.84 - .8 * s, .04, .3)) / kd) * q; if (B.kepala) p.pitch = jepit(p.pitch + lebih(pk - p.pitch, .07 / kd) * (1 - Math.exp(-dt * 11 * s * kuat)), -1.45, 1.45); else { const y = Math.tan(p.pitch) * dh - oy; if (y < .85 || y > 1.85) p.pitch = jepit(p.pitch + (pc - p.pitch) * q, -1.45, 1.45); } }
     const laju = l / Math.max(dt, .004), g = 1 - .5 * s * w * sisa * (1 - Math.min(1, laju / 4)); return [g, tembak && iy > 0 && p.pitch < pk ? 1 : g];
   }
 
