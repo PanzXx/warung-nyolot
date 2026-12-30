@@ -1,7 +1,7 @@
 // Tata letak layar permainan: tiap bagian bisa digeser, dibesarkan, dan dibuat samar. Milik perangkat, disimpan di Grafis.D.tata.
 // Isinya { id: [geser x, geser y, ukuran, kejelasan] }; geseran memakai bagian dari lebar dan tinggi layar supaya tetap pas di layar lain.
 const Tata = (() => {
-  const NAMA = { stik: 'Joystick', 'b-tembak': 'Tembak', 'b-tembak2': 'Tembak kiri', 'b-bidik': 'Bidik', 'b-lompat': 'Lompat', 'b-luncur': 'Meluncur', 'b-kait': 'Kabel', 'b-pedang': 'Tebas', 'b-isi': 'Isi peluru', bawah: 'Pilihan senjata', darah: 'Darah', atas: 'Skor', sudut: 'Jeda dan chat', kunci: 'Kabel dan tebas' };
+  const NAMA = { stik: 'Joystick', 'b-tembak': 'Tembak', 'b-tembak2': 'Tembak kiri', 'b-bidik': 'Bidik', 'b-lompat': 'Lompat', 'b-luncur': 'Meluncur', 'b-kait': 'Kabel', 'b-isi': 'Isi peluru', 'b-j1': 'Jurus 1', 'b-j2': 'Jurus 2', 'b-ul': 'Pamungkas', bawah: 'Pilihan senjata', darah: 'Darah', atas: 'Skor', sudut: 'Jeda dan chat', kunci: 'Kabel dan jurus' };
   const el = id => document.getElementById(id), batas = (v, a, b) => Math.min(b, Math.max(a, v)); let T = {}, cadangan = '{}', pilih = '', jari = null, selesai = null;
   const sah = d => { const o = {}; for (const k in NAMA) { const v = d && d[k]; if (Array.isArray(v) && v.length === 4 && v.every(Number.isFinite)) o[k] = [batas(v[0], -1, 1), batas(v[1], -1, 1), batas(v[2], .6, 1.8), batas(v[3], .15, 1)]; } return o; };
   const muat = t => { try { T = sah(JSON.parse(t)); } catch { T = {}; } };

@@ -3,7 +3,7 @@
 const Grafis = (() => {
   const KUNCI = 'sergap-setelan', NAMA = { auto: 'Auto', 0: 'Rendah', 1: 'Sedang', 2: 'Tinggi' }, hp = matchMedia('(pointer:coarse)').matches;
   const D = { mode: 'auto', tk: -1, skala: 0, fps: 0, lihat: 0, peka: 100, bidik: 100, teropong: 100, gyro: 0, pekaGyro: 100, gyroKapan: 'selalu', bantu: 1, otomatis: 0, kiri: 0, besar: 'sedang', bayang: 70, fov: 74, guncang: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 100, getar: 1, balik: 0, tahan: hp ? 0 : 1,
-    tahanT: hp ? 0 : 1, lepasT: 0, tembakBidik: 0, isiOto: 1, stik: 'diam', usap: 1, pekaY: 100, pekaTembak: 100, goyang: matchMedia('(prefers-reduced-motion:reduce)').matches ? 40 : 100, bidikan: 'silang', warnaB: 'putih', angka: 1, hpAngka: 0, tata: '{}' }, AWAL = { ...D };
+    tahanT: hp ? 0 : 1, tahanJ: 1, lepasT: 0, tembakBidik: 0, isiOto: 1, stik: 'diam', usap: 1, pekaY: 100, pekaTembak: 100, goyang: matchMedia('(prefers-reduced-motion:reduce)').matches ? 40 : 100, bidikan: 'silang', warnaB: 'putih', angka: 1, hpAngka: 0, tata: '{}' }, AWAL = { ...D };
   try { const d = JSON.parse(localStorage.getItem(KUNCI) || '{}'); for (const k in D) if (typeof d[k] === typeof D[k]) D[k] = d[k]; if (!(D.mode in NAMA)) D.mode = 'auto'; D.peka = Math.min(300, Math.max(20, D.peka)); D.fov = Math.min(90, Math.max(60, D.fov)); } catch { /* mode privat */ }
   const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(D)); } catch { /* abaikan */ } };
   function tebak(gl) {

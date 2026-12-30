@@ -9,10 +9,10 @@ const Kilau = (() => {
   const beling = (x, y, z, w, n, d) => { for (let i = 0; i < n; i++) { const m = Bentuk.satuan(); m[9] = x; m[10] = y; m[11] = z; P.serpih(m, [rnd(.015, .035), rnd(.04, .10), .012], w, [-d[0] * 3 + rnd(-3, 3), rnd(1, 5), -d[2] * 3 + rnd(-3, 3)], { u: rnd(.5, .9), b: .002, gl: 1.3 }); } };
 
   // a, b = awal dan akhir. ke = nomor butir dalam satu tembakan
-  function peluru(tk, a, b, s, ke) {
-    const w = W[tk]; if (tk === 2) { P.peluru(a, b, [.25, 1, .78], s.teropong ? 420 : 250, s.teropong ? .10 : .05, 2); return; }
-    if (tk === 3) { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); P.petir(a, b, { l: s.teropong ? .24 : .11, w, s: s.teropong ? .11 : .055, am: Math.min(.5, .05 + l * .012), n: Math.min(14, 5 + Math.floor(l / 3)) }); if (s.teropong) P.petir(a, b, { l: .15, w: [.3, .5, 1], s: .05, am: .5, n: 12 }); return; }
-    P.peluru(a, b, [1, .72, .28], s.teropong ? 380 : 210, s.teropong ? .11 : .055, 4); const d = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...d) || 1, n = bnyk(s.teropong ? 14 : ke < 2 ? 4 : 2); for (let i = 0; i < n; i++) { const u = rnd(.6, Math.min(l, 22)) / l; api(a[0] + d[0] * u, a[1] + d[1] * u, a[2] + d[2] * u, { s: rnd(.08, .2), u: rnd(.18, .42), vy: rnd(.2, .8) }); }
+  function peluru(tk, a, b, s, ke, awet = 0) {
+    const w = W[tk]; if (tk === 2) { P.peluru(a, b, [.25, 1, .78], s.teropong ? 420 : 250, s.teropong ? .10 : .05, 2, awet); return; }
+    if (tk === 3) { const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); P.petir(a, b, { l: (s.teropong ? .24 : .11) + awet * .5, w, s: s.teropong ? .11 : .055, am: Math.min(.5, .05 + l * .012), n: Math.min(14, 5 + Math.floor(l / 3)) }); if (s.teropong) P.petir(a, b, { l: .15, w: [.3, .5, 1], s: .05, am: .5, n: 12 }); return; }
+    P.peluru(a, b, [1, .72, .28], s.teropong ? 380 : 210, s.teropong ? .11 : .055, 4, awet); const d = [0, 1, 2].map(i => b[i] - a[i]), l = Math.hypot(...d) || 1, n = bnyk(s.teropong ? 14 : ke < 2 ? 4 : 2); for (let i = 0; i < n; i++) { const u = rnd(.6, Math.min(l, 22)) / l; api(a[0] + d[0] * u, a[1] + d[1] * u, a[2] + d[2] * u, { s: rnd(.08, .2), u: rnd(.18, .42), vy: rnd(.2, .8) }); }
   }
   function kena(tk, x, y, z, d, kepala) {
     const w = W[tk]; if (tk === 2) { P.percik(x, y, z, [-d[0], .2, -d[2]], kepala ? 16 : 9, w, 7); beling(x, y, z, w, kepala ? 5 : 2, d); nyala(x, y, z, w, 1.2, 14); return; }

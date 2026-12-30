@@ -54,7 +54,7 @@ else if(k==5){float t=clamp(p.y/w.g+.5,0.,1.),a=abs(p.z),h=ns(vec2(p.z*40.,p.y*2
 return vec4(c,gl);}`;
   const BALOK_F = `${LANGIT}${BAYANG}${AKHIR}${CORAK}
 in vec3 vP,vN,vO,vA;flat in vec3 vON;flat in vec4 vW,vS;uniform vec3 uCam;uniform float uTeduh;uniform vec4 uKilat;uniform vec3 uKilatW;out vec4 o;
-void main(){vec3 n=normalize(vN),v=vP-uCam;float j=length(v);v/=j;float mt=vS.y,gl=vW.a;vec3 a=vW.rgb;int k=int(vS.x+.5);if(k>0){float q;vec4 c=corak(k,vO,vON,a,uT,q);a=c.rgb*mix(.55,1.,step(.05,dot(vW.rgb,vec3(.33))));gl+=c.a;mt=max(mt,q);}
+void main(){vec3 n=normalize(vN),v=vP-uCam;float j=length(v);v/=j;float mt=vS.y,gl=vW.a;vec3 a=vW.rgb;int k=int(vS.x+.5);if(k==9){if(fract(52.9829*fract(dot(floor(gl_FragCoord.xy*.5),vec2(.06711,.00584))))>.16+.5*pow(1.-max(dot(-v,n),0.),2.))discard;}else if(k>0){float q;vec4 c=corak(k,vO,vON,a,uT,q);a=c.rgb*mix(.55,1.,step(.05,dot(vW.rgb,vec3(.33))));gl+=c.a;mt=max(mt,q);}
 a=a*a;float d=max(dot(n,uSun),0.),s=uTeduh>=0.?uTeduh:d>0.?teduh(vP+n*.03):0.;vec3 l=vA*(.72+.34*n.y)+uSunW*d*s;vec3 c=a*l*(1.-mt*.55);
 vec3 r=reflect(v,n);float f=pow(1.-max(dot(-v,n),0.),4.);
 #if TK>0

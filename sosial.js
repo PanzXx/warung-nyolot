@@ -7,7 +7,7 @@ const Sosial = (() => {
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, baca = k => { try { return obj(JSON.parse(localStorage.getItem(k))); } catch { return {}; } }, UID = /^[A-Za-z0-9]{20,40}$/;
   const uid = () => (typeof Akun !== 'undefined' && Akun.uid) || '', masuk = () => typeof Akun !== 'undefined' && !!Akun.name;
   // Daftar game dari games.js, dimuat hanya kalau perlu
-  let minta = null; const daftar = () => minta ||= new Promise(ok => { if (typeof GAMES !== 'undefined') return ok(GAMES); const s = document.createElement('script'); s.src = AKAR + 'games.js?v=23'; s.onload = () => ok(GAMES); s.onerror = () => { minta = null; ok([]); }; document.head.append(s); });
+  let minta = null; const daftar = () => minta ||= new Promise(ok => { if (typeof GAMES !== 'undefined') return ok(GAMES); const s = document.createElement('script'); s.src = AKAR + 'games.js?v=24'; s.onload = () => ok(GAMES); s.onerror = () => { minta = null; ok([]); }; document.head.append(s); });
 
   // ---------- level dan gelar ----------
   const batas = l => 40 * l * (l - 1), level = xp => Math.floor((1 + Math.sqrt(1 + Math.max(0, xp) / 10)) / 2); // level 2 = 80 XP, level 5 = 800, level 10 = 3.600
@@ -51,7 +51,7 @@ const Sosial = (() => {
     { id: 'begadang', nama: 'Begadang', cara: 'Selesai main jam 12 sampai 4 pagi', ikon: 'bulan', w: '#26408f', syarat: p => p.stat.begadang > 0 },
     { id: 'kepala', nama: 'Spesialis Kepala', cara: 'Kena kepala 20 kali di Archery Duel', ikon: 'kepala', w: '#c2410c', syarat: () => S('archery-duel', 'kepala') >= 20 },
     { id: 'sergap', nama: 'Dicari Satu Dermaga', cara: 'Tumbangkan 200 lawan di Sergap', ikon: 'bidik', w: '#c7341a', syarat: () => S('sergap', 'kill') >= 200 },
-    { id: 'tebas', nama: 'Tukang Potong', cara: 'Tumbangkan 30 lawan pakai pedang di Sergap', ikon: 'pedang', w: '#1e5f7a', syarat: () => S('sergap', 'tebas') >= 30 },
+    { id: 'tebas', nama: 'Tangan Kosong', cara: 'Tumbangkan 30 lawan pakai tinju atau jurus di Sergap', ikon: 'pedang', w: '#1e5f7a', syarat: () => S('sergap', 'tebas') + S('sergap', 'tinju') + S('sergap', 'jurus') >= 30 },
     { id: 'adidaya', nama: 'Pahlawan Kesiangan', cara: 'Tumbangkan 150 lawan di Adidaya', ikon: 'api', w: '#d9661c', syarat: () => S('adidaya', 'kill') >= 150 },
     { id: 'stik', nama: 'Kolektor Stik', cara: 'Punya 8 stik di 8-Ball Pool', ikon: 'stik', w: '#0e6b3a', syarat: () => Math.max(Object.keys(obj(baca('pool-dompet').kulit)).length, Object.keys(obj(obj(baca('pool-dompet-akun').data).kulit)).length) >= 8 }
   ];

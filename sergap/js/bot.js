@@ -1,25 +1,25 @@
-// Pikiran bot: cari lawan, jalan lewat jaring Peta, membidik dengan salah yang wajar, menembak, menebas, dan memakai kabel. Murni hitungan.
+// Pikiran bot: cari lawan, jalan lewat jaring Peta, membidik dengan salah yang wajar, menembak, memakai jurus, dan memakai kabel. Murni hitungan.
 const Bot = (() => {
-  const A = typeof Aturan !== 'undefined' ? Aturan : require('./aturan.js'), { jepit } = A;
-  // sigap = jeda sebelum bereaksi, meleset = salah bidik (derajat), putar = laju memutar kepala, pedang/kait = seberapa sering,
+  const A = typeof Aturan !== 'undefined' ? Aturan : require('./aturan.js'), Js = typeof Jurus !== 'undefined' ? Jurus : require('./jurus.js'), { jepit } = A;
+  // sigap = jeda sebelum bereaksi, meleset = salah bidik (derajat), putar = laju memutar kepala, kait = seberapa sering,
   // jauh/sudut = batas pandang, rasa = jarak sadar tanpa melihat, ingat = lama mengejar bekas lawan, cium = peluang berjalan ke arah orang, rentet/jeda = lama menembak dan berhenti, incar = makin besar makin jarang memilih pemain sungguhan
   const LV = {
-    santai: { nama: 'Santai', ket: 'Baru bangun tidur', sigap: .95, meleset: 12.5, putar: 2.6, pedang: .06, kait: .05, kepala: 0, gesit: .1, luka: .3, jauh: 22, sudut: .8, rasa: 2.2, ingat: 1.4, cium: .15, rentet: .38, jeda: 1.05, incar: 1.7 },
-    jago: { nama: 'Jago', ket: 'Tahu cara nembak', sigap: .6, meleset: 8.6, putar: 4.6, pedang: .25, kait: .25, kepala: .06, gesit: .4, luka: .52, jauh: 34, sudut: 1, rasa: 4, ingat: 3.5, cium: .4, rentet: .6, jeda: .6, incar: 1.2 },
-    sadis: { nama: 'Sadis', ket: 'Nggak kenal kasihan', sigap: .38, meleset: 4.2, putar: 7, pedang: .6, kait: .6, kepala: .2, gesit: .85, luka: .74, jauh: 70, sudut: 1.2, rasa: 6, ingat: 6, cium: .7, rentet: 1.1, jeda: .28, incar: 1 }
+    santai: { nama: 'Santai', ket: 'Baru bangun tidur', sigap: .95, meleset: 12.5, putar: 2.6, kait: .05, kepala: 0, gesit: .1, luka: .46, jauh: 27, sudut: .8, rasa: 2.2, ingat: 1.4, cium: .15, rentet: .38, jeda: 1.05, incar: 1.7 },
+    jago: { nama: 'Jago', ket: 'Tahu cara nembak', sigap: .6, meleset: 8.6, putar: 4.6, kait: .25, kepala: .06, gesit: .4, luka: .74, jauh: 42, sudut: 1, rasa: 4, ingat: 3.5, cium: .4, rentet: .6, jeda: .6, incar: 1.2 },
+    sadis: { nama: 'Sadis', ket: 'Nggak kenal kasihan', sigap: .38, meleset: 4.2, putar: 7, kait: .6, kepala: .2, gesit: .85, luka: .96, jauh: 75, sudut: 1.2, rasa: 6, ingat: 6, cium: .7, rentet: 1.1, jeda: .28, incar: 1 }
   };
   const ORANG = ['Mas Bejo', 'Cak Gimin', 'Bu Sumi', 'Ucup', 'Kang Asep', 'Mbak Sri', 'Pakde', 'Paijo', 'Tole', 'Bang Jali', 'Juleha', 'Om Kumis', 'Dadang', 'Mpok Minah', 'Gembul'];
-  const JARAK = { sg: 4.5, smg: 8, ar: 14, lmg: 14, dm: 18, sn: 22, ps: 9, rv: 11, ap: 6 };
-  const buat = lv => ({ lv: LV[lv] ? lv : 'jago', jalur: null, ke: 0, lawan: -1, tahu: null, lihat: 0, hilang: 9, pindaiT: 0, ex: 0, ey: 0, geser: 1, geserT: 0, tekan: 0, kaitT: 3, kait: null, macet: 0, px: 0, pz: 0, tujuT: 0, lompatT: 1, dengarT: 0, tebasT: 0, bagian: 1.05 });
+  const JARAK = { sg: 4.5, smg: 8, sn: 22, tajam: 1.5 };
+  const buat = lv => ({ lv: LV[lv] ? lv : 'jago', jalur: null, ke: 0, lawan: -1, tahu: null, lihat: 0, hilang: 9, pindaiT: 0, ex: 0, ey: 0, geser: 1, geserT: 0, tekan: 0, kaitT: 3, kait: null, macet: 0, px: 0, pz: 0, tujuT: 0, lompatT: 1, dengarT: 0, bagian: 1.05 });
   const beda = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   // Boleh berjalan lurus ke titik berikutnya? Semua titik antaranya selantai dan tidak terhalang
   function lurus(W, p, V, J, a, b) { const y = V[J[a]].y; if (Math.abs(p.y - y) > .3) return false; for (let k = a; k <= b; k++) if (Math.abs(V[J[k]].y - y) > .06) return false; const v = V[J[b]], dx = v.x - p.x, dz = v.z - p.z, d = Math.hypot(dx, dz), n = Math.ceil(d / .45); for (let k = 1; k <= n; k++) { const x = p.x + dx * k / n, z = p.z + dz * k / n; if (!A.muat(W, x, y + .36, z, 1.3)) return false; if (y > .5 && !W.nav.V.some(q => Math.abs(q.y - y) < .3 && Math.abs(q.x - x) < .6 && Math.abs(q.z - z) < .6)) return false; } return true; }
 
   function pikir(b, p, O, aku, W, dt, rnd = Math.random) {
-    const I = { bot: 1, mx: 0, mz: 0, lompat: false, luncur: false, kait: false, pedang: false, isi: false, ganti: null, tembak: false, bidik: false }; if (!p.hidup) { b.jalur = null; b.lawan = -1; b.tahu = null; b.kait = null; return I; }
-    const L = b.L || LV[b.lv], s = A.S[p.sen[p.pakai]], V = W.nav.V, m = A.mata(p); b.kaitT -= dt; b.lompatT -= dt; b.geserT -= dt; b.tujuT -= dt; b.tebasT -= dt; b.hilang += dt;
+    const I = { bot: 1, mx: 0, mz: 0, lompat: false, luncur: false, kait: false, isi: false, ganti: null, tembak: false, bidik: false }; if (!p.hidup) { b.jalur = null; b.lawan = -1; b.tahu = null; b.kait = null; return I; }
+    const L = b.L || LV[b.lv], s = A.S[p.sen[p.pakai]], V = W.nav.V, m = A.mata(p); b.kaitT -= dt; b.lompatT -= dt; b.geserT -= dt; b.tujuT -= dt; b.hilang += dt;
     // lihat sekeliling
-    b.pindaiT -= dt; if (b.pindaiT <= 0) { b.pindaiT = .1 + rnd() * .06; let n = 1e9, k = -1; for (let j = 0; j < O.length; j++) { const o = O[j]; if (j === aku || !o || !o.hidup || o.kebal > .5) continue; const x = o.x - m[0], y = o.y + 1.2 - m[1], z = o.z - m[2], d = Math.hypot(x, y, z) || 1, su = Math.abs(beda(Math.atan2(x, -z), p.yaw)); if (d > L.jauh || su > L.sudut && d > L.rasa && p.lukaT > .5) continue; if (W.sinar(m[0], m[1], m[2], x / d, y / d, z / d, d)) { const y2 = o.y + o.h - .15 - m[1], e = Math.hypot(x, y2, z); if (W.sinar(m[0], m[1], m[2], x / e, y2 / e, z / e, e)) continue; } const v = d * (j === b.lawan ? .7 : 1) * (o.hp < 40 ? .8 : 1) * (o.manusia ? L.incar : 1); if (v < n) { n = v; k = j; } } if (k >= 0) { if (k !== b.lawan || b.hilang > .7) { b.lihat = 0; const e = L.meleset * 3.2; b.ex = (rnd() - .5) * e; b.ey = (rnd() - .5) * e * .5; b.bagian = rnd() < L.kepala ? 1.6 : 1.05; } b.lawan = k; b.hilang = 0; } }
+    b.pindaiT -= dt; if (b.pindaiT <= 0) { b.pindaiT = .1 + rnd() * .06; let n = 1e9, k = -1; for (let j = 0; j < O.length; j++) { const o = O[j]; if (j === aku || !o || !o.hidup || o.kebal > .5 || Js.buta(p)) continue; const x = o.x - m[0], y = o.y + 1.2 - m[1], z = o.z - m[2], d = Math.hypot(x, y, z) || 1; if (Js.samar(o) && d > 5 || A.ada(p, 'gelap') && d > 6 || A.kabut(W, m[0], m[1], m[2], o.x, o.y + 1.2, o.z)) continue; const su = Math.abs(beda(Math.atan2(x, -z), p.yaw)); if (d > L.jauh || su > L.sudut && d > L.rasa && p.lukaT > .5) continue; if (W.sinar(m[0], m[1], m[2], x / d, y / d, z / d, d)) { const y2 = o.y + o.h - .15 - m[1], e = Math.hypot(x, y2, z); if (W.sinar(m[0], m[1], m[2], x / e, y2 / e, z / e, e)) continue; } const v = d * (j === b.lawan ? .7 : 1) * (o.hp < 80 ? .8 : 1) * (o.manusia ? L.incar : 1); if (v < n) { n = v; k = j; } } if (k >= 0) { if (k !== b.lawan || b.hilang > .7) { b.lihat = 0; const e = L.meleset * 3.2; b.ex = (rnd() - .5) * e; b.ey = (rnd() - .5) * e * .5; b.bagian = rnd() < L.kepala ? 1.6 : 1.05; } b.lawan = k; b.hilang = 0; } }
     const o = b.lawan >= 0 ? O[b.lawan] : null, tampak = o && o.hidup && b.hilang < .22; if (o && !o.hidup) { b.lawan = -1; b.tahu = null; } if (tampak) { b.tahu = [o.x, o.y, o.z]; b.lihat += dt; }
     let yaw = p.yaw, pitch = 0, laju = L.putar; const jauh = o ? Math.hypot(o.x - p.x, o.y - p.y, o.z - p.z) : 99, mauJ = JARAK[s.jenis];
     // tujuan jalan
@@ -39,11 +39,11 @@ const Bot = (() => {
       const sa = Math.hypot(beda(Math.atan2(x, -z), p.yaw + p.ty), Math.atan2(y, h) - p.pitch - p.tp), boleh = Math.max(.035, .55 / jauh) + A.sebar(p) * A.RAD * .6 + L.meleset * A.RAD * .55;
       I.bidik = jauh > 9 && s.jenis !== 'sg' || !!s.teropong && jauh > 6; const siap = b.lihat > L.sigap && (!s.teropong || p.bidik > .95 || jauh < 6);
       if (siap) b.siklus = (b.siklus || 0) + dt; if (siap && sa < boleh && b.siklus % (L.rentet + L.jeda) < L.rentet) { b.tekan -= dt; if (s.auto) I.tembak = true; else { I.tembak = b.tekan <= 0; if (I.tembak) b.tekan = 60 / s.rpm * (1.05 + rnd() * .5 * (1.4 - L.gesit)); } }
-      if (b.tebasT <= 0 && jauh < A.K.terjang * .9 && (rnd() < L.pedang * dt * 5 || p.mag[p.pakai] <= 0 && jauh < 5)) { b.tebasT = .5 + rnd() * .7; I.pedang = true; }
-      if (b.kaitT <= 0 && jauh > 8 && jauh < 28 && rnd() < L.kait * dt * .8 && sa < .06) { I.kait = true; b.kaitT = 5 + rnd() * 4; b.tebasT = Math.min(b.tebasT, .25); }
-      if (p.mag[p.pakai] <= 0 && p.sen.length > 1 && p.mag[1 - p.pakai] > 0 && jauh < 16) I.ganti = 1 - p.pakai;
+      if (b.kaitT <= 0 && jauh > 8 && jauh < 28 && rnd() < L.kait * dt * .8 && sa < .06) { I.kait = true; b.kaitT = 5 + rnd() * 4; }
+      if (p.pakai < 2 && p.mag[p.pakai] <= 0 && p.mag[1 - p.pakai] > 0 && jauh < 16) I.ganti = 1 - p.pakai; else if (s.satu && p.isiT > 0 && p.mag[p.pakai] < (jauh < 9 ? 2 : 4)) I.tembak = false;
+      Js.bot(b, p, I, o, true, jauh, sa < .12, L, dt, rnd);
     } else {
-      if (p.pakai && p.gantiT <= 0) I.ganti = 0; if (p.mag[p.pakai] < s.mag * .6 && b.hilang > 1) I.isi = true; if (b.tahu && b.hilang < 1.2) { yaw = Math.atan2(b.tahu[0] - p.x, -(b.tahu[2] - p.z)); pitch = Math.atan2(b.tahu[1] + 1 - m[1], Math.hypot(b.tahu[0] - p.x, b.tahu[2] - p.z)); }
+      Js.bot(b, p, I, o, false, jauh, false, L, dt, rnd); if (p.pakai && p.gantiT <= 0) I.ganti = 0; if (p.mag[p.pakai] < s.mag * .6 && b.hilang > 1) I.isi = true; if (b.tahu && b.hilang < 1.2) { yaw = Math.atan2(b.tahu[0] - p.x, -(b.tahu[2] - p.z)); pitch = Math.atan2(b.tahu[1] + 1 - m[1], Math.hypot(b.tahu[0] - p.x, b.tahu[2] - p.z)); }
       // kabel untuk mempercepat perjalanan: pilih titik tinggi searah jalur
       if (!b.kait && b.kaitT <= 0 && b.jalur && b.jalur.length - b.ke > 9 && rnd() < L.kait * dt * 1.5) { const v = V[b.jalur[Math.min(b.jalur.length - 1, b.ke + 14)]], a = Math.atan2(v.x - p.x, -(v.z - p.z)); for (const pt of [.3, .45, .6]) { const d = A.arah(a, pt), h = W.sinar(m[0], m[1], m[2], d[0], d[1], d[2], A.K.kait); if (h && h.d > 7) { b.kait = { yaw: a, pitch: pt, t: .5 }; break; } } if (!b.kait) b.kaitT = 1.5; }
     }

@@ -2,7 +2,7 @@
 //   node tools/panggang.js [nomor arena] [sinar per titik]      butuh ffmpeg
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), P = require('../js/peta.js'), Susun = require('../js/susun.js'), OUT = path.join(__dirname, '..', 'gambar'), N = +process.argv[3] || 72, SK = 1.6;
 const nor = v => { const l = Math.hypot(...v); return v.map(q => q / l); }; let s0 = 1; const acak = () => { s0 = s0 + 0x6D2B79F5 | 0; let t = Math.imul(s0 ^ s0 >>> 15, 1 | s0); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-for (const n of process.argv[2] !== undefined && process.argv[2] !== '-' ? [+process.argv[2]] : [0, 1]) {
+for (const n of process.argv[2] !== undefined && process.argv[2] !== '-' ? [+process.argv[2]] : P.TEMA.map((t, i) => i)) {
   const W = P.ambil(n), t = W.t, { F, LEBAR, TINGGI } = Susun.muka(W), S = nor(t.matahari), mulai = Date.now(), G = new Float32Array(LEBAR * TINGGI * 3), isi = new Uint8Array(LEBAR * TINGGI), kw = v => v * v; let G2 = new Float32Array(G.length);
   const amb = t.ambang, dasar = t.malam ? 1.15 : 1.0, langit = d => { const u = Math.max(0, d[1]), [a, b, c] = t.langit, q = Math.pow(u, .55), m = Math.max(0, d[0] * S[0] + d[1] * S[1] + d[2] * S[2]); return [0, 1, 2].map(i => (kw(b[i]) * (1 - q) + kw(a[i]) * q) * dasar * (t.malam ? 2.2 : 1.25) + kw(c[i]) * Math.pow(m, 6) * (t.malam ? .2 : .55)); };
   // cari permukaan dari kotak dan arah: dipakai membaca cahaya pantulan
