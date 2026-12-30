@@ -1,6 +1,6 @@
 # Jurus Pamungkas: panduan untuk AI
 
-Duel stickman 1 lawan 1 dari samping, lawan bot atau teman (PeerJS). Enam belas hero, tiap hero punya rantai serangan, tiga jurus (biasa dan kuat), ulti dengan dunianya sendiri, dan adegan penutup. WebGL2 tulisan sendiri. **Hero, nama, dan adegannya asli; jangan meniru atau menyebut tokoh, game, atau merek lain.**
+Duel stickman 1 lawan 1 dari samping, lawan bot atau teman (PeerJS). Tujuh belas hero, tiap hero punya rantai serangan, tiga jurus (biasa dan kuat), ulti dengan dunianya sendiri, dan adegan penutup. WebGL2 tulisan sendiri. **Hero, nama, dan adegannya asli; jangan meniru atau menyebut tokoh, game, atau merek lain.**
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
@@ -12,6 +12,8 @@ Duel stickman 1 lawan 1 dari samping, lawan bot atau teman (PeerJS). Enam belas 
 | Kaki yang bergantian dan tendangan di kombo | `js/kaki.js` (`TENDANG`) |
 | Potongan adegan sesudah kombo, layar hitam-merah-putih, rontgen | `js/sinema.js` (`POTONG`, `PALET`) |
 | Adegan penutup waktu menang | `js/tamat.js` (`ADEGAN`) |
+| Badan 3D Bogem (muka, otot, sarung, celana) | `tools/pahat-petinju.js`, jalankan dengan `node`, lalu naikkan `VB` di `js/petinju.js` |
+| Rangka 3D, bahan, cahaya, dan ekspresi Bogem | `js/petinju.js` (`rangka`, `MUKA`, shader `tiga`) |
 | Dunia ulti dan cara dunianya menutup | `js/gl.js` (`dunia1` dan seterusnya, `tutup`), didaftarkan di `js/gambar.js` |
 | Kamera, kejadian, darah | `js/panggung.js` (`ON`), `js/efek.js` |
 | Tombol, HUD, ikon jurus | `js/hud.js`, `js/tombol.js`, simbol `i-…` dan `h-{id}` di `index.html` |
@@ -27,10 +29,12 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - Hero baru: `jurus.js` (gerakan, peluru, `W`), `hero-{id}.js`, `sahut.js`, `sinema.js`, `kaki.js`, `tamat.js`, `WARNA` di `efek.js` dan `hud.js`, ikon `h-{id}`, dan dunia ultinya. Semua gerakannya harus punya pose.
 - **Sekak** tidak memakai bola: tiap jurus terisi menurut jamnya (`jam`, `ct`), cincin di tombolnya menunjukkan sisa waktunya. Hero lain mengisi bola lewat pukulan.
 - **Retas** menanam virus tiap pukulan; penuh = kiri dan kanan lawan tertukar (`rv`). **Kebul** meracuni (`rc`) lewat asap yang tinggal di arena.
+- **Bogem** satu-satunya hero 3D. Posenya tetap pose 2D biasa; `js/petinju.js` memberinya kedalaman, menggambarnya ke kotak kecil sendiri, lalu menempelkannya di urutan badan (`fx.urut`). Selama jalanya belum termuat, atau waktu adegan penutup membengkokkan badan (`V.saring`), yang tampil badan 2D-nya. Tiap pukulannya mengisi `rk` di badan lawan; penuh dan kena pukulan berat = tulang patah, sempoyongan `K.PATAH` langkah.
 - Sinematik (`sinema()` di `tarung.js`) ikut hitungan, jadi sama di dua layar: yang penuh paling cepat 15 detik sekali, yang singkat 4 detik. Kombo dilepas paksa sesudah 24 pukulan.
 - Daftar kejadian: `S.ev`, ditangani `ON` di `panggung.js`, lalu diteruskan ke `hud`.
 
 ## Keputusan pemilik
+- Bogem sengaja paling kuat (menang sekitar 70% lawan bot sekelas), banyak stun, dan ultinya meretakkan semua tulang. Jangan diturunkan sampai setara hero lain, tapi lawannya harus tetap punya jalan keluar. Murni tinju, tanpa tendangan. Mukanya gaya game, bukan foto.
 - Tiap hero harus beda cara main, bukan ganti warna. Kontrol dan tombolnya boleh beda untuk hero tertentu.
 - **Dua kaki harus ikut bertarung** di semua hero. Kebut = kombo cepat tangan dan kaki, bukan kaki saja.
 - Kombo yang berhasil diberi potongan adegan sinematik. Hitam-merah-putih hanya untuk adegan tertentu, tidak semuanya.

@@ -8,7 +8,8 @@ const Sinema = (() => {
     kp: [['a4', 0, 'warna'], ['ab', 0, 'putih'], ['a7', 0, 'rontgen', 'kepala']], tj: [['a5', 1, 'warna'], ['a3', 1, 'rontgen', 'dada'], ['m1', 1, 'merah']], sb: [['a5', 0, 'warna'], ['a6', 3, 'rontgen', 'dada'], ['a6', 4, 'merah']],
     lm: [['a3', 0, 'merah'], ['a5', 0, 'warna'], ['a4', 0, 'rontgen', 'kaki']], gb: [['a3', 1, 'warna'], ['a5', 0, 'rontgen', 'kepala'], ['a7', 1, 'hitam']], gr: [['a6', 1, 'warna'], ['a5', 0, 'merah'], ['a6', 5, 'rontgen', 'dada']],
     ng: [['a4', 0, 'warna'], ['a6', 3, 'rontgen', 'dada'], ['a5', 0, 'merah']], kb: [['a3', 1, 'warna'], ['a4', 0, 'rontgen', 'kepala'], ['a5', 0, 'merah']], md: [['a5', 0, 'putih'], ['a7', 0, 'warna'], ['a3', 1, 'rontgen', 'kepala']], jr: [['a4', 0, 'warna'], ['a5', 0, 'hitam'], ['a6', 3, 'rontgen', 'dada']],
-    sk: [['a5', 1, 'warna'], ['a7', 0, 'putih'], ['a4', 0, 'rontgen', 'kepala']], hk: [['a3', 1, 'warna'], ['a4', 0, 'rontgen', 'kepala'], ['a8', 2, 'merah']], vp: [['a5', 0, 'warna'], ['a3', 1, 'rontgen', 'dada'], ['a6', 3, 'hitam']]
+    sk: [['a5', 1, 'warna'], ['a7', 0, 'putih'], ['a4', 0, 'rontgen', 'kepala']], hk: [['a3', 1, 'warna'], ['a4', 0, 'rontgen', 'kepala'], ['a8', 2, 'merah']], vp: [['a5', 0, 'warna'], ['a3', 1, 'rontgen', 'dada'], ['a6', 3, 'hitam']],
+    pj: [['a3', 1, 'rontgen', 'kepala'], ['a5', 0, 'rontgen', 'dada'], ['a8', 0, 'merah']]
   };
   // [dasar, petarung, efek, garis, yang dipukul]
   const PALET = { merah: [[.60, .015, .025], HITAM, [.96, .94, .90], [.32, .004, .012]], putih: [[.93, .92, .89], HITAM, DARAH, [.80, .78, .75]], hitam: [HITAM, TULANG, DARAH, [.17, .008, .018]], rontgen: [[.010, .012, .018], [.075, .080, .098], DARAH, [.045, .010, .016], [.20, .020, .032]] };
