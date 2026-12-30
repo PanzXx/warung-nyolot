@@ -69,8 +69,8 @@ function efekGugur(i, jenis, a) {
   const h = M.V[i], n = M.mati.reduce((p, q) => p + q, 0), w = warnaku(a), nama = k => k < 0 ? '' : M.orang[k].name, benjol = k => Math.min(3, M.mati[k]); Panggung.percik(h.x, h.y, 40, 46, w, 1.3); Panggung.debu(h.x, h.y, 12, 1.6); Panggung.cincin(h.x, h.y, 30, 230, w, .5); Panggung.kilat(h.x, h.y, 40, 380, [1, 1, 1], .16); Panggung.goyang(bertiga() && i !== M.aku && a !== M.aku ? .2 : 1); Sfx.gugur(); if (a >= 0) { M.R[a].paksa = 2.4; M.R[a].rautPaksa = 1; } if (a === M.aku && jenis !== 'angkot') save.stat.tebas++; M.pukul[i] = -1; hud(true); if (M.mode === 'latih') return;
   M.L[i].tunda.length = 0; const akhir = a >= 0 && skor(a) >= K.menang, kata = Kata.ambil(jenis, M.seed, n, { a: nama(a), b: nama(i) }), muka = `<img alt="" src="${a >= 0 ? wajah(a, 1, benjol(a)) : wajah(i, 3, benjol(i))}">`; nanti(650, () => { if (M.on) Tokoh.susun(i, M.R[i].d, benjol(i)); });
   if (!akhir) {
-    if (i === M.aku) { Ejek.show(kata, { who: jenis === 'angkot' ? { angkot: 'Sopir angkot:', kereta: 'Masinis:', kebo: 'Kebo:', odong: 'Abang odong:' }[Aturan.ANGKOT.jenis] : `${nama(a)}:`, face: muka, bad: true, at: 'bawah', sec: 2.35, delay: 260 }); nanti(300, () => Sfx.meme(Kata.gag(jenis, M.seed, n))); if (a > 0 && Math.random() < .6) nanti(700, () => bilangBot('ngejek', a)); }
-    else if (a === M.aku) { Ejek.show(kata, { face: muka, light: true, at: 'atas', sec: 1.9 }); nanti(200, () => Sfx.meme(Kata.gag(jenis, M.seed, n), .5)); nanti(3300, () => { if (jalan() && Math.random() < .5) bilangBot('sakit', i); }); }
+    if (i === M.aku) { Ejek.show(kata, { who: jenis === 'angkot' ? { angkot: 'Sopir angkot:', kereta: 'Masinis:', kebo: 'Kebo:', odong: 'Abang odong:' }[Aturan.ANGKOT.jenis] : `${nama(a)}:`, face: muka, bad: true, at: 'bawah', sec: 2.35, delay: 260 }); if (a > 0 && Math.random() < .6) nanti(700, () => bilangBot('ngejek', a)); }
+    else if (a === M.aku) { Ejek.show(kata, { face: muka, light: true, at: 'atas', sec: 1.9 }); nanti(3300, () => { if (jalan() && Math.random() < .5) bilangBot('sakit', i); }); }
     else toast(a >= 0 ? `${nama(a)} numbangin ${nama(i)}` : `${nama(i)} ketabrak ${Aturan.ANGKOT.jenis}`);
   } else { M.lambat = 1.3; if (M.mode !== 'net' || M.host) { tamat(a); if (M.mode === 'net') siar({ t: 'habis', m: a }); } else nanti(bertiga() ? 3000 : 1500, () => { if (!M.akhir) tamat(a); }); }
 }
@@ -86,7 +86,7 @@ function kaburKah() { if (M.on && !M.akhir && M.mode === 'net' && M.t > 0 && typ
 // Seorang lawan pergi di tengah pertandingan. Tinggal aku = aku menang; masih ada satu lagi = lanjut berdua
 function pergi(i) {
   if (!M.on || M.akhir || i === M.aku || !M.L[i] || M.L[i].pergi) return; M.L[i].pergi = true; const S = masih(); if (!S.length) { tamat(M.aku, 'kabur'); return; }
-  for (const h of [M.H[i], M.V[i]]) Object.assign(h, { mati: 1, hp: 0, kabel: [], ulti: null, sisa: 0 }); M.lahir[i] = Infinity; toast(`${M.orang[i].name} kabur. Lanjut berdua`); Sfx.meme('tss'); hud(true);
+  for (const h of [M.H[i], M.V[i]]) Object.assign(h, { mati: 1, hp: 0, kabel: [], ulti: null, sisa: 0 }); M.lahir[i] = Infinity; toast(`${M.orang[i].name} kabur. Lanjut berdua`); hud(true);
   // Yang pergi pembuat room: jam pertandingan diteruskan sendiri dan wasitnya pindah. Kalau kedua tamu tidak tersambung langsung, pertandingannya dihitung dari skor
   if (i === M.wasit) { if (!S.every(j => Net.langsung(M.kursi[j]))) { tamat(pemimpin([M.aku, ...S]), 'bubar'); return; } M.mulaiDi = performance.now() - M.t * 1000; M.jamku = true; M.wasit = Math.min(M.aku, ...S); M.host = M.wasit === M.aku; }
   if (M.host) siar({ t: 'pergi', i });

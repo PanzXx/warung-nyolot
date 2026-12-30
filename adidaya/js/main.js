@@ -79,12 +79,12 @@ function rupa(e) {
 function skor(m) {
   const { H, aku, catat: C } = M, p = H[m.j], bunuh = m.i !== m.j && H[m.i]; Kilau.tumbang(m); Sfx.di('tumbang', p.x, p.y + 1, p.z, { v: 1, jauh: 60 }); const T = []; if (bunuh && m.i === aku) {
     C.kill++; C.runtunKini++; C.runtun = Math.max(C.runtun, C.runtunKini); C.multi = M.t - C.multiT < 5 ? C.multi + 1 : 1; C.multiT = M.t; C.korban[m.j] = (C.korban[m.j] | 0) + 1; const A = k => T.push(Kata.ambil('m_' + k)); if (!M.pertama) A('pertama'); if (C.multi > 1) A(Math.min(4, C.multi)); if (M.pembunuh === m.j) { A('dendam'); M.pembunuh = -1; } if (m.k === 4) A('ult'); if (m.g) A('kepala'); if (!H[aku].darat && !(H[aku].lekat > 0)) A('udara'); if (H[aku].hidup && H[aku].hp < 40) A('tipis'); if (C.runtunKini > 2) T.push(`${C.runtunKini} ${Kata.ambil('m_runtun')}`);
-    Hud.tumbangkan(m, T.slice(0, 2)); Sfx.kill(C.multi); Kontrol.getar([20, 30, 40]); if (C.multi === 3) Sfx.meme('airhorn', .5, .25); else if (C.runtunKini === 5) Sfx.meme('braam', .5, .2);
+    Hud.tumbangkan(m, T.slice(0, 2)); Sfx.kill(C.multi); Kontrol.getar([20, 30, 40]);
   }
   M.pertama = true; Hud.kabar(m); Hud.papan(); if (m.j === aku) { C.mati++; C.runtunKini = 0; if (bunuh) C.oleh[m.i] = (C.oleh[m.i] | 0) + 1; M.pembunuh = bunuh ? m.i : aku; akuTumbang(m); }
   if (M.host && !M.akhir) { const [s, seri] = puncak(); if (s >= M.target || M.tentu && !seri) M.mauUsai = true; }
 }
-function akuTumbang(m) { const i = m.i, h = M.H[i] && i !== M.aku ? M.H[i].h : 'tumbang', a = nama(i); Kontrol.bersih(); Kontrol.getar([90, 40, 140]); Hud.tumbang(m); nanti(320, () => { if (M.H[M.aku].hidup || M.akhir) return; if (typeof Ejek !== 'undefined') Ejek.show(Kata.ambil(Math.random() < .55 ? h : 'tumbang', { a, b: save.name }), { who: i === M.aku ? 'Ulah sendiri' : `${a} pakai ${Hero.D[M.H[i].h].nama}`, face: mukaHero(M.H[i].h), bad: true, at: 'atas', sec: 2 }); if (M.catat.mati % 2) Sfx.frog(.5); else Sfx.meme(Kata.gag('tumbang'), .6); }); }
+function akuTumbang(m) { const i = m.i, h = M.H[i] && i !== M.aku ? M.H[i].h : 'tumbang', a = nama(i); Kontrol.bersih(); Kontrol.getar([90, 40, 140]); Hud.tumbang(m); nanti(320, () => { if (M.H[M.aku].hidup || M.akhir) return; if (typeof Ejek !== 'undefined') Ejek.show(Kata.ambil(Math.random() < .55 ? h : 'tumbang', { a, b: save.name }), { who: i === M.aku ? 'Ulah sendiri' : `${a} pakai ${Hero.D[M.H[i].h].nama}`, face: mukaHero(M.H[i].h), bad: true, at: 'atas', sec: 2 }); if (M.catat.mati % 2) Sfx.frog(.5); }); }
 const mukaHero = h => `<svg viewBox="0 0 48 48"><image href="gambar/h-${h}.webp?v=2" width="48" height="48" preserveAspectRatio="xMidYMin slice"/></svg>`;
 
 // ---------- selesai ----------

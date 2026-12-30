@@ -11,7 +11,7 @@ Bagian ini tentang mode 2 pemain. Mode 3 dan 4 pemain dijelaskan di bagian "Mode
 - Waktu 1, 3, 5, 10 menit, atau tanpa batas. Jam baru jalan setelah kedua pemain melangkah sekali.
 - Akhir: skakmat, pat, bahan kurang, posisi sama 3 kali, 50 langkah, sepakat remis, menyerah, waktu habis (remis kalau lawan mustahil menskakmat), lawan kabur, putus lebih dari 60 detik (tidak dihitung).
 - **Pre-move** bisa diantre sampai 12. Dimainkan langsung saat lawan melangkah; kalau yang terdepan tidak sah, semua antrean batal. Batal manual: klik kanan, ketuk kotak kosong, Esc, atau tombol Batal. Promosi lewat pre-move selalu menteri.
-- **Ejekan:** pion/kuda/gajah dan skak = gelembung kecil di bar pemain; benteng, menteri, bidak gratisan, en passant, promosi, skakmat = tulisan besar di papan. Menteri dimakan 60% disertai kodok, benteng 40%, skakmat selalu.
+- **Ejekan:** pion/kuda/gajah dan skak = gelembung kecil di bar pemain; benteng, menteri, bidak gratisan, en passant, promosi, skakmat = kapsul kecil di tepi atas papan. Menteri dimakan 60% disertai kodok, benteng 40%, skakmat selalu.
 - **Bidak yang makan menghajar korbannya** dengan gaya sendiri: pion menyundul, kuda menendang, gajah menusuk, benteng menggeprek, menteri menampar, raja menyuruh minggir. Tulisan ejekan besar menunggu pukulannya selesai.
 - **Lihat langkah sebelumnya:** tombol ‹ › di samping daftar langkah, tombol panah keyboard, atau ketuk notasinya. Papannya bergerak mundur dan maju, dengan panah biru untuk langkah yang terjadi sesudahnya. Ini hanya melihat, bukan membatalkan langkah: jam, papan asli, dan lawan tidak berubah. Papan kembali ke sekarang sendiri begitu giliranku tiba.
 - **Kucing duduk di papan** sekitar 2 kali per pertandingan, menutupi beberapa petak. Ketuk 3 kali untuk mengusir; kalau dibiarkan pergi sendiri setelah 7 detik (3,5 detik di catur 1 menit). Hanya gangguan pandangan, langkah tetap bisa.
@@ -50,8 +50,6 @@ Kode terpisah dari mode 2 pemain. Yang dipakai bersama hanya menu, suara, ejekan
 | Ingin mengubah | File |
 | --- | --- |
 | Kalimat ejekan dan kapan muncul | `js/taunt.js` (`TXT`, `move`) |
-| Suara meme: daftar, dan kalimat chat yang bersuara | `js/sfx.js` (`MEMES`, `GAGS`), isinya `../tools/suara-meme.js` |
-| Suara meme mana untuk kejadian apa | `js/taunt.js` (`gag`, `move`), mode ramai di `js/many/game.js` |
 | Alur pertandingan, jam, pre-move, menu, chat cepat, room | `js/main.js` (`SAYS`, `EMOS`, `MINS`) |
 | Kepintaran, nama, dan wajah bot | `js/engine.js` (`LEVELS`) |
 | Gaya hajar tiap bidak dan tulisannya, kucing | `js/brawl.js` (`Brawl`, `Kucing`) + `style.css` (`.hajar`, `.plak`, `.kucing`) |
@@ -76,13 +74,13 @@ Kode terpisah dari mode 2 pemain. Yang dipakai bersama hanya menu, suara, ejekan
   Pesan: `hello start move sync draw agree nope resign flag claim say again bye full ping`. Selalu periksa isi pesan dari lawan.
 - **Sambung ulang:** tamu menelepon ulang, lalu `sync` membawa daftar langkah dan yang lebih panjang menang (`merge()`).
 - Kalau format pesan, `TXT`, `SAYS`, atau `EMOS` berubah, naikkan `PREFIX` di `net.js` (sekarang `catur-nyolot-v4-`).
-- **Chat:** nomor 0+ = `SAYS`, 100+ = `EMOS`, 200+ = `Sfx.MEMES`. Tambah kalimat atau suara di **belakang** daftar, karena nomornya yang dikirim ke lawan. `{b}` = nama lawan. `Sfx.meme(nama, volume, jeda)` hanya membunyikan satu suara pada satu waktu dan tidak menimpa kodok.
+- **Chat:** nomor 0+ = `SAYS`, 100+ = `EMOS`. Tambah kalimat di **belakang** daftar, karena nomornya yang dikirim ke lawan. `{b}` = nama lawan.
 - Mode 3 dan 4 pemain mengganti kalimat yang menyebut nama dengan versi ramai (`CROWD` di `js/many/game.js`), misalnya "Ko semua sa tampung".
 - **Setiap selesai mengubah JS/CSS**, naikkan semua `?v=` di `index.html` (sekarang 17). Kalau audio berubah, naikkan `VER` di `sfx.js`.
 - Engine dipakai lewat `Engine.ask(jenis, ...)`; permintaan baru dengan jenis yang sama membatalkan yang lama. Hasil `null` = dibatalkan atau gagal, dan bot tetap harus bisa jalan.
 - **Muka dan benjol:** `Icons.face(id, look, bump)` untuk foto profil (`biasa`, `panik`, `sombong`, `nangis`; benjol 0 sampai 3) dan bidak raja. Kapan panik dan benjol: `lookOf()` dan `bumpOf()` di `main.js`.
 - **Adegan hajar hanya gambar.** Papan aturan sudah berubah duluan, jadi langkah berikutnya tidak pernah menunggu dan korban yang sedang terlempar tidak bisa disentuh. Kedatangan kucing dihitung dari `seed` + nomor langkah.
-- **Tulisan di papan** memakai popup biasa (`#boom`) seperti versi awal, bukan `ejek.js` (permintaan pemilik). `Taunt.banner()` = tulisan besar; dengan `info: true` = keterangan biasa. Hanya game ini yang boleh dimainkan tegak.
+- **Tulisan di papan** memakai popup biasa (`#boom`) seperti versi awal, bukan `ejek.js` (permintaan pemilik). `Taunt.banner()` = kapsul kecil di tepi atas papan; dengan `info: true` = keterangan biasa. Hanya game ini yang boleh dimainkan tegak.
 - **Selama `peek` tidak `null`**, `draw()` tidak menyentuh papan. Yang mengubah papan harus memanggil `live()` dulu.
 - **Simpanan browser:** `catur-nyolot`. Nama awal diambil dari simpanan `tembus-tembok` kalau ada.
 - Ukuran papan dibulatkan ke kelipatan 8 piksel supaya batas kotak tajam.

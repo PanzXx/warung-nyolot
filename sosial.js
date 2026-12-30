@@ -97,13 +97,25 @@ const Sosial = (() => {
   const TTL = 300000, lihat = new Set(); let sibuk = false, permintaan = 0;
   const diMenu = () => { const a = q('a.more'); return !DIR || !!a && a.getClientRects().length > 0; }; // di dalam game, undangan hanya muncul di menu utama supaya tidak mengganggu pertandingan
   async function cek() {
-    if (sibuk || mati || !masuk() || document.hidden || navigator.onLine === false || !diMenu()) return; sibuk = true;
+    const layar = !document.hidden && diMenu(); if (sibuk || mati || !masuk() || navigator.onLine === false || !layar && !(izin() === 'granted' && Date.now() - cekT > 25000)) return; sibuk = true; cekT = Date.now(); // sedang bertanding atau di belakang: cukup lewat notifikasi perangkat
     try {
       await siap(); if (Date.now() - denyut > 120000) await hadir(); if (utang().length) bayar();
-      for (const [u, v] of Object.entries(obj(await Akun.api('undang/' + uid())))) { if (!UID.test(u) || !v || !/^[a-z-]{2,20}$/.test(v.g) || !/^[A-Z0-9]{5}$/.test(v.k)) continue; if (kini() - v.at > TTL) { Akun.api(`undang/${uid()}/${u}`, 'DELETE').catch(() => {}); continue; } if (!lihat.has(u + v.at)) { lihat.add(u + v.at); tawari(u, v); } }
+      for (const [u, v] of Object.entries(obj(await Akun.api('undang/' + uid())))) { if (!UID.test(u) || !v || !/^[a-z-]{2,20}$/.test(v.g) || !/^[A-Z0-9]{5}$/.test(v.k)) continue; if (kini() - v.at > TTL) { Akun.api(`undang/${uid()}/${u}`, 'DELETE').catch(() => {}); continue; } const k = u + v.at; if (!layar) { if (!dikabari.has(k)) { dikabari.add(k); notif(u, v); } } else if (!lihat.has(k)) { lihat.add(k); tawari(u, v); } }
       if (!DIR) { const n = Object.keys(obj(await Akun.api('masuk/' + uid()))).length; if (n !== permintaan) { permintaan = n; dispatchEvent(new Event('teman-ganti')); } }
     } catch { /* dicoba lagi nanti */ } sibuk = false;
   }
+  // ---------- notifikasi perangkat ----------
+  // Tanpa server pengirim, jadi hanya bisa muncul selama situsnya masih terbuka, walau di belakang aplikasi lain. iPhone hanya mengizinkannya dari aplikasi di Layar Utama
+  const dikabari = new Set(); let cekT = 0; const izin = () => typeof Notification === 'undefined' || !('serviceWorker' in navigator) ? 'tidak' : Notification.permission;
+  async function notif(u, v) {
+    try {
+      const g = (await daftar()).find(x => x.dir === v.g), nama = String(v.name || '').replace(/[^a-z0-9_]/g, '').slice(0, 14); if (!g || !nama) return; const r = await navigator.serviceWorker.getRegistration(AKAR); if (!r) return;
+      await r.showNotification(`${nama} nantangin kamu`, { body: `Main ${g.name}. Berlaku 5 menit.`, icon: AKAR + 'logo-192.png', badge: AKAR + 'logo-192.png', tag: 'undang-' + u, renotify: true, vibrate: [90, 60, 90], data: { url: `${AKAR}${v.g}/?room=${v.k}&gas=1` } });
+    } catch { /* tidak apa-apa */ }
+  }
+  async function mintaIzin() { if (izin() === 'tidak') return 'tidak'; const h = await Notification.requestPermission(); if (h === 'granted') kabar('Notifikasi undangan menyala.'); dispatchEvent(new Event('izin-ganti')); return h; }
+  // Ditawarkan sekali di menu, sesudah masuk akun. Browser hanya mau bertanya sesudah tombol ditekan
+  function tawarIzin() { if (izin() !== 'default' || !masuk() || mati || !diMenu() || document.hidden) return; try { if (localStorage.getItem('warung-notif')) return; localStorage.setItem('warung-notif', '1'); } catch { return; } pita({ ikon: '<b class="lv">!</b>', judul: 'Nyalakan notifikasi undangan?', teks: 'Biar kelihatan waktu teman nantangin, walau kamu lagi buka aplikasi lain.', lama: 20000, tombol: [['Nyalakan', mintaIzin], ['Nanti', () => {}]] }); }
   async function tawari(u, v) {
     const g = (await daftar()).find(x => x.dir === v.g); if (!g) return; const c = await kartu(u).catch(() => null); if (!c) return; const beres = () => Akun.api(`undang/${uid()}/${u}`, 'DELETE').catch(() => {});
     pita({ ikon: wajah(c), judul: `${c.name} nantangin kamu`, teks: `Main ${g.name}. Berani?`, lama: 40000, dulu: true, tombol: [['Gas', async () => { await Promise.race([beres(), new Promise(r => setTimeout(r, 900))]); top.location.href = `${AKAR}${v.g}/?room=${v.k}&gas=1`; }], ['Nanti', beres]] });
@@ -146,6 +158,6 @@ const Sosial = (() => {
 
   // ---------- mulai ----------
   if (!baca(KEY).stat) simpan(profil()); // disimpan sebelum pertandingan pertama, supaya hasil lama tidak terhitung dua kali
-  addEventListener('load', () => { if (DIR) setTimeout(samakan, 5000); setTimeout(cek, 3500); setInterval(cek, 15000); }); addEventListener('akun-ganti', () => { siapT = null; mati = false; permintaan = 0; lihat.clear(); setTimeout(cek, 1500); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(cek, 600); });
-  return { hasil, kabur, room, profil, simpan, level, batas, gelar, jumlah, LENCANA, medali, wajah, teman, pinta, tambah, cari, tolak, blokir, hapus, kirim, lalu, daftar, kabar, cek, masuk, siap, get uid() { return uid(); }, get mati() { return mati; }, get permintaan() { return permintaan; } };
+  addEventListener('load', () => { if (DIR) setTimeout(samakan, 5000); setTimeout(cek, 3500); setInterval(cek, 15000); setTimeout(tawarIzin, 9000); }); addEventListener('akun-ganti', () => { siapT = null; mati = false; permintaan = 0; lihat.clear(); setTimeout(cek, 1500); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(cek, 600); });
+  return { hasil, kabur, room, profil, simpan, level, batas, gelar, jumlah, LENCANA, medali, wajah, teman, pinta, tambah, cari, tolak, blokir, hapus, kirim, lalu, daftar, kabar, cek, izin, mintaIzin, masuk, siap, get uid() { return uid(); }, get mati() { return mati; }, get permintaan() { return permintaan; } };
 })();

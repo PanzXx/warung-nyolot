@@ -20,4 +20,4 @@ Semua aset luar berlisensi **CC0** (bebas dipakai tanpa syarat) dari [Poly Haven
 Yang lain:
 - `lib/three.min.js` = [Three.js](https://threejs.org) 0.188, lisensi MIT, hanya bagian yang dipakai.
 - PeerJS (MIT) dimuat dari CDN, sama seperti game lain.
-- Pesawat, tokoh, bangunan, lintasan, musik, dan suara balapan dibuat sendiri lewat kode. Suara meme berasal dari `tools/suara-meme.js` (sumbernya tercatat di sana).
+- Pesawat, tokoh, bangunan, lintasan, musik, dan suara balapan dibuat sendiri lewat kode.

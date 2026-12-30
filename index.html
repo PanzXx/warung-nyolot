@@ -20,7 +20,7 @@
 <link rel="expect" href="#siap" blocking="render"><link rel="manifest" href="manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="logo-180.png"><link rel="icon" href="logo-kecil.png" type="image/png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PhoenixArcade">
 <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
-<link rel="stylesheet" href="depan.css?v=2">
+<link rel="stylesheet" href="depan.css?v=3">
 <script>
 // Kaca disesuaikan dengan perangkatnya, ditentukan sebelum halaman digambar: "lensa" = tepi kaca membiaskan (Chrome dan Edge di laptop), "ringan" = kaca tanpa blur (HP yang memorinya kecil atau pemain meminta transparansi dikurangi)
 { const n = navigator, k = document.documentElement.classList, robot = /Android/.test(n.userAgent), kecil = (n.deviceMemory || 8) <= 4 || (n.hardwareConcurrency || 8) <= 4, polos = matchMedia('(prefers-reduced-transparency:reduce)').matches;
@@ -86,10 +86,10 @@
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"#games a, #unggulan"},"eagerness":"moderate"}]}</script>
 <script src="jaga.js?v=4" data-dir="depan"></script>
 <script src="layar.js?v=6"></script>
-<script src="akun.js?v=8"></script>
+<script src="akun.js?v=9"></script>
 <script src="muka.js?v=2"></script>
-<script src="sosial.js?v=7"></script>
-<script src="profil.js?v=3"></script>
+<script src="sosial.js?v=8"></script>
+<script src="profil.js?v=4"></script>
 <script>
 if (typeof Profil !== 'undefined') Profil.pasang();
 if (typeof Akun !== 'undefined') Akun.page(GAMES.map(g => g.save)); else document.querySelector('#akunbtn').hidden = true;

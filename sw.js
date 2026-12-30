@@ -30,6 +30,11 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = r.url; if (r.method !== 'GET' || r.headers.has('range') || !boleh(u)) return;
   if (r.mode === 'navigate') e.respondWith(halaman(e)); else e.respondWith(berkas(e));
 });
+// Notifikasi undangan ditekan: pakai jendela yang sudah terbuka, atau buka yang baru
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const u = String((e.notification.data || {}).url || AKAR); if (!u.startsWith(AKAR)) return;
+  e.waitUntil((async () => { const L = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }), c = L.find(x => x.frameType === 'top-level') || L[0]; if (c) { try { await c.focus(); await c.navigate(u); return; } catch { /* buka jendela baru */ } } await self.clients.openWindow(u); })());
+});
 // Titipan dari jaga.js: halaman dan file yang dimuat sebelum sw.js mengambil alih
 self.addEventListener('message', e => {
   const d = e.data || {}; if (d.t !== 'simpan' || !Array.isArray(d.urls)) return;

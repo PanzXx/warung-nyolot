@@ -112,13 +112,13 @@ function tumbang(m) {
   const tanda = []; if (m.i === M.aku && m.j !== M.aku) {
     C.kill++; C.runtunKini++; C.runtun = Math.max(C.runtun, C.runtunKini); C.multi = M.t - C.multiT < 4.2 ? C.multi + 1 : 1; C.multiT = M.t; if (m.w === -1) C.tebas++; else if (m.b === 2) C.kepala++; C.korban[m.j] = (C.korban[m.j] | 0) + 1; const T = k => tanda.push(Kata.ambil('m_' + k));
     if (!M.pertama) T('pertama'); if (C.multi > 1) T(Math.min(4, C.multi)); if (M.pembunuh === m.j) { T('dendam'); M.pembunuh = -1; } if (m.w >= 0 && m.b === 2) T('kepala'); if (m.f & 1) T('kilat'); else if (m.f & 2) T('belakang'); if (m.f & 8) T('kait'); else if (m.f & 4) T('udara'); if (m.d > 26) T('jauh'); if (q.hp < K.bonusKill + 12) T('tipis'); if (C.runtunKini > 2) tanda.push(`${C.runtunKini} ${Kata.ambil('m_runtun')}`);
-    Hud.kill(m, tanda.slice(0, 2), tk); Sfx.kill(C.multi); Kontrol.getar([20, 30, 40]); if (C.multi === 3) Sfx.meme('airhorn', .5, .25); else if (C.runtunKini === 5) Sfx.meme('braam', .5, .2);
+    Hud.kill(m, tanda.slice(0, 2), tk); Sfx.kill(C.multi); Kontrol.getar([20, 30, 40]);
   }
   M.pertama = true; Hud.kabar(m, tk); if (m.j === M.aku) { C.mati++; C.runtunKini = 0; C.oleh[m.i] = (C.oleh[m.i] | 0) + 1; M.pembunuh = m.i; akuTumbang(m); }
 }
 function akuTumbang(m) {
   const c = Panggung.cam; M.mata = [c.x, c.y, c.z, c.yaw, c.pitch]; M.pilih = false; Kontrol.setBidik(false); Kontrol.getar([90, 40, 140]); const p = M.H[M.aku]; Hud.tumbang(m); const k = m.f & 2 ? 'belakang' : m.w === -2 ? 'tinju' : m.w < 0 ? 'tebas' : m.b === 2 ? 'kepala' : M.H[m.i].skor > 4 && Math.random() < .3 ? 'runtun' : 'tumbang', t = Kata.ambil(k, { a: nama(m.i), b: save.name });
-  nanti(260, () => { if (p.hidup || M.akhir) return; if (typeof Ejek !== 'undefined') Ejek.show(t, { who: `${nama(m.i)} pakai ${namaAlat(m.w, m.i)}`, face: Muka.face(M.orang[m.i].muka, 'sombong'), bad: true, at: 'atas', sec: 1.75 }); if (M.catat.mati % 2) Sfx.frog(.55); else Sfx.meme(Kata.gag(k === 'runtun' ? 'tumbang' : k), .6); });
+  nanti(260, () => { if (p.hidup || M.akhir) return; if (typeof Ejek !== 'undefined') Ejek.show(t, { who: `${nama(m.i)} pakai ${namaAlat(m.w, m.i)}`, face: Muka.face(M.orang[m.i].muka, 'sombong'), bad: true, at: 'atas', sec: 1.75 }); if (M.catat.mati % 2) Sfx.frog(.55); });
 }
 function tamat(u) {
   if (M.akhir) return; u.S.forEach((s, i) => { if (M.H[i]) { M.H[i].skor = s | 0; M.H[i].mati = u.D[i] | 0; } }); const C = M.catat, s = save.stat, A = urutan(), n = A.indexOf(M.aku) + 1; M.akhir = { juara: u.i, n, podium: false, dulu: Gaya.semua(s) }; if (typeof Ejek !== 'undefined') Ejek.hide(); Kontrol.bersih(); Hud.usai(u.i === M.aku); Sfx.scene(.25); Sfx.main(u.i === M.aku ? 'cheer' : 'lose', { v: .7 });

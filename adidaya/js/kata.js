@@ -8,10 +8,9 @@ const Kata = (() => {
     menang: ['SEMUANYA KACUNG {a}', '{b} CUMA FIGURAN', 'HOKI KOK BANGGA? BIARIN', 'AMBOY! {a} BORONG SEMUA', 'HAMBA PENAT MENGHAJAR {b}'], kalah: ['BISA MAIN GAK LU, {b}?', '{b} JADI SASARAN LATIHAN', '{b} PULANG AJA, MAGRIB', 'LATAKNYA KETINGGALAN, {b}', 'GAK BERES NIH, {b}', '{b} BLUKUTUK SAMPAI NGAWI'],
     kabur: ['{b} KABUR. KATANYA DIPANGGIL MAMA', '{b} NYASAR KE NGAWI'], hujan: ['LANGIT RUNTUH! LIHAT TANDANYA', 'HUJAN BATU! CARI ATAP'], paket: ['PAKET DATANG! REBUTAN'], paketku: ['PAKET DITERIMA. ULTI PENUH'], paketnya: ['PAKET DIAMBIL {a}']
   };
-  const GAG = { tumbang: ['wilhelm', 'boom', 'bruh', 'scratch', 'salah', 'kentut'], kalah: ['biola', 'jangkrik'], menang: ['airhorn', 'braam'], kabur: ['tss'] };
   const acak = A => A[Math.floor(Math.random() * A.length)], isi = (t, o = {}) => t.replace(/\{([ab])\}/g, (_, k) => String(o[k] ?? '').toUpperCase());
   const SAYS = ['Sini kalau berani', 'Hoki doang itu', 'Pingku merah, sumpah', 'Jangan kabur dong', 'Itu sengaja kok', 'Ampun bang 🙏', 'Gampang banget, bro', 'Bisa main gak lu?', 'Kacung semua', 'Sa tampung ko', 'Ko semua sa tampung', 'Sa tampung demii', 'Loco', 'Hoki kok bangga', 'Gua kasih paham', 'Bawak latak', 'Surend dek', 'Apa coba', 'Tolongin aku!', 'Bareng yuk, serang'], EMOTE = ['😂', '🤡', '🥱', '😭', '👋', '💀', '🔥', '🐢'];
   // Saran singkat waktu memuat
   const SARAN = ['Tahan tombol serang lalu geser ke atas: kepala kena 1,5 kali luka, kaki cuma 0,8.', 'Tahan tombol jurus yang ada titiknya untuk membidik, geser ke Batal kalau ragu.', 'Dash mengikuti arah joystick dan membuatmu kebal sebentar. Simpan untuk ulti lawan.', 'Titik di bawah bidikan penuh? Serangan berikutnya jadi jurus kombo.', 'Lingkaran di tanah berarti sesuatu akan jatuh di situ.', 'Tanda tambah hijau memulihkan 80 darah, muncul lagi 16 detik kemudian.', 'Papan pegas kuning melemparmu ke atap.', 'Garis tepi merah = lawan. Biru = kawan.', 'Paket yang jatuh dari langit mengisi penuh ultimu. Semua orang mengincarnya.', 'Darah pulih sendiri kalau 6 detik tidak kena luka.'];
-  return { T, SAYS, EMOTE, SARAN, ambil: (k, o) => isi(acak(T[k] || T.tumbang), o), gag: k => acak(GAG[k] || GAG.tumbang), acak };
+  return { T, SAYS, EMOTE, SARAN, ambil: (k, o) => isi(acak(T[k] || T.tumbang), o), acak };
 })();

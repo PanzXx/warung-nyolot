@@ -30,8 +30,6 @@ const Taunt = (() => {
     belum: ['SABAR, BELUM GILIRANMU', 'ANTRE, KROCO', 'GANTIAN DONG, SERAKAH AMAT', 'SANTAI, REK. BELUM GILIRANMU'],
   };
   // Suara meme pengiring; '' = diam, supaya tidak bunyi terus
-  const GAG = { perut: ['kentut', '', ''], pagar: ['tss', ''], sekarat: ['biola', ''], meleset: ['jangkrik', 'bruh', 'salah', '', ''], jauh: ['jangkrik', 'bruh', 'scratch'], tembok: ['tss', 'salah', 'bruh', ''], tutorial: ['biola', 'dundun'], waktu: ['ngorok'], diam: ['ngorok'], ayam: ['jago'], nyasar: ['scratch'], kaki: ['bruh', '', ''] };
-  const gag = (k, seed, n) => GAG[k] && GAG[k][Rules.hash(seed + 31, n) % GAG[k].length];
   const TAGS = ['Kacung', 'Kroco', 'Isi Room', 'Bot', 'Figuran', 'Samsak']; // gelar yang nempel di nama setelah kalah satu ronde
   const $1 = s => document.querySelector(s), fill = (t, o, up) => t.replace(/\{(\w)\}/g, (_, k) => { const v = String(o[k] ?? ''); return up ? v.toUpperCase() : v; });
   const line = (k, seed, n, o) => fill(TXT[k][Rules.hash(seed, n) % TXT[k].length], o, true);
@@ -44,5 +42,5 @@ const Taunt = (() => {
   // Gelembung di atas kepala pemain i; posisinya diikuti main.js
   function bubble(i, text, { emo = false, sec = 2.4 } = {}) { const e = $1('#bub' + i); again(e); e.textContent = text; e.classList.toggle('emo', emo); show(e, sec); }
   const quiet = () => { Ejek.hide(); for (const s of ['#boom', '#toast', '#bub0', '#bub1']) { const e = $1(s); clearTimeout(e._t); e.hidden = true; } };
-  return { TXT, TAGS, gag, line, fill, banner, toast, bubble, quiet };
+  return { TXT, TAGS, line, fill, banner, toast, bubble, quiet };
 })();

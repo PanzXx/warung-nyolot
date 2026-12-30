@@ -63,7 +63,7 @@ Setelah mengubah berkas, naikkan `?v=` di `index.html`. `js/extra.js` adalah pel
 - **Setiap tekanan atau geseran kabel harus mengeluarkan kabel**, secepat apa pun, tanpa cooldown. `K.jeda` bukan penolak: kabel yang lebih rapat dari itu tetap keluar dan menarik, hanya tidak menambah laju atau gesekan (`k.hitung`). Yang ditekan selama ulti disimpan di `M.antre`.
 - Tanpa mana, kabel tanpa cooldown. Putar 3,5 detik, ulti 14 detik.
 - Grafiknya harus paling HD dan beda dari game lain. Delay harus serendah mungkin dan angkanya kelihatan.
-- Ejekan memakai panggung `Ejek`: besar waktu aku tumbang (selama 3 detik menunggu bangun), kecil waktu aku yang menebas supaya bisa terus main.
+- Ejekan memakai kapsul kecil `Ejek` di atas layar.
 
 ## Mengetes
 Buka dua jendela di `localhost`. `Net.uji.jeda = 40; Net.uji.goyang = 15; Net.uji.hilang = .05` = delay dan paket hilang buatan (hanya jalan di localhost). Cek di 568x320, 844x390, dan laptop.

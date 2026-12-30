@@ -43,7 +43,7 @@ const Game = (() => {
 
   // ---------- gangguan warung ----------
   // Sama untuk kedua pemain karena dihitung dari benih dan nomor tembakan. Hanya mengganggu mata, bukan jalannya bola
-  function undangAcara() { if (acara && acara.jenis === 'gelap') acara.padam = kini(); if (G.n < 3 || G.menang >= 0) return; let h = Math.imul(benih ^ G.n * 2654435761, 1597334677); h = ((h ^ h >>> 15) >>> 0) / 4294967296; if (h < .06) { acara = { jenis: 'gelap', t: kini() }; Ui.spanduk('Listrik warung turun!', 'Belum bayar token', 'merah'); Sfx.meme('jangkrik', .7); } else if (h < .13) { acara = { jenis: 'kucing', t: kini() }; Sfx.meong(); } }
+  function undangAcara() { if (acara && acara.jenis === 'gelap') acara.padam = kini(); if (G.n < 3 || G.menang >= 0) return; let h = Math.imul(benih ^ G.n * 2654435761, 1597334677); h = ((h ^ h >>> 15) >>> 0) / 4294967296; if (h < .06) { acara = { jenis: 'gelap', t: kini() }; Ui.spanduk('Listrik warung turun!', 'Belum bayar token', 'merah'); } else if (h < .13) { acara = { jenis: 'kucing', t: kini() }; Sfx.meong(); } }
   function gambarAcara(now) { if (!acara) return; const t = (now - acara.t) / 1000; if (acara.jenis === 'kucing') { if (t > 7) acara = null; else Gambar.kucing(t / 7, t); } else { const k = acara.padam ? 1 - (now - acara.padam) / 500 : Math.min(1, t * 3) * (t < .7 && t % .2 < .08 ? .3 : 1); if (k <= 0) { acara = null; return; } const c = anim ? posisi(0) : putih(); Gambar.gelap(k, c.x, c.y); } }
 
   // ---------- tembakan ----------
@@ -73,7 +73,7 @@ const Game = (() => {
     } else if (e.k === 'c') { if (keras > .02) Sfx.pantul(keras); if (keras > .12) { const a = posisi(e.a); Gambar.percik(a.x, a.y, 3, '#d9f2df', { v: 180, r: 10, hidup: .5, jenis: 'debu' }); } }
     else {
       const L = LUBANG[e.pk], a = posisi(e.a); anim.jatuh[e.a] = { t: e.t, x: a.x, y: a.y, vx: e.vx, vy: e.vy, k: e.pk }; Sfx.masuk(); getar(25); const warna = e.a ? Gambar.warnaBola(e.a) : '#ff4b4b'; Gambar.cincin(L[0], L[1], e.a ? '#ffe27a' : '#ff4b4b', 95, .5); Gambar.percik(L[0], L[1], 14, warna === '#141416' ? '#ffffff' : warna, { v: 620, r: 12, hidup: .6 });
-      if (s === 'ultima' && e.a) { Gambar.cincin(L[0], L[1], '#ff62dc', 320, .8); Gambar.percik(L[0], L[1], 34, '#ffe27a', { v: 1200, r: 15, hidup: .9 }); Sfx.ultima(); } if (!e.a) Sfx.meme('womp'); hudSegar();
+      if (s === 'ultima' && e.a) { Gambar.cincin(L[0], L[1], '#ff62dc', 320, .8); Gambar.percik(L[0], L[1], 34, '#ffe27a', { v: 1200, r: 15, hidup: .9 }); Sfx.ultima(); } if (!e.a) Sfx.womp(); hudSegar();
     }
   }
   const getar = ms => { if (Ui.Simpan.get().getar && navigator.vibrate) navigator.vibrate(ms); };
@@ -85,10 +85,10 @@ const Game = (() => {
   function ejek(teks, dari, buruk, opt = {}) { const who = P[dari].nama, sec = opt.sec || Ejek.time(teks, buruk); Ejek.show(teks, { who: opt.who || who, face: Muka.face(P[dari].muka, 'sombong', 0), bad: buruk, light: !!opt.light, at: opt.at || '', sec }); if (!opt.light) hold = Math.max(hold, kini() + sec * 1000 + 200); }
   function cerita(p, info, lama) {
     const saya = p === aku, nm = P[p].nama; if (info.ulang) return Ui.spanduk('Rak diulang', info.pesan, 'kuning');
-    if (info.foul) { ejek(isi(pick(saya ? FOUL_AKU : FOUL_LAWAN), sebut(p)), 1 - p, saya, { who: `Foul: ${info.pesan.toLowerCase()}` }); Sfx.meme(pick(['salah', 'bruh', 'scratch'])); return; }
+    if (info.foul) { ejek(isi(pick(saya ? FOUL_AKU : FOUL_LAWAN), sebut(p)), 1 - p, saya, { who: `Foul: ${info.pesan.toLowerCase()}` }); return; }
     if (info.grup) return Ui.spanduk(saya ? `Bolamu: ${NAMA[info.grup]}` : `${nm} ambil ${NAMA[info.grup]}`, saya ? RINCI[info.grup] : `Bolamu ${NAMA[G.kel[aku]]}, ${RINCI[G.kel[aku]].toLowerCase()}`, saya ? 'hijau' : 'kuning');
     if (G.kel[p] && !Aturan.milik(G.kel[p], G.b).length && Aturan.milik(G.kel[p], lama.b).length) return Ui.spanduk(saya ? 'Tinggal bola 8!' : `${nm} tinggal bola 8`, saya ? 'Jangan sampai grogi' : 'Berdoa dulu', saya ? 'kuning' : 'merah');
-    if (info.bank && info.punya) { Ui.spanduk('Bank shot!', saya ? pick(BANK) : `${nm} pamer`, 'kuning'); Sfx.meme('airhorn', .6); return; } if (info.punya > 1) return Ui.spanduk(`${info.punya} bola sekaligus!`, saya ? 'Pura-pura sengaja aja' : 'Hoki kok bangga', 'kuning'); if (runtun > 2) return Ui.spanduk(`${runtun} kali beruntun`, saya ? 'Lawanmu mulai keringetan' : 'Kamu cuma nonton', saya ? 'hijau' : 'merah');
+    if (info.bank && info.punya) { Ui.spanduk('Bank shot!', saya ? pick(BANK) : `${nm} pamer`, 'kuning'); return; } if (info.punya > 1) return Ui.spanduk(`${info.punya} bola sekaligus!`, saya ? 'Pura-pura sengaja aja' : 'Hoki kok bangga', 'kuning'); if (runtun > 2) return Ui.spanduk(`${runtun} kali beruntun`, saya ? 'Lawanmu mulai keringetan' : 'Kamu cuma nonton', saya ? 'hijau' : 'merah');
     if (!info.lanjut && !lama.pertama && ++hening > 2 && Math.random() < .6) { hening = 0; ejek(isi(pick(saya ? LUPUT_AKU : LUPUT_LAWAN), sebut(p)), 1 - p, saya, { light: true, at: 'bawah' }); }
   }
   const NAMA = { solid: 'polos', stripe: 'belang' }, RINCI = { solid: 'Nomor 1 sampai 7', stripe: 'Nomor 9 sampai 15' };
@@ -177,7 +177,7 @@ const Game = (() => {
   }
   return {
     mulaiBot, mulaiOnline, terimaTembakan, pasangInput, frame, reset, hudSegar, paksaSelesai, Mod, aim, spin, set onTembak(f) { onTembak = f; }, set onHasil(f) { onHasil = f; }, set jeda(v) { jeda = !!v; }, get jeda() { return jeda; }, get G() { return G; }, get mode() { return mode; }, get aku() { return aku; }, get lv() { return lv; }, get P() { return P; }, get sibuk() { return !!(anim || ancang || antre.length); }, get bebas() { return bebasInput(); }, tembak(tem) { if (bebasInput()) mulaiTembak(tem, 'aku'); }, get hold() { return hold; }, uji: { acara: j => { acara = { jenis: j, t: kini() }; }, set G(v) { G = v; mulaiGiliran(); } },
-    // Teks dan bunyi obrolan. i < 100 kalimat, 100-199 emote, mulai 200 meme. terima = dari lawan, jadi {b} diisi nama kita
-    sapa(i, terima) { if (i >= 200) { const m = Sfx.MEMES[i - 200]; return { teks: m ? m[1] : '', meme: m ? m[0] : null }; } if (i >= 100) return { teks: Ui.EMOTE[i - 100] || '', emote: true, meme: null }; const raw = Ui.SAYS[i] || ''; return { teks: isi(raw, sebut(terima ? aku : 1 - aku)), meme: Sfx.GAGS[raw] || null }; }
+    // Teks dan bunyi obrolan. i < 100 kalimat, mulai 100 emote. terima = dari lawan, jadi {b} diisi nama kita
+    sapa(i, terima) { if (i >= 100) return { teks: Ui.EMOTE[i - 100] || '', emote: true }; const raw = Ui.SAYS[i] || ''; return { teks: isi(raw, sebut(terima ? aku : 1 - aku)) }; }
   };
 })();

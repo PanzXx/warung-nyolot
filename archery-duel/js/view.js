@@ -68,7 +68,7 @@ const View = (() => {
       g.save(); g.beginPath(); g.rect(x - 2, 0, 4, 5); g.clip(); g.translate(x, 0); if (i) g.scale(-1, 1); const nm = M.names[i].toUpperCase(); Scene.text(g, 'R.I.P.', 0, y + 1.42, .24, '#5b6276'); Scene.text(g, nm, 0, y + 1.05, Math.min(.34, 2.3 / nm.length), INK); Scene.text(g, 'gugur karena', 0, y + .7, .17, '#5b6276'); Scene.text(g, 'SKILL ISSUE', 0, y + .46, .22, '#b3142a'); g.restore();
     }
     if (a.fate === 2 && f > 1.1) {
-      if (f < 2.7) { a.rag.kick((-J.hip.x - 5.6) * dt * .5, (f < 1.5 ? 24 : 40) * dt); if (!a.zap) { a.zap = 1; Sfx.whoosh(); Sfx.fart(); } for (const p of [J.fF, J.fB]) if (Math.random() < dt * 50) { add({ k: 'fire', x: m * p.x, y: p.y - .2, vy: -4, life: .3, r: .16 }); add({ k: 'puff', x: m * p.x, y: p.y - .3, vy: -2, vx: U(-.6, .6), life: .8, r: .2, c: '#fff' }); } } 
+      if (f < 2.7) { a.rag.kick((-J.hip.x - 5.6) * dt * .5, (f < 1.5 ? 24 : 40) * dt); if (!a.zap) { a.zap = 1; Sfx.whoosh(); } for (const p of [J.fF, J.fB]) if (Math.random() < dt * 50) { add({ k: 'fire', x: m * p.x, y: p.y - .2, vy: -4, life: .3, r: .16 }); add({ k: 'puff', x: m * p.x, y: p.y - .3, vy: -2, vx: U(-.6, .6), life: .8, r: .2, c: '#fff' }); } } 
       if (!a.tomb && J.hip.y > see.top + 1) { a.tomb = 1; const y = see.top - 90 / Z; add({ k: 'ring', x: m * J.hip.x, y, life: .7, r: .9, c: '#fff' }); stars(m * J.hip.x, y, 5, '#fff'); Sfx.ting(); }
     }
   }

@@ -9,8 +9,7 @@ const Kata = (() => {
     menang: ['SEMUANYA KACUNG {a}', '{b} CUMA FIGURAN', 'HOKI KOK BANGGA? BIARIN', 'AMBOY! {a} BORONG SEMUA', 'HAMBA PENAT NEMBAKIN {b}'], kalah: ['BISA MAIN GAK LU, {b}?', '{b} JADI SASARAN LATIHAN', '{b} PULANG AJA, MAGRIB', 'LATAKNYA KETINGGALAN, {b}', 'GAK BERES NIH, {b}', '{b} BLUKUTUK SAMPAI NGAWI'],
     kabur: ['{b} KABUR. KATANYA DIPANGGIL MAMA', '{b} NYASAR KE NGAWI'], emak: ['EMAK SELALU BENAR', 'SEIN KIRI, BELOK KANAN', 'MINGGIR, EMAK BURU-BURU'], habis: ['PELURUNYA HABIS', 'KOSONG, CIK'], macet: ['TITIK TEMU KABEL TERLALU JAUH', 'NGGAK NYAMPE']
   };
-  const GAG = { tumbang: ['wilhelm', 'boom', 'bruh', 'scratch', 'salah', 'kentut'], kepala: ['bruh', 'boom'], tebas: ['scratch', 'wilhelm'], tinju: ['boom', 'bruh'], belakang: ['dundun', 'bruh'], kalah: ['biola', 'jangkrik'], menang: ['airhorn', 'braam'], kabur: ['tss'], emak: ['airhorn'] };
   const acak = A => A[Math.floor(Math.random() * A.length)], isi = (t, o = {}) => t.replace(/\{([ab])\}/g, (_, k) => String(o[k] ?? '').toUpperCase());
   const SAYS = ['Sini kalau berani', 'Hoki doang itu', 'Pingku merah, sumpah', 'Jangan ngumpet dong', 'Itu sengaja kok', 'Ampun bang 🙏', 'Gampang banget, bro', 'Bisa main gak lu?', 'Kacung semua', 'Sa tampung ko', 'Ko semua sa tampung', 'Sa tampung demii', 'Loco', 'Hoki kok bangga', 'Gua kasih paham', 'Bawak latak', 'Surend dek', 'Apa coba', 'Ambatukamm'], EMOTE = ['😂', '🤡', '🥱', '😭', '👋', '💀', '🔫', '🐢'];
-  return { T, SAYS, EMOTE, ambil: (k, o) => isi(acak(T[k]), o), gag: k => GAG[k] ? acak(GAG[k]) : '' };
+  return { T, SAYS, EMOTE, ambil: (k, o) => isi(acak(T[k]), o) };
 })();

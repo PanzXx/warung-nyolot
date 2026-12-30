@@ -25,8 +25,8 @@ const Taunt = (() => {
   // {b} = yang rugi. Kalimat berhuruf besar semua memakai nama berhuruf besar juga
   const fill = (t, b) => t.replace(/\{b\}/g, () => /[a-z]/.test(t.replace(/\{b\}/g, '')) ? b : String(b).toUpperCase());
   const pick = (k, seed, ply, b = '') => fill(TXT[k][hash(seed, ply) % TXT[k].length], b);
-  // Suara untuk bidak yang dimakan: kodok atau meme, tidak pernah dua-duanya. dice 0-99
-  function gag(t, dice, v = 1) { const at = { q: 60, r: 40, free: 25 }[t] || 0; if (dice < at) Sfx.frog({ q: 1, r: .7, free: .6 }[t] * v); else Sfx.meme({ q: 'boom', r: ['tss', 'bruh', 'boom'][dice % 3], free: dice < 75 ? ['bruh', 'salah'][dice % 2] : '', small: dice < 12 ? 'tss' : dice < 20 ? 'bruh' : '' }[t], .8 * v, .2); }
+  // Suara untuk bidak yang dimakan: kadang diketawain kodok. dice 0-99
+  function gag(t, dice, v = 1) { const at = { q: 60, r: 40, free: 25 }[t] || 0; if (dice < at) Sfx.frog({ q: 1, r: .7, free: .6 }[t] * v); }
 
   // Gelembung kecil di bar pemain i (0/1, atau elemen kartu pemain di mode 3-4 pemain)
   function bubble(i, text, { emo = false, sec = 3.4 } = {}) {
@@ -62,11 +62,11 @@ const Taunt = (() => {
     const sec = fast ? 1.5 : undefined, say = k => pick(k, seed, ply, loser), dice = hash(seed + 77, ply) % 100, foe = mv.color === 'w' ? 'b' : 'w', bad = i === 1;
     const big = (k, t, hard) => { banner(say(k), { c: foe, t, sec, bad, face, by: i, small: name + ':' }); shake(hard); };
     if (mv.captured === 'q') { big('q', 'q', true); gag('q', dice); return; }
-    if (mv.promotion) { banner(say('promo'), { sec, bad, face, by: i, small: name + ':' }); Sfx.meme('airhorn', .7, .5); return; }
+    if (mv.promotion) { banner(say('promo'), { sec, bad, face, by: i, small: name + ':' }); return; }
     if (mv.captured === 'r') { big('r', 'r', true); gag('r', dice); return; }
-    if (mv.isEnPassant()) { big('ep', 'p', false); Sfx.meme('dundun', .8, .2); return; }
+    if (mv.isEnPassant()) { big('ep', 'p', false); return; }
     if (mv.captured && mv.captured !== 'p' && free) { big('free', mv.captured, false); gag('free', dice); return; }
-    if (mv.captured) { bubble(i, say(mv.captured), { sec: fast ? 2 : 3.6 }); gag('small', dice); return; }
+    if (mv.captured) { bubble(i, say(mv.captured), { sec: fast ? 2 : 3.6 }); return; }
     if (check && dice < 65) { bubble(i, say('chk'), { sec: fast ? 1.8 : 3.2 }); return; }
     if ((mv.isKingsideCastle() || mv.isQueensideCastle()) && dice < 50) bubble(i, say('castle'));
   }

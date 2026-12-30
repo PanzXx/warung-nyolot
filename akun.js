@@ -10,7 +10,7 @@ const Akun = (() => {
   const obj = s => { try { const v = JSON.parse(s); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
   const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return s.length + '-' + h; };
   let me = null, loading = null;
-  { const m = obj(read(KEY)); if (typeof m.uid === 'string' && typeof m.name === 'string') me = { uid: m.uid, name: m.name, seen: m.seen || {} }; }
+  { const m = obj(read(KEY)); if (typeof m.uid === 'string' && typeof m.name === 'string') me = { uid: m.uid, name: m.name, seen: m.seen || {}, peran: m.peran }; }
   const keep = () => localStorage.setItem(KEY, JSON.stringify(me));
 
   // SDK Firebase baru diunduh kalau memang dipakai
@@ -22,7 +22,8 @@ const Akun = (() => {
   }
   const mine = auth => { const u = auth.currentUser; if (!u || !me || u.uid !== me.uid) throw Object.assign(new Error('keluar'), { code: 'keluar' }); return u; };
   // Jalur mana pun di database lewat REST biasa (tidak memakai jatah 100 sambungan). Dipakai juga oleh sosial.js. e.status 401 = ditolak aturan
-  async function api(path, method = 'GET', body) {
+  const api = (path, method = 'GET', body) => method === 'GET' && me && path === 'roles/' + me.uid ? peran() : tanya(path, method, body);
+  async function tanya(path, method, body) {
     const { auth } = await sdk(), u = mine(auth);
     const r = await fetch(`${DB}/${path}.json?auth=${await u.getIdToken()}`, { method, keepalive: method !== 'GET' && JSON.stringify(body || '').length < 30000, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!r.ok) throw Object.assign(new Error('database ' + r.status), { status: r.status }); return r.json();
@@ -33,9 +34,14 @@ const Akun = (() => {
   let direct = null;
   const live = () => direct ||= Promise.all([sdk(), import(SDK + 'firebase-database.js')]).then(([{ auth, app }, D]) => ({ D, db: D.getDatabase(app, DB), uid: mine(auth).uid, name: me.name })).catch(e => { direct = null; throw e; });
 
-  // Status akun, hanya bisa diisi dari Firebase Console. Selalu ditanya ke server, tidak disimpan di perangkat
+  // Status akun, hanya bisa diisi dari Firebase Console. Jawaban terakhir diingat di perangkat, jadi tetap terbaca tanpa internet; begitu ada internet, jawaban server yang dipakai
+  async function peran() {
+    const u = me.uid, dulu = me.peran, jawab = tanya('roles/' + u, 'GET').then(v => { if (me && me.uid === u && (v || '') !== (me.peran || '')) { me.peran = v || ''; keep(); } return v; });
+    if (!dulu) return jawab; jawab.catch(() => {});
+    try { return await Promise.race([jawab, new Promise(r => setTimeout(r, navigator.onLine === false ? 0 : 2500, dulu))]); } catch (e) { if (e.code === 'keluar' || e.status) throw e; return dulu; }
+  }
   let rank = null;
-  const role = () => rank ||= call('', 'GET', undefined, 'roles').catch(e => { rank = null; if (e.code === 'keluar') login(true); return null; });
+  const role = () => rank ||= (async () => { if (!me) throw new Error('belum masuk'); return peran(); })().catch(e => { rank = null; if (e.code === 'keluar') login(true); return null; });
 
   // Data akun jadi dasar. Rekor diambil yang terbesar, kostum digabung, supaya progres dari dua perangkat tidak saling hapus
   function blend(cloud, local, both) {

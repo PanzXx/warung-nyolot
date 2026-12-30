@@ -4,9 +4,8 @@ Satu situs GitHub Pages berisi delapan game, dibuat oleh Apri Panji (nama pembua
 
 - Halaman depan: `index.html` (kerangka), `games.js` (daftar game; yang pertama ditonjolkan besar), `depan.css` (semua gaya), `depan.js` (menggambar daftar, pindah halaman Game/Teman/Profil, kaca, penyesuaian Android). Hanya berkas ini yang tahu ada game lain. Lihat bagian Halaman depan.
 - **Nama game berbeda dari nama foldernya.** Folder, kunci simpanan, `PREFIX` room, project Firebase, dan alamat situs tetap memakai nama lama (`*-nyolot`) supaya tautan, progres, dan login tidak putus. Jangan diganti, dan jangan menampilkannya ke pemain.
-- `tools/suara-meme.js` = pembuat suara meme untuk semua game; hasilnya disalin ke `audio/` tiap game. Game baru: tambahkan foldernya di `GAMES`, salin pola `MEMES`, `GAGS`, dan `meme()` dari `sfx.js` game lain.
 - `akun.js` = login dan simpan progres, dipakai halaman depan dan semua game. Lihat bagian Akun.
-- `ejek.js` = panggung ejekan besar untuk semua game. Lihat bagian Ejekan.
+- `ejek.js` = kapsul ejekan kecil di atas layar untuk semua game. Lihat bagian Ejekan.
 - `jaga.js` = laporan error otomatis dan pendaftaran `sw.js` (main tanpa internet). `sosial.js` = level, lencana, teman, undangan, rekor. `profil.js` + `muka.js` = tampilannya, hanya di halaman depan. Lihat bagian Profil dan teman, dan bagian Laporan error dan tanpa internet.
 - `relay.js` = server perantara untuk semua game PeerJS, supaya bisa main beda jaringan. Dimuat sebelum `js/net.js`; `net.js` memakai `Relay.ES`.
 - `lokal.js` = mabar tanpa internet untuk semua game PeerJS (bukan Archery Duel dan 8-Ball Pool, keduanya butuh Firebase). Satu hotspot atau WiFi, saling scan QR, tanpa server room. `net.js` meminta `Lokal.peer(id, opsi)`, bukan `new Peer`. Dimuat sesudah `relay.js`, sebelum `js/net.js`, dengan `data-dir`. Butuh `#buat`/`#create`, `#gabung`/`#joinform`, dan `#bagi`/`#share`. Kalau internet tidak ada, tombol room biasa otomatis masuk ke mode ini. Halamannya harus pernah dibuka sekali saat ada internet.
@@ -25,8 +24,8 @@ Satu situs GitHub Pages berisi delapan game, dibuat oleh Apri Panji (nama pembua
 6. Satu `CLAUDE.md` ringkas di folder itu: isi game, tabel "ubah apa, buka mana", hal yang gampang terlewat, keputusan pemilik, cara mengetes.
 
 ## Ejekan
-- Permintaan pemilik: ejekan harus besar, punya waktunya sendiri, dan langsung terpampang waktu pemain kalah. `Ejek.show(teks, { who, face, bad, at, light, delay, sec })`; `bad` = aku yang diejek (merah, lebih lama), `light` = komentar kecil, `at` = `atas`/`bawah` supaya yang joget tetap kelihatan.
-- **Game wajib menahan giliran berikutnya selama panggungnya tampil.** Skakmat tidak memakai panggung ini, tetapi popup biasa (`pop`/`big`, `#boom`) seperti versi awal.
+- **Permintaan pemilik (Desember 2026, mengganti yang lama): jangan ada pita atau pop up besar melintang.** Ejekan tampil sebagai kapsul kecil 1,6 sampai 2,6 detik yang tidak menutupi permainan. `Ejek.show(teks, { who, face, bad, at, delay, sec })`; `bad` = aku yang diejek (merah), `at` = `atas`/`bawah`. Tulisan lain di tengah pertandingan (`#boom`, `#kabar`, `#spanduk`, `#pita`) juga harus kecil.
+- Skakmat memakai popup biasa (`pop`/`big`, `#boom`), bukan `ejek.js`.
 - Layar hasil: `Ejek.verdict(h2, judul, ejekan)` menaruh ejekannya sebagai judul besar untuk yang kalah.
 - Kosakata tambahan untuk semua game (permintaan pemilik): woilah, weladalah, amboy, ousit, cik, wak, rek, "loh ya", "gak beres", "lucu banget loh ya", "hamba penat", "hanya bisa tersenyum", "unjuk kebolehan", "gila kamu, kamu yang gila", blukutuk, Ngawi. Dicampur dengan ejekan lama, jangan di setiap kalimat. Situsnya publik: kata baru dicek dulu artinya, jangan yang seksual, menghina golongan, atau memakai nama orang sungguhan.
 - Keterangan biasa ("Ronde 1", "Kamu nendang") bukan ejekan dan tetap memakai `#boom`.
@@ -61,6 +60,7 @@ Satu situs GitHub Pages berisi delapan game, dibuat oleh Apri Panji (nama pembua
 - Teman = dua-duanya saling menambahkan (`kawan`), lewat username. `false` = diblokir. Undangan (`undang`) berlaku 5 menit dan hanya bisa dikirim ke teman.
 - Semua dicek berkala lewat REST (undangan 15 detik, hanya di menu), **jangan diganti sambungan terus-menerus** karena jatahnya cuma 100. Kalau aturan database menolak, `Sosial.mati` menyala dan semuanya berhenti.
 - `?ajak=UID` = buat room lalu undang orangnya. `?room=KODE&gas=1` = langsung terima. Tombol "Ajak teman" dipasang sesudah `#share`, `#bagi`, atau `#online-salin`; `data-ajak` di tombol itu menentukan kelas warnanya.
+- **Notifikasi undangan** (`notif()` di `sosial.js`, ditekan = `notificationclick` di `sw.js`) muncul kalau situsnya sedang di belakang atau pemain sedang bertanding. Tanpa server pengirim, jadi tidak bisa sampai kalau situsnya sudah ditutup: layanan push Google dan Apple menolak dipanggil dari browser. iPhone hanya mengizinkannya dari aplikasi di Layar Utama.
 - Lencana baru: satu baris di `LENCANA`. Pita berita tampil 6,5 detik sesudah hasil, di bawah layar, supaya tidak menutupi ejekan.
 - Keputusan pemilik: tanpa peringkat global, tanpa cari lawan acak, tanpa turnamen kecil, dan tanpa tantangan harian.
 
@@ -75,18 +75,18 @@ Satu situs GitHub Pages berisi delapan game, dibuat oleh Apri Panji (nama pembua
 ## Akun (Firebase, project `warung-nyolot`, paket gratis Spark)
 - **Login username + PIN 6 angka, tanpa email dan tanpa Google** (keputusan pemilik: temannya takut dikira phishing). Di belakang layar: Firebase Auth email/sandi dengan alamat buatan `username@pemain.warung-nyolot.firebaseapp.com`. PIN yang lupa tidak bisa dipulihkan. Main tanpa akun harus selalu bisa.
 - Data: `players/{uid}/games/{kunci localStorage}` = `{ at, data }`, `data` = isi simpanan game apa adanya (maks 40.000 huruf). Akses lewat REST biasa, bukan sambungan terus-menerus, karena paket gratis dibatasi 100 sambungan.
-- Status akun: `roles/{uid}` = teks, hanya bisa dibaca pemiliknya dan hanya bisa diisi dari Firebase Console. Di kode: `await Akun.role()`.
+- Status akun: `roles/{uid}` = teks, hanya bisa dibaca pemiliknya dan hanya bisa diisi dari Firebase Console. Di kode: `await Akun.role()` (membuka jendela masuk kalau sesinya habis) atau `Akun.api('roles/' + Akun.uid)` (diam). Jawaban terakhir diingat di `warung-akun`, jadi tetap terbaca tanpa internet.
 - `Akun.api(jalur, metode, isi)` = REST ke jalur mana pun memakai akun yang sedang masuk (`e.status` 401 = ditolak aturan). Event `akun-ganti` = baru masuk atau keluar.
 - `Akun.name` = username yang sedang masuk (atau `null`), `Akun.login()` = buka jendela masuk dari dalam game, `Akun.live()` = database real-time untuk game online (`{ D, db, uid, name }`). `live()` memakai jatah 100 sambungan, jadi panggil hanya saat main online dan putuskan (`goOffline`) sesudahnya.
 - **Aturan database** di `firebase-rules.json`: `players` dan `roles` untuk akun, `archery` untuk room Archery Duel, `pool` untuk room 8-Ball Pool, `players/{uid}/pool` untuk koin dan kulit pool, `publik`, `nama`, `kawan`, `masuk`, `undang`, dan `duel` untuk teman, serta `lapor` untuk laporan error. Mengubah file itu saja tidak cukup, harus diterbitkan lagi di Firebase Console → Realtime Database → Rules. Pola di aturan Firebase tidak mengenal `{3,14}`.
 - **Game baru:** isi `save` di `games.js`, dan pasang `<script src="../akun.js?v=7" data-game="KUNCI" defer></script>` sebelum `sosial.js`. Yang digabung otomatis hanya `rec`, `owned`, `cash`, `xp`, `stat`; selain itu data akun yang menang. `mute`, `mus`, `sfx`, `gfx`, `gfxFix` tetap milik perangkat.
-- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 8). Sama untuk `pembuka.js` (2), `lokal.js` (1), `datar.js` (4), `layar.js` (6), `ejek.js` (2), `jaga.js` (4), dan `sosial.js` (7). Hanya di halaman depan: `profil.js` (2), `muka.js` (2), `depan.js` dan `depan.css` (1).
+- Kalau `akun.js` berubah, naikkan `?v=` di `index.html` dan di semua game (sekarang 9). Sama untuk `pembuka.js` (2), `lokal.js` (1), `datar.js` (4), `layar.js` (6), `ejek.js` (3), `jaga.js` (4), dan `sosial.js` (8). Hanya di halaman depan: `profil.js` (4), `muka.js` (2), `depan.js` dan `depan.css` (1).
 
 ## Selera pemilik
 - Di dalam game: bahasa Indonesia santai, bercanda, saling ejek. Di situsnya: singkat, tenang, profesional. Ikon antarmuka SVG, emoji hanya untuk emote dan chat.
 - Nama game singkat dan keren. Jangan memakai "Nyolot" lagi (pemilik: terasa lebay).
 - Semua suara ketawa dan nangis memakai `frog.mp3`.
-- Tiap game punya suara meme dan papan suara di menu chat. Rekaman dari luar harus CC0 atau domain publik (sumbernya dicatat di `tools/suara-meme.js`), karena situsnya publik.
+- **Tanpa suara meme.** Semua rekaman meme dan tombol chat yang membunyikannya sudah dihapus atas permintaan pemilik; yang tersisa hanya kodok. Suara lain dibuat sendiri. Rekaman dari luar, kalau suatu saat diminta, harus CC0 atau domain publik.
 - Kosakata ejekan yang dipakai di semua game: lihat bagian keputusan pemilik di `CLAUDE.md` tiap game.
 - Tiap game punya gangguan acak yang kocak (ayam menangkis panah, Emak nyebrang, kucing di papan catur). Harus adil: sama untuk kedua pemain dan dihitung dari `seed`.
 - Muka pemain ikut skor: panik, sombong, dan benjol yang bertahan sampai selesai.

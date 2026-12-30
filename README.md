@@ -56,7 +56,7 @@ Paket gratisnya menampung 100 sambungan bersamaan, atau sekitar 50 duel panah se
 
 - **Stockfish.js 19** (mesin catur bot), © Chess.com LLC dan pembuat Stockfish, lisensi GPLv3. Dipakai tanpa diubah. Kode sumbernya di <https://github.com/nmrugg/stockfish.js>, teks lisensinya di `catur/lib/stockfish-LICENSE.txt`.
 - **chess.js 1.4.0** (aturan catur), © Jeff Hlywa, lisensi BSD, di `catur/lib/chess-LICENSE.txt`.
-- **three.js** dan **PeerJS**, lisensi MIT. Font di dalam game dari Google Fonts. Model 3D dan rekaman CC0 dicatat di `balap-nyolot/ASET.md`, `sergap/ASET.md`, `adidaya/ASET.md`, dan `tools/suara-meme.js`.
+- **three.js** dan **PeerJS**, lisensi MIT. Font di dalam game dari Google Fonts. Model 3D dan rekaman CC0 dicatat di `balap-nyolot/ASET.md`, `sergap/ASET.md`, dan `adidaya/ASET.md`.
 - `frog.mp3` adalah suara meme *Frog laughing* dari internet, bukan buatan proyek ini.
 
 Untuk main online selain di Archery Duel dan 8-Ball Pool, server publik gratis PeerJS hanya mempertemukan kedua pemain. Setelah itu data permainan mengalir langsung antar browser, jadi kedua browser bisa mengetahui alamat IP satu sama lain. Sebagian jaringan seluler, kampus, atau kantor memblokir koneksi langsung; kalau gagal, ganti jaringan salah satu pemain.

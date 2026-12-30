@@ -36,8 +36,8 @@ const App = (() => {
   function keluarRoom() { if (lepasPantau) { lepasPantau(); lepasPantau = null; } if (Net.aktif) { Net.keluar(); Dompet.bangun(); } bersih(); $('#kabur-btn').hidden = true; }
 
   // ---------- obrolan ----------
-  function terima(i) { const s = Game.sapa(i, true); if (!s.teks) return; Ui.kata(1, s.teks, s.emote); if (s.meme) Sfx.meme(s.meme, .85); else Sfx.tik(); }
-  function kirim(i) { $('#chat').hidden = true; const s = Game.sapa(i); Ui.kata(0, s.teks, s.emote); if (s.meme) Sfx.meme(s.meme, .85); if (Game.mode === 'online') Net.sapa(i); else if (Math.random() < .55) setTimeout(() => { if (Game.mode === 'bot') { const e = Math.random() < .5; terima(e ? 100 + Math.floor(Math.random() * Ui.EMOTE.length) : Math.floor(Math.random() * Ui.SAYS.length)); } }, 1100); }
+  function terima(i) { const s = Game.sapa(i, true); if (!s.teks) return; Ui.kata(1, s.teks, s.emote); Sfx.tik(); }
+  function kirim(i) { $('#chat').hidden = true; const s = Game.sapa(i); Ui.kata(0, s.teks, s.emote); if (Game.mode === 'online') Net.sapa(i); else if (Math.random() < .55) setTimeout(() => { if (Game.mode === 'bot') { const e = Math.random() < .5; terima(e ? 100 + Math.floor(Math.random() * Ui.EMOTE.length) : Math.floor(Math.random() * Ui.SAYS.length)); } }, 1100); }
 
   // ---------- jeda, hasil ----------
   const jeda = v => { $('#jeda').hidden = !v; Game.jeda = v; $('#jeda-suara').textContent = Sfx.on ? 'Matikan suara' : 'Nyalakan suara'; };

@@ -1,14 +1,9 @@
-// Pemutar suara. File-nya ada di audio/ dan dibuat oleh tools/buat-suara.js, kecuali frog.mp3 (meme dari pemilik game).
+// Pemutar suara. File-nya ada di audio/ dan dibuat oleh tools/buat-suara.js, kecuali frog.mp3 (dari pemilik game).
 const Sfx = (() => {
   const VER = '?v=1', FILES = ['click', 'move', 'take', 'castle', 'check', 'promo', 'pre', 'frog', 'whoosh', 'thud', 'boing', 'say1', 'say2', 'say3', 'say4', 'tick', 'low', 'go', 'yes', 'womp', 'win', 'lose', 'remis', 'meong', 'tampar'];
-  // Suara meme: [nama file, tulisannya di chat]. Urutannya jadi nomor pesan (200 + urutan), jadi tambah di belakang saja. Dibuat oleh ../tools/suara-meme.js
-  const MEMES = [['boom', 'DUUUM'], ['airhorn', 'TETOT TETOT!'], ['bruh', 'Bruh'], ['tss', 'Ba dum tss'], ['jangkrik', 'Krik krik'], ['biola', 'Biola sedih'], ['salah', 'Tet tot, salah!'], ['dundun', 'Dun dun DUN'], ['scratch', 'Ngiiik'], ['ngorok', 'Groook'], ['jago', 'Kukuruyuuk'], ['wilhelm', 'AAARGH!'], ['kentut', 'Brooot'], ['braam', 'BRAAAM']];
-  // Kalimat chat cepat yang punya suara sendiri
-  const GAGS = { 'Sa tampung ko, {b}': 'boom', 'Ko semua sa tampung': 'boom', 'Sa tampung demii': 'airhorn', 'Loco': 'scratch', 'Hoki kok bangga': 'tss', 'Gua kasih paham': 'braam', 'Bawak latak': 'dundun', 'Surend dek': 'biola', 'Apa coba': 'bruh', 'Ambatukamm': 'wilhelm' };
-  FILES.push(...MEMES.map(m => m[0]));
   const LOOP = { mus_warkop: 256 * 15 / 88 }; // panjang satu putaran (detik); file punya 0,25 detik tambahan di tiap ujung
   const vol = { mus: .5, sfx: .9 }, ready = {}, wait = {};
-  let ac = null, master, sfx, mus, duck, muted = false, hidden = false, loop = null, want = '', dec = null, laugh = null, joke = null, calm = 1;
+  let ac = null, master, sfx, mus, duck, muted = false, hidden = false, loop = null, want = '', dec = null, laugh = null, calm = 1;
   const rnd = (a, b) => a + Math.random() * (b - a), one = (...a) => a[Math.floor(Math.random() * a.length)], nap = ms => new Promise(r => setTimeout(r, ms));
   // Koneksi jelek: coba lagi sampai 4 kali. Game yang dibuka langsung sebagai file memakai <audio> ('tag')
   async function fetchBuf(n) {
@@ -45,14 +40,11 @@ const Sfx = (() => {
   }
   function dip(v = .4, hold = .3) { if (ac) { to(duck.gain, calm * v, .012); to(duck.gain, calm, .35, hold); } }
   // Semua suara ketawa dan nangis memakai kodok. Hanya satu yang bunyi pada satu waktu
-  function frog(v = .8) { hushJoke(); if (laugh) laugh.stop(.1); laugh = play('frog', { v }); dip(.35, 3.6); }
-  // Suara meme: hanya satu yang bunyi pada satu waktu, yang baru menghentikan yang lama. at = jeda detik
-  function meme(n, v = .85, at = 0) { hushJoke(); if (!n) return; joke = play(n, { v, at }); if (joke) dip(.4, at + 1.2); }
-  function hushJoke(f = .06) { if (joke) joke.stop(f); joke = null; }
+  function frog(v = .8) { if (laugh) laugh.stop(.1); laugh = play('frog', { v }); dip(.35, 3.6); }
   for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, unlock, { passive: true });
   document.addEventListener('visibilitychange', () => { hidden = document.hidden; levels(.1); });
   return {
-    unlock, frog, MEMES, GAGS, meme, hush() { if (laugh) laugh.stop(.3); laugh = null; },
+    unlock, frog, hush() { if (laugh) laugh.stop(.3); laugh = null; },
     async preload() { for (let i = 0; i < FILES.length; i += 6) await Promise.all(FILES.slice(i, i + 6).map(load)); },
     music(n) { want = n; swap(); }, scene(v) { calm = v; if (ac) to(duck.gain, v, .4); levels(); }, // musik lebih pelan saat berpikir
     volumes(m, s, off) { vol.mus = m; vol.sfx = s; muted = off; levels(); },

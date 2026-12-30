@@ -57,7 +57,7 @@ function play() {
 }
 function openTurn() {
   const s = M.who = turnOf(M.i); M.open = true; M.from = M.t; nagged = false; if (M.bots[s]) M.bots[s].plan = null; if (!show()) return; mark(s); if (s === 0) { Sfx.ting(); if (navigator.vibrate && touched()) navigator.vibrate(25); }
-  if (M.i === Rules.HOT) { Sfx.fire(); Sfx.meme('braam', .7, .2); Taunt.toast(pickOf(Taunt.TXT.api), false, 3); drawScore(); $('#info').classList.add('hot'); } else if (Rules.fog(M.E, M.i) && !Rules.fog(M.E, M.i - 1)) tease('kabut', 0, 1); else if (Rules.hen(M.E, M.i) && !Rules.hen(M.E, M.i - 1)) tease('nyasar', 0, M.i);
+  if (M.i === Rules.HOT) { Sfx.fire(); Taunt.toast(pickOf(Taunt.TXT.api), false, 3); drawScore(); $('#info').classList.add('hot'); } else if (Rules.fog(M.E, M.i) && !Rules.fog(M.E, M.i - 1)) tease('kabut', 0, 1); else if (Rules.hen(M.E, M.i) && !Rules.hen(M.E, M.i - 1)) tease('nyasar', 0, M.i);
 }
 const touched = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
 // Panah dilepas. Kena apa, lukanya, dan sisa HP dihitung di sini satu kali, lalu dipakai kedua layar. p = 0 berarti waktunya habis
@@ -77,7 +77,7 @@ function next(ms) { M.open = false; M.who = -1; M.i++; M.from = M.t + ms; if (sh
 function resolve(r) { M.fly = null; r.end = r.h; next(r.rec.z ? 3500 : 2300); r.rec.z ? wound(r) : missed(r); }
 function wound(r) {
   const s = r.s, v = 1 - s, h = r.h, z = h.z, { d, hp } = r.rec, x = M.body[v].to, head = z === Rules.HEAD; M.hp[v] = hp; M.st[s].kena++; if (head) M.st[s].kepala++; streak[s] = 0;
-  View.hit(v, z, { x: -h.x, y: h.y, b: { x } }, Math.atan2(h.vy, -h.vx), d, r); Sfx.hit(head); if (head) Sfx.meme('boom'); drawHp(v); const n = Rules.knock(M.E, r.i, x, z, r.rec.p); if (hp > 0) { M.body[v] = { x, to: n.to, t: M.t, z, bump: n.bump }; Sfx.yelp(); Sfx.boing(1); if (n.bump) after(Rules.FLIP / 2, () => { Sfx.wall(); View.shake = .16; }); }
+  View.hit(v, z, { x: -h.x, y: h.y, b: { x } }, Math.atan2(h.vy, -h.vx), d, r); Sfx.hit(head); drawHp(v); const n = Rules.knock(M.E, r.i, x, z, r.rec.p); if (hp > 0) { M.body[v] = { x, to: n.to, t: M.t, z, bump: n.bump }; Sfx.yelp(); Sfx.boing(1); if (n.bump) after(Rules.FLIP / 2, () => { Sfx.wall(); View.shake = .16; }); }
   if (show()) { if (v === 0 && navigator.vibrate && touched()) navigator.vibrate(head ? 90 : 45); const odd = Rules.hash(M.seed, M.k * 7 + r.i); if (hp > 0) tease(hp <= 22 && odd % 2 ? 'sekarat' : n.bump && odd % 3 ? 'pagar' : Rules.PART[z], s, r.i); if (M.mode === 'bot' && hp > 0 && Math.random() < .3) after(900, () => say(1, pickOf(s ? BOT_SAYS.glad : BOT_SAYS.sad))); }
   if (hp <= 0) die(v, z);
 }
@@ -121,14 +121,14 @@ addEventListener('keydown', e => {
 // Komentar di atas. Kedua layar memilih kalimat yang sama, namanya diambil dari akun. s = yang memanah
 // Kena panah = panggung besar; meleset = komentar kecil; yang muncul saat orang sedang membidik = tulisan di atas saja
 function tease(kind, s, i, more) {
-  const gag = Taunt.gag(kind, M.seed, M.k * 97 + i), text = Taunt.line(kind, M.seed, M.k * 131 + canon(s) * 61 + i * 7, { a: M.names[s], b: M.names[1 - s], ...more }), miss = ['ayam', 'meleset', 'jauh', 'nyaris', 'tembok', 'tutorial', 'waktu'].includes(kind); if (gag) Sfx.meme(gag, .8, .25);
+  const text = Taunt.line(kind, M.seed, M.k * 131 + canon(s) * 61 + i * 7, { a: M.names[s], b: M.names[1 - s], ...more }), miss = ['ayam', 'meleset', 'jauh', 'nyaris', 'tembok', 'tutorial', 'waktu'].includes(kind);
   if (['diam', 'nyasar', 'kabut'].includes(kind)) Taunt.toast(text, s === 0, 2.6); else Ejek.show(text, miss ? { light: true, at: 'atas', face: smug(1 - s), sec: 1.9, delay: 120 } : { who: M.names[s] + ':', face: smug(s), bad: s === 1, sec: 2.6, delay: 700 });
 }
 const smug = i => Icons.face(M.looks[i].look, 'sombong', false, 0);
 
 // ---------- tumbang, ronde selesai, pertandingan selesai ----------
 function die(v, z) {
-  if (M.dead[v] != null) return; M.dead[v] = M.t; if (M.phase === 'play' || M.phase === 'count') M.phase = 'dead'; M.aim[v] = null; if (v === 0) dropDraw(); View.die(v, z, 1, M); if (show()) { $('#tip').hidden = true; mark(-1); if (Rules.hash(M.seed, M.k + 500) % 2) { Sfx.scream(); after(500, () => Sfx.frog()); } else Sfx.meme('wilhelm', 1); } // meme kodok, separuh kesempatan
+  if (M.dead[v] != null) return; M.dead[v] = M.t; if (M.phase === 'play' || M.phase === 'count') M.phase = 'dead'; M.aim[v] = null; if (v === 0) dropDraw(); View.die(v, z, 1, M); if (show()) { $('#tip').hidden = true; mark(-1); Sfx.scream(); if (Rules.hash(M.seed, M.k + 500) % 2) after(500, () => Sfx.frog()); } // meme kodok, separuh kesempatan
 }
 function settle() { // yang memanah terakhir pasti yang menang
   const w = M.dead[0] == null ? 0 : 1, wait = M.t - M.dead[1 - w]; if (wait < 350) return; if (M.mode !== 'net') { ended(w); return; } if (!Net.isHost && wait < 2200 || M.t - asked < 2500) return; asked = M.t; Net.win(w, M.sc[w] + 1, M.sc[w] + 1 >= M.win, M.i - 1);
@@ -144,7 +144,7 @@ function ended(w) {
 function setDance(k) { if (M.phase !== 'after' || !(M.w === 0 || M.w === 1) || !(k >= 0 && k < 6)) return; M.dance = k; View.dance(M.w, k); Sfx.cele(k); $$('#cele button').forEach((b, i) => b.setAttribute('aria-pressed', i === k)); }
 function finish(end) {
   if (!M.on || M.over) return; if (end.why === 'hp' && M.phase !== 'after') { after(150, () => finish(end)); return; } M.over = end; dropDraw(); M.got = Card.count(end.w); if (typeof Sosial !== 'undefined') Sosial.hasil({ menang: end.w ? 0 : 1, lawan: M.mode, dari: Bot.LEVELS, level, uid: M.foeId }); if (end.why === 'hp') { after(6500, showOver); after(900, () => { end.w ? Sfx.lose() : Sfx.win(); if (!end.w) Sfx.cheer(); }); return; }
-  M.phase = 'after'; M.w = end.w; M.todo = []; $('#lag').hidden = true; const l = 1 - end.w; if (M.dead[l] == null) { M.dead[l] = M.t; View.die(l, 1, 1, M); } after(300, () => View.setFate(l, 2)); after(900, () => setDance(5)); after(150, () => Sfx.meme('jago')); Ejek.show(M.insult = Taunt.line('kabur', M.seed, 3, { a: M.names[end.w], b: M.names[l] }), { sec: 3.4, bad: end.w === 1, face: smug(end.w), who: `${M.names[l]} kabur` }); end.w ? Sfx.lose() : Sfx.win(); after(4200, showOver);
+  M.phase = 'after'; M.w = end.w; M.todo = []; $('#lag').hidden = true; const l = 1 - end.w; if (M.dead[l] == null) { M.dead[l] = M.t; View.die(l, 1, 1, M); } after(300, () => View.setFate(l, 2)); after(900, () => setDance(5)); Ejek.show(M.insult = Taunt.line('kabur', M.seed, 3, { a: M.names[end.w], b: M.names[l] }), { sec: 3.4, bad: end.w === 1, face: smug(end.w), who: `${M.names[l]} kabur` }); end.w ? Sfx.lose() : Sfx.win(); after(4200, showOver);
 }
 let theyLeft = false, iAsk = false, dodge = false;
 function showOver() {
@@ -182,16 +182,14 @@ function loop(now) {
 // ---------- ejekan antar pemain ----------
 let sayAt = -9e9;
 function say(i, k) {
-  if (!M.on || !show()) return; const e = k >= 100 && EMOS[k - 100], mm = Sfx.MEMES[k - 200], t = mm ? mm[1] : e ? e[0] : SAYS[k] && Taunt.fill(SAYS[k], { a: M.names[i], b: M.names[1 - i] }); if (!t) return; Taunt.bubble(i, t, { emo: !!e, sec: 2.6 }); if (e && e[1] >= 0 && !M.aim[i]) View.gesture(i, e[1]);
-  if (mm) Sfx.meme(mm[0]); else if (Sfx.GAGS[SAYS[k]]) Sfx.meme(Sfx.GAGS[SAYS[k]]); else if (k === 100 || k === 103) Sfx.frog(.7); /* 😂 dan 😭 */ else k === 101 ? Sfx.fart() : k === 107 ? Sfx.ting() : e ? Sfx.boing(1) : Sfx.say(skinById(M.looks[i].look).voice);
+  if (!M.on || !show()) return; const e = k >= 100 && EMOS[k - 100], t = e ? e[0] : SAYS[k] && Taunt.fill(SAYS[k], { a: M.names[i], b: M.names[1 - i] }); if (!t) return; Taunt.bubble(i, t, { emo: !!e, sec: 2.6 }); if (e && e[1] >= 0 && !M.aim[i]) View.gesture(i, e[1]);
+  if (k === 100 || k === 103) Sfx.frog(.7); /* 😂 dan 😭 */ else k === 107 ? Sfx.ting() : e ? Sfx.boing(1) : Sfx.say(skinById(M.looks[i].look).voice);
 }
 function talk(k) { closeTalk(); const now = performance.now(); if (now < sayAt || !M.on) return; sayAt = now + (k >= 200 ? 2200 : 900); say(0, k); if (M.mode === 'net') Net.say(k); else if (Math.random() < .4) after(1400, () => say(1, Math.random() < .5 ? 100 + Math.floor(Math.random() * EMOS.length) : pickOf(BOT_SAYS.idle))); }
 function closeTalk() { $('#talkbox').hidden = true; $('#talk').setAttribute('aria-expanded', 'false'); }
 EMOS.forEach(([s], i) => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => talk(100 + i); $('#emos').append(b); });
 // Kalimat baru tampil paling atas, tapi nomornya tetap (nomor itu yang dikirim ke lawan)
 [...SAYS.keys()].sort((a, b) => (b >= 12) - (a >= 12) || a - b).forEach(i => { const b = document.createElement('button'); b.dataset.k = i; b.onclick = () => talk(i); $('#says').append(b); });
-Sfx.MEMES.forEach(([, s], i) => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => talk(200 + i); $('#snds').append(b); });
-$$('#tabs button').forEach((b, i, all) => { b.onclick = () => { all.forEach(x => x.setAttribute('aria-pressed', x === b)); $('#says').hidden = !!i; $('#snds').hidden = !i; }; });
 function openTalk(o) { if (o) $$('#says button').forEach(b => setText(b, Taunt.fill(SAYS[b.dataset.k], { a: M.names[0], b: M.names[1] }))); $('#talkbox').hidden = !o; $('#talk').setAttribute('aria-expanded', o); }
 $('#talk').onclick = () => openTalk($('#talkbox').hidden);
 CELES.forEach((s, k) => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => { if (M.w !== 0 || k === M.dance) return; setDance(k); if (M.mode === 'net') Net.say(200 + k); }; $('#cele').append(b); });

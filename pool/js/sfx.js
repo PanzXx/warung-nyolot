@@ -1,19 +1,15 @@
-// Suara game bilyar. Meme dan tawa memakai rekaman di audio/ (sama seperti game lain, tawa selalu frog.mp3).
+// Suara game bilyar. Tawa selalu frog.mp3, sama seperti game lain.
 // Bunyi bola (tok, pantulan rel, lubang) dibuat sendiri dengan sintesis, jadi ringan dan tidak perlu file tambahan.
 const Sfx = (() => {
-  const VER = '?v=1', FILES = ['frog', 'boom', 'airhorn', 'bruh', 'tss', 'jangkrik', 'biola', 'salah', 'dundun', 'scratch', 'ngorok', 'jago', 'wilhelm', 'kentut', 'braam', 'win', 'lose', 'cheer', 'ooh', 'yes', 'pop', 'ting', 'womp'];
-  // Suara meme: [nama file, tulisannya di chat]. Urutannya jadi nomor pesan (200 + urutan), jadi tambah di belakang saja.
-  const MEMES = [['boom', 'DUUUM'], ['airhorn', 'TETOT TETOT!'], ['bruh', 'Bruh'], ['tss', 'Ba dum tss'], ['jangkrik', 'Krik krik'], ['biola', 'Biola sedih'], ['salah', 'Tet tot, salah!'], ['dundun', 'Dun dun DUN'], ['scratch', 'Ngiiik'], ['ngorok', 'Groook'], ['jago', 'Kukuruyuuk'], ['wilhelm', 'AAARGH!'], ['kentut', 'Brooot'], ['braam', 'BRAAAM']];
-  // Kalimat chat cepat yang punya suara sendiri
-  const GAGS = { 'Sa tampung ko, {b}': 'boom', 'Ko semua sa tampung': 'boom', 'Sa tampung demii': 'airhorn', 'Loco': 'scratch', 'Hoki kok bangga': 'tss', 'Gua kasih paham': 'braam', 'Bawak latak': 'dundun', 'Surend dek': 'biola', 'Apa coba': 'bruh', 'Ambatukamm': 'wilhelm' };
-  let ac = null, master = null, noise = null, joke = null, nyala = true;
+  const VER = '?v=1', FILES = ['frog', 'win', 'lose', 'cheer', 'ooh', 'yes', 'pop', 'ting', 'womp'];
+  let ac = null, master = null, noise = null, nyala = true;
   const buf = {}, tunggu = {};
   function unlock() {
     try {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
         noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        for (const n of FILES.concat(MEMES.map(m => m[0]))) load(n);
+        for (const n of FILES) load(n);
       }
       if (ac.state !== 'running') ac.resume();
     } catch { /* tanpa suara */ }
@@ -27,10 +23,8 @@ const Sfx = (() => {
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = v; s.connect(g); g.connect(master); s.start(ac.currentTime + at);
     return { stop(f = .1) { try { g.gain.setTargetAtTime(0, ac.currentTime, f / 3); s.stop(ac.currentTime + f * 2); } catch { /* sudah selesai */ } } };
   }
-  // Satu meme pada satu waktu. Tidak menimpa tawa kodok.
-  function meme(n, v = .85, at = 0) { if (joke) joke.stop(.06); joke = null; if (!n) return; joke = play(n, { v, at }); }
   function frog(v = .8) { play('frog', { v }); }
-  function nyalaSuara(on) { nyala = !!on; if (!on && joke) joke.stop(.05); }
+  function nyalaSuara(on) { nyala = !!on;  }
   // Bunyi sintesis
   function bunyi(f0, f1, dur, tipe, vol, at = 0) {
     if (!ac || !nyala) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
@@ -53,7 +47,7 @@ const Sfx = (() => {
   // Nada berurutan (kemenangan, ultima, dentingan)
   function nada(list, jeda = .09, tipe = 'triangle', vol = .22) { list.forEach((f, i) => bunyi(f, f, .22, tipe, vol, i * jeda)); }
   return {
-    unlock, meme, frog, MEMES, GAGS, FILES, nyala: nyalaSuara, get on() { return nyala; },
+    unlock, frog, womp() { play('womp', { v: .8 }); }, FILES, nyala: nyalaSuara, get on() { return nyala; },
     klik, pantul, masuk, stik, pecah, tik, koin, meong, nada, bunyi,
     menang: () => nada([523, 659, 784, 1046], .11), kalah: () => { nada([392, 330, 262], .2, 'sine', .25); frog(.7); },
     ultima: () => nada([880, 1175, 1568], .07, 'sine', .18)

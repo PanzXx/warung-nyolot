@@ -100,7 +100,7 @@ function finish(end) {
   const won = end.w === 0, k = { mate: 'mate', time: end.w == null ? 'draw' : 'time', resign: 'resign' }[end.why] || (end.w == null ? 'draw' : 'resign'), quick = end.why === 'lost';
   if (!quick) {
     M.insult = Taunt.pick(k, M.seed, M.uci.length, end.w == null ? '' : nameOf(1 - end.w)); Taunt.banner(M.insult, { sec: 3.4, bad: end.w === 1, face: end.w == null ? '' : smug(end.w), small: end.w == null ? '' : nameOf(end.w) + ':' });
-    if (end.w != null) { const c = end.w ? M.me : foe(M.me), king = M.ch.findPiece({ type: 'k', color: c })[0]; setTimeout(() => { if (M.over === end && king) { Board.topple(king); Sfx.thud(.5); } }, 350); if (end.why === 'mate') { Taunt.shake(true); Sfx.frog(1); } else Sfx.meme(end.why === 'time' ? 'salah' : 'jago', .85, .2); } else Sfx.meme('jangkrik', .85, .3);
+    if (end.w != null) { const c = end.w ? M.me : foe(M.me), king = M.ch.findPiece({ type: 'k', color: c })[0]; setTimeout(() => { if (M.over === end && king) { Board.topple(king); Sfx.thud(.5); } }, 350); if (end.why === 'mate') { Taunt.shake(true); Sfx.frog(1); } }
   }
   Sfx.scene(.25); Card.count(end.w); if (!quick && typeof Sosial !== 'undefined') Sosial.hasil({ menang: end.w == null ? -1 : end.w ? 0 : 1, lawan: M.mode, dari: Engine.LEVELS, level, uid: opp.uid }); clearTimeout(ending); ending = setTimeout(() => { if (M.over !== end) return; end.w == null ? Sfx.remis() : won ? Sfx.win() : Sfx.lose(); showOver(); }, quick ? 0 : 4100);
 }
@@ -216,21 +216,19 @@ function tick() {
     // Lawan online yang menentukan jamnya sendiri; klaim hanya kalau ia diam jauh melewati batas
     if (i === 1 && v <= (net ? -4000 : 0) && q < 6) { toOpp({ t: 'claim' }); finish({ w: canMate(M.me) ? 0 : null, why: 'time' }); return; }
   }
-  const lim = M.min === 1 ? 12 : M.min && M.min <= 3 ? 20 : 35; if (wait > lim && M.uci.length > 1 && slowPly !== M.uci.length) { slowPly = M.uci.length; Taunt.bubble(1 - i, Taunt.pick('slow', M.seed, M.uci.length), { sec: 3 }); Sfx.meme('ngorok'); }
+  const lim = M.min === 1 ? 12 : M.min && M.min <= 3 ? 20 : 35; if (wait > lim && M.uci.length > 1 && slowPly !== M.uci.length) { slowPly = M.uci.length; Taunt.bubble(1 - i, Taunt.pick('slow', M.seed, M.uci.length), { sec: 3 }); }
 }
 setInterval(tick, 100);
 
 // ---------- emote, remis, menyerah ----------
-const words = (k, b) => k >= 200 ? (Sfx.MEMES[k - 200] || [])[1] : k >= 100 ? EMOS[k - 100] : SAYS[k] && Taunt.fill(SAYS[k], b);
+const words = (k, b) => k >= 100 ? EMOS[k - 100] : SAYS[k] && Taunt.fill(SAYS[k], b);
 function say(i, k) { const t = words(k, nameOf(1 - i)); if (!t) return; Taunt.bubble(i, t, { emo: k >= 100 && k < 200, sec: 2.6 }); chirp(k, i); }
-function chirp(k, foe) { const mm = Sfx.MEMES[k - 200], g = mm ? mm[0] : Sfx.GAGS[SAYS[k]]; if (g) Sfx.meme(g); else if (k === 100 || k === 103) Sfx.frog(.7); /* 😂 dan 😭 */ else k === 107 ? Sfx.boing() : Sfx.say(foe ? .9 : 1.06); }
+function chirp(k, foe) { if (k === 100 || k === 103) Sfx.frog(.7); /* 😂 dan 😭 */ else k === 107 ? Sfx.boing() : Sfx.say(foe ? .9 : 1.06); }
 function closeTalk() { $('#talkbox').hidden = true; $('#talk').setAttribute('aria-expanded', 'false'); }
 function talk(k) { closeTalk(); if (Date.now() < sayCd) return; sayCd = Date.now() + (k >= 200 ? 2200 : 1000); if (Many.on) { Many.talk(k); return; } say(0, k); toOpp({ t: 'say', k }); if (M.mode === 'bot' && Math.random() < .4) setTimeout(() => { if (M.on) say(1, Math.random() < .5 ? 100 + Math.floor(Math.random() * EMOS.length) : pickOf(BOT_SAYS.idle)); }, 1500); }
 EMOS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => talk(100 + i); $('#emos').append(b); });
 // Kalimat baru tampil paling atas, tapi nomornya tetap (nomor itu yang dikirim ke lawan)
 [...SAYS.keys()].sort((a, b) => (b >= 10) - (a >= 10) || a - b).forEach(i => { const b = document.createElement('button'); b.dataset.k = i; b.onclick = () => talk(i); $('#says').append(b); });
-Sfx.MEMES.forEach(([, s], i) => { const b = document.createElement('button'); b.textContent = s; b.onclick = () => talk(200 + i); $('#snds').append(b); });
-$$('#tabs button').forEach((b, i, all) => { b.onclick = () => { all.forEach(x => x.setAttribute('aria-pressed', x === b)); $('#says').hidden = !!i; $('#snds').hidden = !i; }; });
 function openTalk(o) { if (o) $$('#says button').forEach(b => setText(b, Many.on ? Many.words(+b.dataset.k) : words(+b.dataset.k, nameOf(1)))); $('#talkbox').hidden = !o; $('#talk').setAttribute('aria-expanded', o); }
 $('#talk').onclick = () => openTalk($('#talkbox').hidden);
 $('#prebar button').onclick = cancelPre;
