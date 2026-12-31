@@ -1,7 +1,7 @@
 // Badan petarung di layar: memuat jala (aset/t-*.bin), bahan gaya anime (bayangan bertahap, garis tinta, cahaya tepi), bayangan di lantai, dan pita yang berkibar.
 // Jalanya dari tools/pahat.js. Kalau dipahat ulang, naikkan VB.
 const Badan = (() => {
-  const VB = 1, NB = Tulang.NB, muatan = {}, { max, min, hypot, sin, cos, abs } = Math; let T = null, bahanBadan, bahanGaris, bahanBayang, bahanPita, bahanPitaBayang, bahanNyala;
+  const VB = 2, NB = Tulang.NB, muatan = {}, { max, min, hypot, sin, cos, abs } = Math; let T = null, bahanBadan, bahanGaris, bahanBayang, bahanPita, bahanPitaBayang, bahanNyala;
   // ---------- memuat ----------
   function muat(h) { return muatan[h] || (muatan[h] = (async () => { for (let k = 0; ; k++) { try { const r = await fetch('aset/t-' + h + '.bin?v=' + VB); if (!r.ok) throw Error(r.status); return bongkar(await r.arrayBuffer()); } catch (e) { if (k > 3) { delete muatan[h]; throw e; } await new Promise(f => setTimeout(f, 500 * 2 ** k)); } } })()); }
   function bongkar(b) {
@@ -88,6 +88,7 @@ float bolong(vec2 p){ return acak(floor(p*.5)); }
     tj: [[3, .05, 1.95, .07, .6, 8, .02, .03, '#f45fa4', 0, .5, .5], [3, -.05, 1.95, .07, .6, 8, .02, .03, '#f45fa4', 0, .5, .5], [0, .05, 1.01, .13, .62, 7, .035, .05, '#f45fa4', 0, .8, .3], [0, -.05, 1.01, .13, .55, 7, .035, .05, '#c23a7c', 0, .8, .3]],
     sb: [[2, .04, 1.5, .13, .75, 8, .045, .05, '#b4e23c', 0, .6, .5]],
     lm: [[24, .2, 1.52, .06, .8, 9, .045, .012, '#8fe9ff', -1, .3, .5], [25, -.2, 1.52, .06, .8, 9, .045, .012, '#8fe9ff', -1, .3, .5], [3, 0, 1.86, .14, .55, 7, .05, .012, '#9be6ff', 5, .4, .6]],
+    kr: [[3, .015, 1.83, .165, .30, 6, .014, .024, '#ef6a4c', 0, .5, .5], [3, -.015, 1.83, .165, .24, 6, .014, .022, '#ef6a4c', 0, .5, .5]],
     gb: [[2, .09, 1.47, .11, .95, 9, .1, .15, '#2f9d5b', 0, .6, .7]],
     gr: [[3, .012, 1.785, .125, .66, 8, .02, .028, '#ffcb3d', 0, .5, .6], [3, -.012, 1.785, .125, .58, 8, .02, .028, '#ffcb3d', 0, .55, .5], [0, .05, 1.01, .14, .6, 7, .04, .05, '#ffcb3d', 0, .8, .3]],
     ng: [[3, 0, 1.75, .14, .95, 10, .085, .03, '#f4f1f2', 3, .7, .4], [3, .07, 1.74, .12, .85, 9, .06, .02, '#ddd6de', 3, .7, .5], [3, -.07, 1.74, .12, .85, 9, .06, .02, '#ddd6de', 3, .7, .5], [2, .14, 1.5, .1, 1.1, 11, .014, .004, '#ffb347', -1, .15, .8], [2, -.14, 1.5, .1, 1.1, 11, .014, .004, '#ffb347', -1, .15, .8]],

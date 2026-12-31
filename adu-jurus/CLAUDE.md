@@ -1,10 +1,12 @@
 # Adu Jurus
 
-Duel 3D satu lawan satu, bidikan otomatis, delapan belas hero: enam belas dari Jurus Pamungkas (`stickman-nyolot/`) dengan jurus yang sama, ditambah Raina (air dan hujan) dan Ossuary (tulang) yang hanya ada di sini. Lawan bot, teman lewat room, atau mabar tanpa internet. Three.js lokal, tanpa build. Semua model, tekstur, dan gerakannya dibuat oleh kode di folder ini; suaranya disalin dari `stickman-nyolot/audio`, suara air dan tulang dari `tools/buat-suara.js`.
+Duel 3D satu lawan satu, bidikan otomatis, sembilan belas hero: enam belas dari Jurus Pamungkas (`stickman-nyolot/`) dengan jurus yang sama, ditambah Raina (air dan hujan), Ossuary (tulang), dan Rocco (badan karet) yang hanya ada di sini. Lawan bot, teman lewat room, atau mabar tanpa internet. Three.js lokal, tanpa build. Semua model, tekstur, dan gerakannya dibuat oleh kode di folder ini; suaranya disalin dari `stickman-nyolot/audio`, suara air dan tulang dari `tools/buat-suara.js`.
 
 Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra untuk jurus (ketuk = biasa, tahan = kuat), Hindar (ditahan = Terjang), Tangkis (sewaktu dipukuli = Ganti Badan, jatah empat), Bangkit saat darah 40 persen, dan dua ulti: tombol Ulti sekali lalu Serang = ulti ringan (50 cakra), dua kali lalu Serang = pamungkas (100 cakra). Pamungkas yang kena selalu membuka adu ketuk mulai dari 50:50; korban yang menang ketuk membatalkannya. Di akhir pertandingan ada fatality tiap hero.
 
 Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang membuatnya lebih gesit dan pecah menahan separuh satu pukulan. Ossuary: Bangkit-nya bukan dari darah tipis tapi dari Dread Meter (`dr` 0 sampai 100, diisi pukulan, balasan, tangkisan); selama bangkit semua jurusnya diganti versi `os_x*` di `js/jurus.js`, termasuk pamungkas `os_xul` dengan adegan sendiri.
+
+Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Geraknya meminjam pose `gb` dan `tj` (blok ROCCO di `js/jurus.js` dan `tools/pose-baru.js`); yang memanjangkan tangan, kaki, leher, dan pinggang serta membesarkan tinjunya adalah `js/karet.js`, murni gambar. Tabel `BESAR` di sana = besar tinju tiap jurus.
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
@@ -12,9 +14,10 @@ Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang mem
 | Angka jurus, hero, pasif, penyeimbang (`TENAGA`) | `js/jurus.js` |
 | Aturan duel: cakra, Ganti Badan, Terjang, tangkis, bangkit, tabrakan pamungkas | `js/laga.js` (`K` = semua angka; satuan sentimeter, 60 langkah per detik) |
 | Tingkat bot | `js/bot.js` (`TINGKAT`) |
-| Bentuk dan warna hero | `tools/pahat.js` + `tools/pahat-hero.js` (Raina, Ossuary, dan wujud bangkitnya `os2` di `tools/pahat-baru.js`), lalu `node tools/pahat.js`; hasilnya `aset/t-*.bin`. Potret menu: `node tools/potret.js` |
+| Bentuk dan warna hero | `tools/pahat.js` + `tools/pahat-hero.js` (Raina, Rocco, Ossuary, dan wujud bangkitnya `os2` di `tools/pahat-baru.js`), lalu `node tools/pahat.js`; hasilnya `aset/t-*.bin`. Potret menu: `node tools/potret.js` |
 | Pose dan gerakan | `js/pose-data.js` (disusun `tools/ambil-pose.js` dari Jurus Pamungkas ditambah `tools/pose-baru.js`; jangan diedit tangan), `js/gerak.js` (peralihan), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
 | Langkah kaki, kuda-kuda waktu memukul, ayunan tangan yang menyusul badan | `js/kaki.js` |
+| Badan karet Rocco | `js/karet.js` |
 | Gaun yang mengikuti fisika (Raina dan jubah lain di `HERO`) | `js/kain.js` |
 | Kain, rambut, badan yang tergambar | `js/sosok.js`, `js/badan.js` (`PITA`); payung dan sabit `js/alat.js` |
 | Air yang mengalir (pipa air dihitung tiap gambar, paling banyak 14 sekaligus) | `js/air.js` |
@@ -53,11 +56,13 @@ Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang mem
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
 - Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
-- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v4-`.
+- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v5-`.
 
 ## Keputusan pemilik
-- Isinya hero Jurus Pamungkas tanpa petinju (Bogem), ditambah Raina dan Ossuary yang dibuat langsung di sini. Raina harus anggun, airnya mengalir, dan cocok buat pemain perempuan. Ossuary harus seram dan penuh adegan sinematik, tanpa mutilasi.
-- Satu lawan satu, bidikan otomatis, efek jurus besar.
+- Isinya hero Jurus Pamungkas tanpa petinju (Bruno), ditambah Raina, Ossuary, dan Rocco yang dibuat langsung di sini. Raina harus anggun, airnya mengalir, dan cocok buat pemain perempuan. Ossuary harus seram dan penuh adegan sinematik, tanpa mutilasi.
+- Nama hero harus nama orang yang keren, bukan kata aneh atau nama kemampuannya. Yang diganti hanya `nama`; `id` dua huruf dan nama berkas tetap. Kalau diganti, samakan di Jurus Pamungkas.
+- Rocco: efeknya sengaja polos, cukup getaran layar dan sedikit debu. Topinya wajib. Magnus (`gb`) botak.
+- Satu lawan satu, bidikan otomatis, efek jurus besar (kecuali Rocco).
 - Badan harus lentur dari pinggang sampai kepala. Efek pukulan mengikuti alatnya: hanya senjata tajam yang meninggalkan bekas tebasan, tinju dan tendangan tidak.
 - Kamera agak jauh, tempo tidak terburu-buru, banyak gerak lambat di saat penting. Postur seperti orang sungguhan: kaki melangkah, lawan terhuyung, badan tidak terlipat dua.
 - Ultimate harus membawa lawan pindah alam dan menabrak sesuatu, dan harus bisa dibatalkan lewat adu ketuk yang adil. Fatality wajib ada untuk semua hero.

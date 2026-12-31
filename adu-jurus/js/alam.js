@@ -195,6 +195,7 @@ ${khas ? ' c=khas(d);' : ` c=mix(L[0].rgb,L[1].rgb,smoothstep(.0,.34,d.y)); c=mi
     tj: { urut: [[12, 'jam', 0]], tabrak: [], tiap(t) { jamRaksasa(t, 12, 334, [0, 6.4, -12.5], 5.4, t > 196 && t < 300 ? 0 : t >= 300 ? 9 : 1); } },
     sb: { urut: [[14, 'kota', 0], [37, 'salju', 0], [62, 'laut', 0], [87, 'bambu', 0], [214, 'gurun', 0], [232, 'kota', 0], [250, 'bulan', 0], [268, 'inti', 0]], tabrak: [[31, 'gedung', 1], [56, 'es', -1], [81, 'kapal', 1], [226, 'muka', 1], [244, 'gedung', 1], [262, 'batu', 1]] },
     lm: { urut: [[22, 'perut', 2]], tabrak: [], tiap(t) { mulut(t); } },
+    kr: { urut: [[30, 'gurun', 0], [216, 'awan', 0], [285, 'gurun', 0]], tabrak: [] },
     gb: { urut: [[30, 'bulan', 0]], tabrak: [], tiap(t) { if (t > 208) planet(t, [7, 8, -30], 8, [.95, .62, .40], 292, .35, 1); } },
     gr: { urut: [[30, 'lingkaran', 0]], tabrak: [], tiap(t) { cincinBesar(t); raksasa(t, 214, 334, [.26, .12, .20], 297); } },
     ng: { urut: [[20, 'kuil', 0]], tabrak: [], tiap(t) { mataLangit(t); } },

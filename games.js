@@ -1,7 +1,7 @@
 // Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman. santai = tidak ada menang kalah, jadi tidak tampil di rekor Profil.
 // save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas.
 const GAMES = [
-  { dir: 'adu-jurus', save: 'adu-jurus', name: 'Adu Jurus', jenis: 'Duel 3D', line: 'Delapan belas hero, satu lawan satu di arena 3D. Baru: Raina si penari hujan dan Ossuary sang hakim tulang. Rangkai kombo, berganti badan, lalu adu jurus pamungkasmu.', info: 'Bot dan online', online: true },
+  { dir: 'adu-jurus', save: 'adu-jurus', name: 'Adu Jurus', jenis: 'Duel 3D', line: 'Sembilan belas hero, satu lawan satu di arena 3D. Baru: Rocco, petarung bertopi yang badannya melar. Rangkai kombo, berganti badan, lalu adu jurus pamungkasmu.', info: 'Bot dan online', online: true },
   { dir: 'wildernest', save: 'wildernest', name: 'Wildernest', jenis: 'Jelajah 3D', line: 'Jelajahi hutan sebagai roh kecil, berubah menjadi Phoenix, lalu terbang melintasi danau, gunung, dan pulau melayang. Sendiri atau berempat.', info: 'Sendiri dan online', online: true, santai: true },
   { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Tujuh belas hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Bot dan online', online: true },
   { dir: 'sergap', save: 'sergap', name: 'Sergap', jenis: 'FPS arena', line: 'Bidik, tembakkan kabel, melesat ke atap, lalu keluarkan jurus tokohmu. Yang pertama mencapai target menang.', info: 'Bot dan online', online: true },
