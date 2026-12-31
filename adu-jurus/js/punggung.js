@@ -47,10 +47,11 @@ const Punggung = (() => {
     } else if (st === ST.TERBANG || st === ST.KO || st === ST.KUNCI) { const nk = jepit(V.vy * .07, -1, 1); tambah(nk > 0 ? -23 * nk : 19 * -nk, .16 * sin(u * .11 + P.acak), .16 * sin(u * .083)); mau[21] += -16 * nk; lemas = .55;
     } else if (st === ST.ISI) { const g = sin(u * 1.9) * 1.1; tambah(-8 + g, 0, 0); mau[21] -= 8; } else if (st === ST.UDARA) tambah(jepit(-V.vy * .9, -13, 15), 0, 0);
     tambah(-V.j * 1.25 - V.s * .55, 0, 0);
-    // pegas berantai
+    // batas lipatan orang sungguhan: selama kaki masih di lantai, dada tidak pernah terlipat sampai menyentuh lutut dan tidak melengkung ke belakang seperti jembatan
+    const kn = st === ST.KENA || st === ST.GOYAH, tegak = V.y < 6 && !V.paksa && (kn || st === ST.JURUS && !un || st === ST.TAHAN), LM = i => kn ? [16 + i * 7, 9 + i * 4.6] : [22 + i * 8.6, 8 + i * 5], lunak = (x, i) => { const [a, b] = LM(i); return x > a ? a + (x - a) * .22 : x < -b ? -b + (x + b) * .22 : x; }; if (tegak) for (let i = 0; i < NR; i++) mau[i * 3] = lunak(mau[i * 3], i);
     const q = P.q, k = P.k; if (P.baru) { q.set(mau); k.fill(0); P.baru = false; return q; } const n = max(1, ceil(c * 120)), h = min(.034, c) / n, z = lemas ? .40 : .60; for (let s = 0; s < n; s++) for (let i = 0; i < NR; i++) { const w = W0[i] * (1 - lemas * .52); for (let e = 0; e < 3; e++) { const o = i * 3 + e; k[o] += ((mau[o] - q[o]) * w * w - k[o] * 2 * z * w) * h; q[o] += k[o] * h; } }
     // batas ruas: punggung manusia, bukan karet
-    for (let i = 0; i < NR; i++) { const o = i * 3, d = i > 5 ? 74 : 46 + i * 5; if (abs(q[o] - mau[o]) > d) { q[o] = mau[o] + d * Math.sign(q[o] - mau[o]); k[o] *= .3; } q[o + 1] = jepit(q[o + 1], -.75, .75); } return q;
+    for (let i = 0; i < NR; i++) { const o = i * 3, d = i > 5 ? 74 : 46 + i * 5; if (abs(q[o] - mau[o]) > d) { q[o] = mau[o] + d * Math.sign(q[o] - mau[o]); k[o] *= .3; } if (tegak) { const [a, b] = LM(i); if (q[o] > a + 7) { q[o] = a + 7; k[o] = min(k[o], 0) * .5; } else if (q[o] < -b - 7) { q[o] = -b - 7; k[o] = max(k[o], 0) * .5; } } q[o + 1] = jepit(q[o + 1], -.75, .75); } return q;
   }
   return { RUAS, PANJANG, NR, dasar, hitung, kena, hentak, buat };
 })();

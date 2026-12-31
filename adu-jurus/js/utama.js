@@ -87,9 +87,10 @@ const Main = (() => {
   const suara = () => Sfx.volumes((D.mus / 100) ** 1.5 * 1.7, (D.sfx / 100) ** 1.3, false);
 
   // ---------- gambar ----------
+  const TEMPO = .87; // laju duel: 1 = 60 langkah per detik. Kalau diubah, 19.16 di js/online.js ikut (16.667 / TEMPO)
   let lalu = 0, dingin = 0; function bingkai(t) {
     requestAnimationFrame(bingkai); const ms = lalu ? t - lalu : 16.67; lalu = t; const net = M.jenis === 'net'; if (M.muat && net) Online.kirim(); if (!S || M.muat || M.henti || !net && document.documentElement.classList.contains('tegak')) return; if (!document.hidden && !pamer()) { if (dingin > 0) dingin--; else Mesin.ukurLaju(ms); } else dingin = 60;
-    let dt = min(ms / 16.667, net ? 10 : 5); if (net) dt *= Online.laju(); const u = D.singkat && !net && S.as !== 1 && S.P.find(f => f.un); if (u && D.lihat[W[u.w].id] > 1) dt *= 2.2; // simulasinya sama persis, cuma diputar lebih cepat
+    let dt = min(ms / 16.667, net ? 10 : 5); dt *= TEMPO; if (net) dt *= Online.laju(); const u = D.singkat && !net && S.as !== 1 && S.P.find(f => f.un); if (u && D.lihat[W[u.w].id] > 1) dt *= 2.2; // simulasinya sama persis, cuma diputar lebih cepat
     M.acc += dt; let n = 0; while (M.acc >= 1 && n < (net ? 10 : 6)) { if (!langkah()) { M.acc = .999; break; } M.acc--; n++; } if (net) Online.kirim(); if (M.acc >= 1) M.acc = 0; if (M.muat || !S) return; Panggung.gambar(dt / 60, min(M.acc, .999)); if (!pamer()) Hud.bingkai(dt);
   }
   function gagal(t) { const e = $('#gagal'); e.querySelector('p').textContent = t; e.hidden = false; }

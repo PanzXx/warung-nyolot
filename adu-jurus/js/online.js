@@ -52,7 +52,7 @@ const Online = (() => {
   }
   function kirim(paksa) { if (!G) return; const t = performance.now(); if (!paksa && t - kirimDi < 14) return; kirimDi = t; Net.gerak(G.bungkus(no)); }
   // Dua layar harus berada di langkah yang sama. Yang kedepanan melambat sedikit, yang ketinggalan mengejar sedikit, tidak terasa
-  function laju() { if (!G) return 1; const t = performance.now(), d = G.kini - (G.kiniL + Math.min(12, (t - kiniDi + Net.ping / 2) / 16.667)); unggul += (Math.max(-20, Math.min(20, d)) - unggul) * .06; return 1 - Math.max(-.04, Math.min(.08, unggul * .012)); }
+  function laju() { if (!G) return 1; const t = performance.now(), d = G.kini - (G.kiniL + Math.min(12, (t - kiniDi + Net.ping / 2) / 19.16)); unggul += (Math.max(-20, Math.min(20, d)) - unggul) * .06; return 1 - Math.max(-.04, Math.min(.08, unggul * .012)); }
   // Tiap setengah detik: sinyal lawan dan angka ping
   setInterval(() => {
     const t = performance.now(), dt = Math.min(1, (t - lalu) / 1000); lalu = t; if (teman && !$('#pilih').hidden) segar(); if (!main()) { if (!$('#sinyal').hidden) $('#sinyal').hidden = true; return; } hening += dt; const p = $('#ping'), v = Math.round(Net.ping), e = $('#sinyal'), ilang = hening > 1.5;

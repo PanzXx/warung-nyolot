@@ -14,6 +14,8 @@ Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang mem
 | Tingkat bot | `js/bot.js` (`TINGKAT`) |
 | Bentuk dan warna hero | `tools/pahat.js` + `tools/pahat-hero.js` (Raina, Ossuary, dan wujud bangkitnya `os2` di `tools/pahat-baru.js`), lalu `node tools/pahat.js`; hasilnya `aset/t-*.bin`. Potret menu: `node tools/potret.js` |
 | Pose dan gerakan | `js/pose-data.js` (disusun `tools/ambil-pose.js` dari Jurus Pamungkas ditambah `tools/pose-baru.js`; jangan diedit tangan), `js/gerak.js` (peralihan), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
+| Langkah kaki, kuda-kuda waktu memukul, ayunan tangan yang menyusul badan | `js/kaki.js` |
+| Gaun yang mengikuti fisika (Raina dan jubah lain di `HERO`) | `js/kain.js` |
 | Kain, rambut, badan yang tergambar | `js/sosok.js`, `js/badan.js` (`PITA`); payung dan sabit `js/alat.js` |
 | Air yang mengalir (pipa air dihitung tiap gambar, paling banyak 14 sekaligus) | `js/air.js` |
 | Partikel, tebasan, petir, retakan, batu | `js/efek.js`; benda (pedang raksasa, naga, bidak) di `js/benda.js`; koi, kelopak, tengkorak, dan tulang dipahat `tools/pahat-benda.js` menjadi `js/benda-pahat.js` |
@@ -36,6 +38,8 @@ Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang mem
 
 ## Gampang terlewat
 - `laga.js` harus menghitung sama persis di dua HP: tanpa `Math.random`, `Math.sin`, waktu, atau apa pun dari kamera dan gambar. Yang dikirim lewat jaringan hanya tombol dan arah (16 arah). Kalau `laga.js` atau `jurus.js` berubah, naikkan `PREFIX` di `js/net.js`.
+- `TEMPO` di `js/utama.js` = laju duel (0,87). Kalau diubah, angka 19.16 di `js/online.js` ikut.
+- Gerak lambat dua petarung: `pelan(S, lama, jeda)` di `js/laga.js`; kameranya merapat sendiri lewat `Kamera.K.pelan`.
 - Kamera milik tiap perangkat. Arah tongkat diubah dulu menjadi arah arena oleh `Kamera.sudut` sebelum masuk ke simulasi.
 - `Kamera.K.geser` menggeser pusat pandangan ke kiri karena sisi kanan HP tertutup tombol. `muat()` menjaga kedua petarung tidak terpotong.
 - Semua bahan ditulis ke gambar antara RGB10_A2 sebagai akar warna dikali `kel` (dibungkus otomatis di `js/mesin.js`), lalu `js/pasca.js` yang mengeluarkannya. Mutu 0 menggambar langsung ke layar. Tanda `HEMAT` (mutu 0), `HALUS` (mutu 2), dan `GERAK` di shader memilih bagian yang mahal.
@@ -49,12 +53,13 @@ Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang mem
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
 - Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
-- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v3-`.
+- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v4-`.
 
 ## Keputusan pemilik
 - Isinya hero Jurus Pamungkas tanpa petinju (Bogem), ditambah Raina dan Ossuary yang dibuat langsung di sini. Raina harus anggun, airnya mengalir, dan cocok buat pemain perempuan. Ossuary harus seram dan penuh adegan sinematik, tanpa mutilasi.
 - Satu lawan satu, bidikan otomatis, efek jurus besar.
 - Badan harus lentur dari pinggang sampai kepala. Efek pukulan mengikuti alatnya: hanya senjata tajam yang meninggalkan bekas tebasan, tinju dan tendangan tidak.
+- Kamera agak jauh, tempo tidak terburu-buru, banyak gerak lambat di saat penting. Postur seperti orang sungguhan: kaki melangkah, lawan terhuyung, badan tidak terlipat dua.
 - Ultimate harus membawa lawan pindah alam dan menabrak sesuatu, dan harus bisa dibatalkan lewat adu ketuk yang adil. Fatality wajib ada untuk semua hero.
 
 ## Mengetes

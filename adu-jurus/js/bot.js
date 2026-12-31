@@ -26,7 +26,7 @@ const Bot = (() => {
 
   function pikir(b, S, i) {
     const f = S.P[i], o = S.P[1 - i], L = TINGKAT[b.lv]; b.riw.push([o.x, o.y, o.z, o.st, o.f, o.j]); if (b.riw.length > L.reaksi + 1) b.riw.shift(); if (S.fs !== 1) { b.jad = null; b.sisa = b.tahan = b.isi = 0; return 0; }
-    if (S.as === 1) { if (!b.laju) b.laju = L.ketuk * (.8 + .4 * acak(b)); b.kt += b.laju / 60 * (.7 + .6 * acak(b)); if (b.kt < 1) return 0; b.kt -= 1; return IN.SERANG; } b.laju = b.kt = 0; // adu ketuk: secepat jari orang di tingkat itu
+    if (S.as === 1) { if (!b.laju) b.laju = L.ketuk * (.8 + .4 * acak(b)); b.kt += b.laju / 52 * (.7 + .6 * acak(b)); if (b.kt < 1) return 0; b.kt -= 1; return IN.SERANG; } b.laju = b.kt = 0; // adu ketuk: secepat jari orang di tingkat itu
     const [lx, ly, lz, lst, lf, lj] = b.riw[0]; let dx = lx - f.x, dz = lz - f.z; const jarak = hypot(dx, dz) || 1; dx /= jarak; dz /= jarak; const ke = arah(dx, dz), w = W[f.w]; let n = 0;
     if (b.sisa > 0) { b.sisa--; n |= b.bit; } else if (b.kosong > 0) b.kosong--; const bebas = b.sisa <= 0 && b.kosong <= 0;
     if (b.antre.length && bebas && f.st !== ST.KENA && f.st !== ST.TERBANG && f.st !== ST.GOYAH && f.st !== ST.KUNCI) { tekan(b, b.antre.shift(), 2); return b.bit; }
