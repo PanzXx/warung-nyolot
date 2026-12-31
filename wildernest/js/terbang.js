@@ -17,7 +17,7 @@ const Terbang = (() => {
     dt = min(dt, .05); s.lama += dt; s.lonjak = max(0, s.lonjak - dt); s.kabar.length = 0; const t = min(1, hypot(m.x, m.z)), tuju = m.arah - atan2(m.x, m.z); // kanan layar = -x kalau menghadap +z
     if (s.wujud === 'roh') return roh(s, m, dt, t, tuju); s.tenaga = min(K.tenaga, s.tenaga + dt * (s.mode === 'udara' ? 5 : 26));
     if (s.mode === 'udara') return udara(s, m, dt, t, tuju); if (s.mode === 'lepas') { const u = s.lama; s.laju = lekat(s.laju, 5 + t * 5, 3, dt); if (u > .26) { s.vy = lekat(s.vy, 8.4, 9, dt); s.y += s.vy * dt; s.x += sin(s.yaw) * s.laju * dt * .8; s.z += cos(s.yaw) * s.laju * dt * .8; } if (t > .1) belokKe(s, tuju, 4, dt); if (u > .62) { ganti(s, 'udara'); s.naik = s.vy; } alas(s); return s; }
-    if (s.mode === 'dekat') return dekat(s, dt); if (s.mode === 'hinggap') { s.laju = s.vy = 0; s.pitch = lekat(s.pitch, 0, 8, dt); s.roll = lekat(s.roll, 0, 8, dt); if (m.naik || s.lama > .5 && (m.turun || t > .5)) { if (t > .3) s.yaw = tuju; lepas(s); } return s; }
+    if (s.mode === 'dekat') return dekat(s, dt); if (s.mode === 'hinggap') { s.laju = s.vy = 0; s.pitch = lekat(s.pitch, 0, 8, dt); s.roll = lekat(s.roll, 0, 8, dt); if (m.naik || s.lama > .5 && (m.turun || t > .5)) lepas(s); return s; }
     // di tanah
     s.pitch = lekat(s.pitch, 0, 9, dt); s.roll = lekat(s.roll, 0, 9, dt); s.vy = 0; if (s.mode === 'mendarat') { s.laju = lekat(s.laju, 0, 5, dt); if (s.lama > .55) ganti(s, 'darat'); } else { s.laju = lekat(s.laju, s.lonjak > 0 ? 0 : t * K.jalan, 9, dt); if (t > .1) belokKe(s, tuju, 8, dt); else s.putar = 0; } maju(s, dt); s.y = B.pijak(s.x, s.y + 1, s.z); if (m.naik) lepas(s); else if (s.y < -.25) lepas(s); return s;
   }
