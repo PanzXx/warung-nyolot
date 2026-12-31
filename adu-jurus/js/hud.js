@@ -1,0 +1,60 @@
+// Tampilan di atas arena: darah, cakra, Ganti Badan, kombo, pengumuman, petunjuk, dan balon sahutan. Hanya menulis ke halaman kalau angkanya berubah.
+const Hud = (() => {
+  const $ = s => document.querySelector(s), { ST, W, IN, K } = Laga, { min, max, round, floor, ceil } = Math, jepit = (v, a, b) => v < a ? a : v > b ? b : v, TJ = ['t-j1', 't-j2', 't-j3'];
+  const WARNA = { dp: '#ff4b3a', kt: '#8f73f5', tb: '#1fbf97', kp: '#e2a51b', tj: '#f5549b', sb: '#7cbf1e', lm: '#2f9ff0', gb: '#e39a55', gr: '#ff9416', ng: '#d8232f', kb: '#ff7414', md: '#7d9e33', jr: '#c9713a', sk: '#c8a85a', hk: '#22b862', vp: '#d6648c' }, IKON = new Set(['sk', 'hk', 'vp']), PANGKAT = [[4, 'Lumayan'], [8, 'Gokil'], [13, 'Amboy!'], [18, 'Weladalah!'], [24, 'Gak beres!']];
+  let S = null, aku = 0, nama = ['', ''], sisi = [], balon = [], kombo = [], tombol = {}, lalu = {}, tPesan = 0, adu = null, v3 = null, tunjukT = 0; const tulis = (k, v, f) => { if (lalu[k] !== v) { lalu[k] = v; f(v); } }, ulang = (e, k) => { e.classList.remove(k); void e.offsetWidth; e.classList.add(k); }, urut = id => W.findIndex(w => w.id === id);
+  // Potret hero: satu gambar 4 x 4 (aset/muka.webp), urutannya sama dengan W
+  const muka = (e, w) => { e.style.backgroundPosition = `${w % 4 / 3 * 100}% ${floor(w / 4) / 3 * 100}%`; };
+  function siap() {
+    for (const i of [0, 1]) { const e = $('#s' + i), q = s => e.querySelector(s); sisi[i] = { e, hp: q('.hp'), luka: q('.luka'), cakra: q('.cakra i'), ganti: [...e.querySelectorAll('.ganti i')], ronde: [...e.querySelectorAll('.ronde i')], v: 1, tunda: 0 }; balon[i] = { e: $('#b' + i), sisa: 0 }; const k = $('#k' + i); kombo[i] = { e: k, n: k.querySelector('b'), p: k.querySelector('em'), l: k.querySelector('small'), sisa: 0 }; } for (const b of document.querySelectorAll('#tombol button')) tombol[b.id] = b;
+  }
+  function mulai(s, o) {
+    S = s; aku = o.aku; nama = o.nama; lalu = {}; tutupAdu(); sinema(false); for (const i of [0, 1]) { const q = sisi[i], w = W[s.P[i].w]; q.v = 1; q.tunda = 0; q.e.querySelector('.nama').textContent = nama[i]; q.e.querySelector('.hero').textContent = w.nama; q.e.style.setProperty('--h', WARNA[w.id]); muka(q.e.querySelector('.muka'), s.P[i].w); q.e.classList.toggle('aku', i === aku); balon[i].sisa = 0; balon[i].e.hidden = true; kombo[i].sisa = 0; kombo[i].e.classList.remove('ada'); }
+    const w = W[s.P[aku].w]; TJ.forEach((id, c) => { const b = tombol[id]; b.setAttribute('aria-label', w.namaj[c][0]); b.classList.toggle('jam', !!w.jam); b.querySelector('use').setAttribute('href', '#i-' + (IKON.has(w.id) ? w.id + c : 'j' + (c + 1))); }); $('#tombol').style.setProperty('--h', WARNA[w.id]); $('#pesan').className = $('#namajurus').className = ''; petunjuk();
+  }
+  const getar = n => { if (navigator.vibrate && Kontrol.sentuh && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(n); };
+  function sinema(v) { $('#hud').classList.toggle('sinema', v); $('#tombol').classList.toggle('sinema', v); }
+
+  // ---------- tulisan ----------
+  function pesan(teks, kelas = '', ms = 900) { const p = $('#pesan'); clearTimeout(tPesan); p.className = ''; p.firstElementChild.textContent = teks; void p.offsetWidth; p.className = 'ada ' + kelas; tPesan = setTimeout(() => { p.className = 'pergi ' + kelas; }, ms); }
+  function kecil(i, teks, kelas = '') { const e = $('#c' + i); e.className = 'cap'; e.textContent = teks; void e.offsetWidth; e.className = 'cap ada ' + kelas; }
+  // Petunjuk singkat: menunjuk tombolnya langsung, bukan menyebut namanya
+  function petunjuk(id, teks) { const e = $('#petunjuk'), b = tombol[id]; clearTimeout(tunjukT); for (const n in tombol) tombol[n].classList.remove('tunjuk'); e.hidden = !b; if (!b) return; e.querySelector('use').setAttribute('href', b.querySelector('use').getAttribute('href')); e.querySelector('kbd').textContent = b.querySelector('kbd').textContent; e.querySelector('span').textContent = teks; b.classList.add('tunjuk'); ulang(e, 'ada'); tunjukT = setTimeout(petunjuk, 3800); }
+  function sahut(i, teks, lama) { const b = balon[i]; b.e.textContent = teks; b.e.hidden = false; b.sisa = lama; ulang(b.e, 'ada'); b.l = b.e.offsetWidth / 2; }
+
+  // ---------- adu ketuk: sisi kiri bilah selalu milik petarung yang ada di kiri layar ----------
+  function layarX(i) { const p = Panggung.V[i].T.dada; v3 = v3 || new THREE.Vector3(); return v3.set(p[0], p[1], p[2]).project(Mesin.kamera).x; }
+  function bukaAdu(a) { const kiri = layarX(0) <= layarX(1) ? 0 : 1, q = $('#adu'), w = i => WARNA[W[S.P[i].w].id]; adu = { a, kiri, m: Laga.LIST[W[S.P[a].w].ul].adu }; q.style.setProperty('--ki', w(kiri)); q.style.setProperty('--ka', w(1 - kiri)); q.style.setProperty('--v', .5); q.style.setProperty('--w', 1); $('#t-adu b').textContent = Kontrol.tahan ? 'Tahan!' : 'Ketuk!'; q.className = kiri === aku ? 'aku-kiri' : 'aku-kanan'; q.hidden = $('#t-adu').hidden = false; lalu.aw = lalu.aj = null; Kontrol.adu(true); }
+  function tutupAdu() { if (!adu) return; adu = null; $('#adu').hidden = $('#t-adu').hidden = true; Kontrol.adu(false); }
+
+  // ---------- kejadian ----------
+  const p = (i, j, n, wajib) => Sahut.picu(i, j, S.t, n, wajib);
+  const ON = {
+    mulai() { pesan('GAS!', 'gas', 620); p(Math.random() < .5 ? 0 : 1, 'mulai', .85); }, masuk() { mulai(S, { aku, nama }); pesan(S.mg[0] === S.target - 1 && S.mg[1] === S.target - 1 ? 'RONDE PENENTU' : 'RONDE ' + S.rd, 'ronde', 1000); },
+    kena(e) { const a = e.i, d = e.d, f = S.P[d], k = kombo[a]; if (f.cb > 1 || e.ulti) { k.sisa = 62; k.n.textContent = f.cb; k.l.textContent = floor(f.cl); k.e.classList.add('ada'); ulang(k.e, 'pukul'); let t = ''; for (const [n, s] of PANGKAT) if (f.cb >= n) t = s; if (k.p.textContent !== t) k.p.textContent = t; if (f.cb === 12) p(a, 'kombo', .8); } if (e.balas && !e.ulti) kecil(a, 'Serangan balik'); if (e.br > 0 && !e.ulti) { if (Math.random() < .5) p(d, 'telak', .42); else p(a, 'memukul', .38); } if (d === aku && e.br) getar(e.br > 1 ? 45 : 22); },
+    tangkis(e) { kecil(e.d, 'Tangkis!', 'bagus'); if (Math.random() < .7) p(e.d, 'tangkis', .75); else p(e.i, 'ditangkis', .7); if (e.d === aku) getar(28); }, sakti(e) { kecil(e.d, 'Hindaran sempurna', 'biru'); p(e.d, 'sakti', .8); }, jebol(e) { kecil(e.i, 'Jebol!', 'emas'); if (Math.random() < .5) p(e.d, 'jebol', .9); else p(e.i, 'membobol', .9); }, tahan(e) { p(e.d, 'tahan', .10); },
+    adu(e) { if (e.besar) kecil(e.i, 'Bentrok!', 'emas'); }, ganti(e) { kecil(e.i, 'Ganti Badan', 'biru'); p(e.i, 'ganti', .8); if (e.i === aku) { getar(30); ulang(tombol['t-tahan'], 'pakai'); } }, pindah(e) { p(e.i, 'teleport', .14); }, penuh(e) { if (e.i === aku) kecil(e.i, 'Cakra penuh', 'biru'); },
+    jurus(e) { if (e.i === aku) ulang(tombol[TJ[e.c]], 'pakai'); if (e.kuat) kecil(e.i, W[S.P[e.i].w].namaj[e.c][1], 'h'); }, kosong(e) { if (e.i === aku) ulang(tombol[[...TJ, 't-ulti'][e.c]], 'kosong'); },
+    ulti(e) { const w = W[S.P[e.i].w], q = $('#namajurus'); q.className = ''; q.querySelector('b').textContent = w.ulti; q.querySelector('small').textContent = w.nama; q.style.setProperty('--h', WARNA[w.id]); void q.offsetWidth; q.className = 'ada' + (e.i === aku ? '' : ' kanan'); setTimeout(() => { q.className = q.className.replace('ada', 'pergi'); }, 1500); p(e.i, 'ulti', .5); }, bangkit(e) { kecil(e.i, 'Bangkit!', 'h'); p(e.i, 'bangkit', 1, true); if (e.i === aku) getar(60); },
+    aduUlti(e) { bukaAdu(e.i); }, aduMenang(e) { tutupAdu(); kecil(e.i, 'Tembus!', 'emas'); p(1 - e.i, 'dibatalin', .8); }, ketuk(e) { if (e.i !== aku || !adu) return; const b = $('#t-adu'); if (b.animate) b.animate([{ scale: .84 }, { scale: 1.05, offset: .5 }, { scale: 1 }], { duration: 130, easing: 'ease-out' }); getar(8); },
+    retas(e) { if (e.d === aku) { kecil(e.d, 'Arahmu terbalik!', 'merah'); getar(35); } else kecil(e.i, 'Virus masuk!', 'bagus'); }, wujud(e) { if (W[S.P[e.i].w].wujud) kecil(e.i, 'Ganti wujud', 'h'); },
+    ko(e) { pesan('KO!', 'ko', 1300); for (const b of balon) { b.sisa = 0; b.e.hidden = true; } petunjuk(); const s = S; setTimeout(() => { if (S === s && s.fs >= 2) p(e.i, 'kalah', 1, true); }, 1500); }, habis() { pesan('WAKTU HABIS', 'ronde', 1300); }, ronde(e) { if (e.i >= 0) p(e.i, 'menang', 1, true); else pesan('SERI', 'ronde', 900); }, selesai(e) { p(e.i, 'menang', 1, true); }
+  };
+  const kait = e => { const f = ON[e.t]; if (f && S) f(e); };
+
+  // ---------- tiap gambar ----------
+  function bingkai(dt) {
+    if (!S) return; const film = !!(S.P[0].un || S.P[1].un || S.fk > 6); tulis('film', film, sinema);
+    for (const i of [0, 1]) {
+      const f = S.P[i], q = sisi[i], v = max(0, f.hp / K.HP), kn = f.st === ST.KENA || f.st === ST.TERBANG || f.st === ST.KUNCI || f.st === ST.GOYAH; if (kn) q.tunda = 16; else if (q.tunda > 0) q.tunda -= dt; if (q.v > v && q.tunda <= 0) q.v = max(v, q.v - .012 * dt); if (q.v < v) q.v = v;
+      tulis('h' + i, round(v * 1000), n => { q.hp.style.transform = `scaleX(${n / 1000})`; q.e.classList.toggle('kritis', n <= 250); }); tulis('l' + i, round(q.v * 500), n => { q.luka.style.transform = `scaleX(${n / 500})`; }); tulis('c' + i, round(f.ck), n => { q.cakra.style.transform = `scaleX(${n / 100})`; q.cakra.parentNode.classList.toggle('penuh', n >= 100); }); tulis('g' + i, floor(f.gb / 100), n => q.ganti.forEach((b, k) => b.classList.toggle('isi', k < n))); tulis('m' + i, S.mg[i], n => q.ronde.forEach((b, k) => b.classList.toggle('isi', k < n))); tulis('b' + i, f.wj > 0 ? 2 : Laga.bisaBangkit(f) ? 1 : 0, n => { q.e.classList.toggle('siap-bangkit', n === 1); q.e.classList.toggle('wujud', n === 2); });
+      const k = kombo[i], lw = S.P[1 - i]; if (k.sisa > 0) { if (lw.cb > 0 && (lw.st === ST.KENA || lw.st === ST.TERBANG || lw.st === ST.KUNCI || lw.st === ST.GOYAH)) k.sisa = 62; else k.sisa -= dt; if (k.sisa <= 0) k.e.classList.remove('ada', 'pukul'); }
+      const b = balon[i]; if (b.sisa > 0) { b.sisa -= dt; if (b.sisa <= 0) b.e.hidden = true; else { const h = Panggung.V[i].T.kepala; v3 = v3 || new THREE.Vector3(); v3.set(h[0], h[1] + .34, h[2]).project(Mesin.kamera); const l = (b.l || 50) + 8, x = (v3.x * .5 + .5) * innerWidth, y = (.5 - v3.y * .5) * innerHeight; b.e.style.transform = `translate3d(${jepit(x, l, innerWidth - l).toFixed(1)}px,${jepit(y, 96, innerHeight - 40).toFixed(1)}px,0)`; } }
+    }
+    if (adu && S.as === 1) { const a = S.P[adu.a], v = adu.a === adu.kiri ? S.aw : 1000 - S.aw; tulis('aw', round(v / 4), n => $('#adu').style.setProperty('--v', n / 250)); tulis('aj', round((a.f - adu.m[0]) / (adu.m[1] - adu.m[0]) * 100), n => $('#adu').style.setProperty('--w', 1 - n / 100)); } else if (adu) tutupAdu();
+    const f = S.P[aku], w = W[f.w]; for (let c = 0; c < 3; c++) { const b = tombol[TJ[c]], n = Laga.mampu(f, c, 1) ? 2 : Laga.mampu(f, c, 0) ? 1 : 0; tulis('j' + c, n, n => { b.classList.toggle('bisa', n > 0); b.classList.toggle('kuat', n > 1); }); if (w.jam) tulis('n' + c, f.b[c] * 30 + (f.b[c] >= 3 ? 0 : floor(f.ct[c] / w.jam[c] * 24)), v => { b.dataset.n = floor(v / 30); b.style.setProperty('--isi', f.b[c] >= 3 ? 1 : v % 30 / 24); }); else tulis('n' + c, min(45, round(f.ck)), v => { b.style.setProperty('--isi', v < 20 ? v / 20 : v >= 45 ? 1 : (v - 20) / 25); }); }
+    tulis('ul', round(f.ck), n => { const b = tombol['t-ulti']; b.style.setProperty('--isi', n / 100); b.classList.toggle('kuat', n >= 100); }); tulis('np', floor(f.np / 100), n => { tombol['t-hindar'].dataset.n = n; }); tulis('rv', f.rv > 0, v => $('#tombol').classList.toggle('tukar', v)); tulis('kb', (f.st === ST.KENA || f.st === ST.TERBANG && f.y > 0) && f.gb >= K.HGANTI && !f.lp, v => tombol['t-tahan'].classList.toggle('kabur', v)); tulis('bk', Laga.bisaBangkit(f) && S.fs === 1, v => { tombol['t-bangkit'].hidden = !v; }); tulis('kj', (w.kait || w.gas || w.isi) && f.pa ? 1 : 0, v => tombol['t-serang'].classList.toggle('kuat', !!v));
+    tulis('wk', S.lat ? -1 : ceil(S.wk / 60), n => { $('#waktu b').textContent = n < 0 ? '∞' : n; $('#waktu').classList.toggle('genting', n >= 0 && n <= 10); });
+  }
+  void IN; void urut; return { siap, mulai, pesan, sahut, petunjuk, kait, bingkai, sinema, muka, WARNA };
+})();
