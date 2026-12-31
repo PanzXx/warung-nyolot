@@ -9,7 +9,7 @@ const Punggung = (() => {
   const W0 = [40, 37, 34, 31, 28.5, 26, 23, 20.5]; // laju pegas (radian per detik)
   // Arah dasar dari angka pose saja
   function dasar(v, L, R) {
-    const c = n => v[IX[n]], la = c('la'), lb = c('lb'), kp = c('kp'), pl = c('pl'), tw = c('tw'), dt = c('dt'), lr = 1 - .85 * (L.lurus || 0), bk = jepit((79 - c('py')) * .46, 0, 17), yp = -(.26 * lr + tw * .28), yc = -(.36 * lr + tw * .86), sw = -tw * .1 * (dt + .3), hd = la + lb + kp, yh = L.toleh || 0;
+    const c = n => v[IX[n]], la = c('la'), lb = c('lb'), kp = c('kp'), pl = c('pl'), tw = c('tw'), dt = c('dt'), lr = 1 - (.85 + (L.lari ? .15 * L.lari.k : 0)) * (L.lurus || 0), bk = jepit((79 - c('py')) * .46, 0, 17), yp = -(.26 * lr + tw * .28), yc = -(.36 * lr + tw * .86), sw = -tw * .1 * (dt + .3), hd = la + lb + kp, yh = L.toleh || 0;
     for (let i = 0; i < 6; i++) { R[i * 3] = la * LA[i] + lb * LB[i] + bk * BK[i] - pl * [1, .6, .2, 0, 0, -.3][i]; R[i * 3 + 1] = sw * min(1, .4 + i * .2); R[i * 3 + 2] = yp + (yc - yp) * PU[i]; }
     R[18] = R[15] * .5 + hd * .5; R[19] = sw * .5; R[20] = (R[17] + yh) * .5; R[21] = hd; R[22] = 0; R[23] = yh; return R;
   }
@@ -40,8 +40,8 @@ const Punggung = (() => {
       if (m.lv > 1 && !S.length) tambah(-6 * halus(0, 8, t) + 12 * halus(8, 14, t) * (1 - halus(14, 30, t)), 0, 0);
     } else if (st === ST.DIAM && V.an !== 'lari') { // diam: bernapas, menimbang berat badan dari kaki ke kaki
       const n = u * .052, g = sin(u * .021 + P.acak), a = sin(n * 2.1); mau[12] -= 1.5 * sin(n) + .4 * a; mau[15] -= 2.6 * sin(n - .3); mau[18] += 1.2 * sin(n - .8); mau[21] += 1.6 * sin(n - 1.3) + 1.1 * sin(u * .033 + P.acak); tambah(0, g * .035, 0); mau[1] += g * .055; mau[4] += g * .03; mau[10] -= g * .02; mau[13] -= g * .045; mau[16] -= g * .06; mau[22] += sin(u * .017 + P.acak * 2) * .055;
-    } else if (V.an === 'lari') { // lari: pinggul ikut kaki yang maju, bahu melawannya, punggung tetap lurus, kepala tetap menatap
-      const X = L.lari; if (X) { const { c, d, pg, bh } = X, PB = [-1, -.72, -.2, .35, .78, 1, .45, 0]; for (let i = 0; i < NR; i++) mau[i * 3 + 2] += c * (PB[i] < 0 ? pg : bh) * PB[i]; mau[1] += d * .055; mau[4] += d * .03; mau[10] -= d * .025; mau[13] -= d * .045; mau[16] -= d * .05; tambah(-1.4 * X.naik, 0, jepit(-P.bl * .05, -.26, .26)); }
+    } else if (V.an === 'lari') { // lari: hanya pinggul yang memutar dan miring mengikuti kaki. Garis bahunya tetap rata: badan yang condong lalu memuntir membuat bahunya naik satu per satu
+      const X = L.lari; if (X) { const { c, d, pg, bh } = X, PB = [-1, -.72, -.2, .35, .78, 1, .45, 0]; for (let i = 0; i < NR; i++) mau[i * 3 + 2] += c * (PB[i] < 0 ? pg : bh) * PB[i]; mau[1] += d * .05; mau[4] += d * .025; tambah(-1.2 * X.naik, 0, jepit(-P.bl * .05, -.26, .26)); }
     } else if (st === ST.TAHAN) { tambah(13, 0, 0); mau[21] += 9; mau[18] += 5; } else if (st === ST.HINDAR || st === ST.TERJANG) { const maju = jepit(vf * .09, -1, 1), sm = jepit(vs * .09, -1, 1); tambah(maju > 0 ? 17 * maju : 20 * maju, -.22 * sm, .34 * sm); mau[21] -= 10 * maju;
     } else if (st === ST.KENA || st === ST.GOYAH) { const w = V.lamaKena ? jepit(f.stun / V.lamaKena, 0, 1) : .5; tambah((st === ST.GOYAH ? 17 : 11) * w, .1 * sin(u * .19) * w, .10 * sin(u * .13 + 1) * w); mau[21] += 14 * w; lemas = .35;
     } else if (st === ST.TERBANG || st === ST.KO || st === ST.KUNCI) { const nk = jepit(V.vy * .07, -1, 1); tambah(nk > 0 ? -23 * nk : 19 * -nk, .16 * sin(u * .11 + P.acak), .16 * sin(u * .083)); mau[21] += -16 * nk; lemas = .55;

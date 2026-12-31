@@ -19,7 +19,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 | Aturan duel: cakra, Ganti Badan, Terjang, tangkis, bangkit, tabrakan pamungkas | `js/laga.js` (`K` = semua angka; satuan sentimeter, 60 langkah per detik) |
 | Tingkat bot | `js/bot.js` (`TINGKAT`) |
 | Bentuk dan warna hero | `tools/pahat.js` + `tools/pahat-hero.js` (Raina, Rocco, Ossuary, dan wujud bangkitnya `os2` di `tools/pahat-baru.js`), lalu `node tools/pahat.js`; hasilnya `aset/t-*.bin`. Potret menu: `node tools/potret.js` |
-| Pose dan gerakan | `js/pose-data.js` (disusun `tools/ambil-pose.js` dari Jurus Pamungkas ditambah `tools/pose-baru.js`; jangan diedit tangan), `js/gerak.js` (peralihan; `LARI` dan `TAPAK` = gaya lari tiap hero), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
+| Pose dan gerakan | `js/pose-data.js` (disusun `tools/ambil-pose.js` dari Jurus Pamungkas ditambah `tools/pose-baru.js`; jangan diedit tangan), `js/gerak.js` (peralihan; `LARI` = gaya lari tiap hero, `NINJA` = lengan bawaannya, `TAPAK` = telapak), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
 | Langkah kaki, kuda-kuda waktu memukul, ayunan tangan yang menyusul badan | `js/kaki.js` |
 | Badan karet Rocco | `js/karet.js` |
 | Gaun yang mengikuti fisika (Raina dan jubah lain di `HERO`) | `js/kain.js` |
@@ -70,7 +70,8 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 - Satu lawan satu, bidikan otomatis, efek jurus besar (kecuali Rocco).
 - Badan harus lentur dari pinggang sampai kepala. Efek pukulan mengikuti alatnya: hanya senjata tajam yang meninggalkan bekas tebasan, tinju dan tendangan tidak.
 - Kamera agak jauh, tempo tidak terburu-buru, banyak gerak lambat di saat penting. Postur seperti orang sungguhan: kaki melangkah, lawan terhuyung, badan tidak terlipat dua.
-- Pamungkas harus panjang, sinematik, dan memakai seluruh badan. Lari harus luwes: bahu tidak terangkat, kepala mengikuti arah lari.
+- Pamungkas harus panjang, sinematik, dan memakai seluruh badan.
+- **Lari gaya ninja, bukan lari biasa** (tabel `LARI` di `js/gerak.js`): badan condong, dua tangan lurus ke belakang dan bergoyang bersamaan, garis bahu selalu datar (jangan memutar atau memiringkan dada waktu lari, itu yang dulu membuat bahu naik turun bergantian). Satu pedang (`kt`, `ng`) = lari samurai, pedang di belakang. Tongkat (`md`) = terselip di ketiak, telapak kiri menjaga dada. Kepala mengikuti arah lari.
 - Ultimate harus membawa lawan pindah alam dan menabrak sesuatu, dan harus bisa dibatalkan lewat adu ketuk yang adil. Fatality wajib ada untuk semua hero.
 
 ## Mengetes

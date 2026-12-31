@@ -15,7 +15,7 @@ const Alat = (() => {
   const perlu = (id, an, t) => { const B = BUKA[id]; if (!B) return 0; const v = B[an.slice(id.length + 1).replace(/L$/, '')]; return !v ? 0 : v === true ? 1 : t >= v[0] && t < v[1] ? 1 : 0; };
   // Dipanggil js/sosok.js tiap bingkai sesudah tulangnya dihitung
   function hitung(V, M, e) {
-    if (!BUKA[V.id]) return; const mau = V.alatMau === undefined || V.alatMau < 0 ? V.id === 'os' ? V.v[GS] > 40 ? 1 : 0 : perlu(V.id, V.an, V.t) : V.alatMau; V.alat = V.alat || 0; V.alatV = V.alatV || 0;
+    if (V.id !== 'os' && !BUKA[V.id]) return; const mau = V.alatMau === undefined || V.alatMau < 0 ? V.id === 'os' ? V.v[GS] > 40 ? 1 : 0 : perlu(V.id, V.an, V.t) : V.alatMau; V.alat = V.alat || 0; V.alatV = V.alatV || 0;
     if (V.id === 'rn') { const l = min(1.5, e); V.alatV += ((mau - V.alat) * .11 - V.alatV * .42) * l; V.alat = max(0, min(1.12, V.alat + V.alatV * l)); V.alatP = (V.alatP || 0) + e * (.004 + .05 * max(0, V.alat) * (V.putarPayung === undefined ? 1 : V.putarPayung)); payung(M, V.alat, V.alatP); }
     else { V.alat += (mau - V.alat) * (1 - exp(-(mau ? .5 : .28) * e)); sabit(M, V.alat, V.wujudTampak ? 1.22 : 1); }
   }
