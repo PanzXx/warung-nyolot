@@ -119,7 +119,7 @@ header{display:flex;align-items:center;gap:8px;height:44px}header h2{font:400 ca
 @media (max-width:700px){.dua{gap:18px}#info{gap:4px}#info .pasif span{display:none}}
 @media (max-height:350px){#info .sifat{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-#hud:has(#pesan.ada) .balon{opacity:0}
+#pesan.ada~.balon{opacity:0}
 #pesan.ronde{top:auto;bottom:20%}
 .layarduo .more{padding:0 13px!important;width:auto!important;flex:none}
 #info .u span{white-space:normal;line-height:1.05}.lebar .cek+.cek{margin-top:6px}

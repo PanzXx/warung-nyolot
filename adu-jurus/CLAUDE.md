@@ -31,6 +31,7 @@ Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra
 - Bahan shader: jangan menamai varying `uv`; `InstancedBufferGeometry` harus mulai dengan `instanceCount = 0`. Three.js di sini versi kecil, beberapa kelas tidak ada.
 - `Mesin.lewat = true` = simulasi jalan tanpa menggambar (dipakai alat foto). Ukuran kanvas hanya diubah tepat sebelum menggambar.
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
+- Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
 - Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v1-`.
 
