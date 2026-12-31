@@ -8,7 +8,7 @@ const { execFileSync } = require('child_process'), fs = require('fs'), os = requ
 const AKAR = path.join(__dirname, '..'), CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', GAMES = new Function(fs.readFileSync(path.join(AKAR, 'games.js'), 'utf8') + ';return GAMES')();
 // [judul di chat, kalimat di bawahnya]
 const KATA = {
-  depan: ['PhoenixArcade', 'Sembilan game gratis langsung di browser, sendirian atau bersama teman.'],
+  depan: ['PhoenixArcade', 'Delapan game gratis langsung di browser, sendirian atau bersama teman.'],
   'archery-duel': ['Archery Duel', 'Temanmu sudah menarik busur. Buka untuk duel panah.'],
   catur: ['Skakmat', 'Temanmu sudah menata bidaknya. Buka untuk main catur.'],
   pool: ['8-Ball Pool', 'Temanmu sudah memegang stik. Buka untuk biliar online.'],
@@ -16,7 +16,6 @@ const KATA = {
   'balap-nyolot': ['Supersonik', 'Temanmu sudah di garis start. Buka untuk balapan pesawat.'],
   sergap: ['Sergap', 'Temanmu sudah mengokang senjata. Buka untuk tembak-tembakan di arena.'],
   wildernest: ['Wildernest', 'Temanmu sudah membentangkan sayap. Buka untuk terbang bareng di hutan.'],
-  adidaya: ['Adidaya', 'Temanmu sudah memilih hero. Buka untuk adu kekuatan di arena 3D.'],
   'stickman-nyolot': ['Jurus Pamungkas', 'Temanmu sudah mengasah senjata. Buka untuk duel satu lawan satu.']
 };
 const GAYA = `<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#000;color:#fff;font-family:"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.025em}
