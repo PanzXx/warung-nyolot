@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Wildernest, PhoenixArcade</title>
+<meta name="description" content="Jelajahi hutan ajaib, berubah menjadi Phoenix, lalu terbang bersama teman.">
+<meta name="theme-color" content="#1d1a24">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="../logo-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="ikon.svg">
+<script src="../datar.js?v=4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-sayap" viewBox="0 0 48 48"><path d="M24 40c-2-6-2-11 0-17 2 6 2 11 0 17zM22 25C17 25 9 22 5 10c5 5 8 6 12 7-4-3-6-6-7-11 5 7 11 8 13 15zM26 25c5 0 13-3 17-15-5 5-8 6-12 7 4-3 6-6 7-11-5 7-11 8-13 15zM24 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></symbol>
+  <symbol id="i-burst" viewBox="0 0 48 48"><path d="M24 5l3.500 11L37 9.500 32 20l11 1.500-10 5 7.500 9L29 32.500 28 44l-5-10-8.500 7.500L17 30.500 5 30l9.500-6L7 14.500l11.500 3z"/></symbol>
+  <symbol id="i-panggil" viewBox="0 0 48 48"><path d="M8 20v8h6l10 8V12L14 20zM30 17c4 3.500 4 10.500 0 14M35 12c7 6.500 7 17.500 0 24" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-naik" viewBox="0 0 48 48"><path d="M10 28l14-14 14 14M10 38l14-14 14 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cepat" viewBox="0 0 48 48"><path d="M12 10l14 14-14 14M24 10l14 14-14 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hinggap" viewBox="0 0 48 48"><path d="M5 38c12-3 26-3 38-1M24 8v18M16 19l8 8 8-8M34 36l5-7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<canvas id="k"></canvas>
+
+<div id="hud">
+  <button id="tblmenu" type="button" aria-label="Menu"><i></i><i></i><i></i></button>
+  <p id="jumlah" hidden></p>
+  <div id="tenaga"><i></i></div>
+  <p id="petunjuk"></p>
+  <div id="tongkat"><b></b></div>
+  <div id="tombol">
+    <button type="button" class="ph kecil" data-aksi="panggil" style="--x:0;--y:3"><svg><use href="#i-panggil"/></svg><span>Panggil</span><kbd>Q</kbd></button>
+    <button type="button" class="ph" data-aksi="burst" style="--x:1;--y:2.700"><svg><use href="#i-burst"/></svg><span>Burst</span><kbd>X</kbd></button>
+    <button type="button" class="ph hg" data-tahan="hinggap" style="--x:2.150;--y:2.150"><svg><use href="#i-hinggap"/></svg><span>Hinggap</span><kbd>E</kbd></button>
+    <button type="button" class="ph" data-tahan="cepat" style="--x:2.700;--y:1"><svg><use href="#i-cepat"/></svg><span>Cepat</span><kbd>Shift</kbd></button>
+    <button type="button" class="ph" data-tahan="turun" style="--x:3;--y:-.150"><svg style="transform:scaleY(-1)"><use href="#i-naik"/></svg><span>Turun</span><kbd>C</kbd></button>
+    <button type="button" class="nk" data-tahan="naik" style="--x:1.450;--y:0"><svg><use href="#i-naik"/></svg><span>Naik</span><kbd>Spasi</kbd></button>
+    <button type="button" class="utama" data-aksi="ubah" style="--x:0;--y:.900"><svg><use href="#i-sayap"/></svg><span>Berubah</span><kbd>F</kbd></button>
+  </div>
+</div>
+<p id="kabar" role="status"></p>
+
+<section class="lembar" id="menu"><div class="isi">
+  <h1>Wildernest</h1><p class="sub">Jelajahi hutan. Bentangkan sayap. Terbang bersama.</p>
+  <button type="button" class="emas" id="sendiri">Jelajah sekarang</button>
+  <label class="baris"><span>Namamu</span><input id="nama" maxlength="14" autocomplete="off" placeholder="Penjelajah"></label>
+  <button type="button" class="biasa" id="buat">Buat room</button>
+  <form id="gabung"><input id="kodeisi" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Kode room" aria-label="Kode room"><button type="submit" class="biasa">Gabung</button></form>
+  <p id="galat" role="alert"></p>
+  <a class="more" href="../">Semua game</a>
+</div></section>
+<section class="lembar tengah" id="tunggu"><div class="isi"><p id="tungguteks"></p><button type="button" class="biasa" id="batal">Batal</button></div></section>
+<section class="lembar tengah" id="jeda"><div class="isi">
+  <div id="ruang" hidden><p>Kode room</p><b id="kode"></b><button type="button" class="biasa" id="bagi">Kirim link ke teman</button></div>
+  <button type="button" class="emas" id="lanjut">Lanjut terbang</button>
+  <label class="baris"><span>Grafis</span><select id="mutu"><option value="0">Hemat</option><option value="1">Sedang</option><option value="2">Tinggi</option></select></label>
+  <button type="button" class="biasa" data-suara></button><button type="button" class="biasa" id="pulang">Kembali ke menu</button>
+</div></section>
+<div id="muat"><b>Wildernest</b><span><i></i></span><p></p></div>
+
+<script src="../jaga.js?v=5" data-dir="wildernest" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+<script src="lib/three.min.js?v=1" defer></script>
+<script src="js/rangka.js?v=1" defer></script>
+<script src="js/gerak.js?v=1" defer></script>
+<script src="js/bumi.js?v=1" defer></script>
+<script src="js/terbang.js?v=1" defer></script>
+<script src="js/phoenix.js?v=1" defer></script>
+<script src="js/api.js?v=1" defer></script>
+<script src="js/alam.js?v=1" defer></script>
+<script src="js/roh.js?v=1" defer></script>
+<script src="js/kontrol.js?v=1" defer></script>
+<script src="js/suara.js?v=1" defer></script>
+<script src="../relay.js?v=1" defer></script>
+<script src="../lokal.js?v=1" data-dir="wildernest" defer></script>
+<script src="js/net.js?v=1" defer></script>
+<script src="js/main.js?v=1" defer></script>
+<script src="../layar.js?v=6" data-putar defer></script>
+</body>
+</html>
