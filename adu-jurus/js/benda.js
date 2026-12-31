@@ -60,5 +60,5 @@ const Benda = (() => {
   // Naga: kepala di jalur(0), badannya menyusul. jalur(u) = [x, y, z] dengan u dalam meter dari kepala ke ekor
   function naga(jalur, panjang, s, w, o = {}) { const n = min(MAKS - 2, Math.ceil(panjang / (s * .82))); for (let i = 0; i <= n; i++) { const u = i / n * panjang, a = jalur(max(0, u - .06)), b = jalur(u + .10), p = jalur(u), d = [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; if (p[1] < -s) continue; if (!i) arahkan('kepalaNaga', p[0], p[1], p[2], s * 1.55, d, w, o); else if (i === n) arahkan('ekorNaga', p[0], p[1], p[2], s * .62, d, w, o); else { const k = s * (i < 3 ? .72 + i * .09 : 1) * (1 - .62 * (i / n) ** 2.2); arahkan('ruasNaga', p[0], p[1], p[2], [s * 1.0, k, k], d, w, o); } } }
   function selesai() { for (const k in L) { const l = L[k]; l.m.count = l.b.count = l.n; l.m.visible = l.b.visible = l.n > 0; if (l.n) { l.m.instanceMatrix.needsUpdate = l.iw.needsUpdate = l.id.needsUpdate = true; } } }
-  return { siap, mulai, taruh, arahkan, naga, selesai, BENTUK };
+  return { siap, mulai, taruh, arahkan, naga, selesai, BENTUK, alat: { bubut, ubah, lempengT, jml } };
 })();

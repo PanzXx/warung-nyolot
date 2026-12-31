@@ -2,7 +2,7 @@
 
 Duel 3D satu lawan satu, bidikan otomatis, enam belas hero dari Jurus Pamungkas (`stickman-nyolot/`) dengan jurus yang sama. Lawan bot, teman lewat room, atau mabar tanpa internet. Three.js lokal, tanpa build. Semua model, tekstur, dan gerakannya dibuat oleh kode di folder ini; suaranya disalin dari `stickman-nyolot/audio`.
 
-Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra untuk jurus (ketuk = biasa, tahan = kuat), Hindar (ditahan = Terjang), Tangkis (sewaktu dipukuli = Ganti Badan, jatah empat), Bangkit saat darah 40 persen, dan pamungkas yang bisa bertabrakan lalu diadu dengan mengetuk.
+Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra untuk jurus (ketuk = biasa, tahan = kuat), Hindar (ditahan = Terjang), Tangkis (sewaktu dipukuli = Ganti Badan, jatah empat), Bangkit saat darah 40 persen, dan dua ulti: tombol Ulti sekali lalu Serang = ulti ringan (50 cakra), dua kali lalu Serang = pamungkas (100 cakra). Pamungkas yang kena selalu membuka adu ketuk mulai dari 50:50; korban yang menang ketuk membatalkannya. Di akhir pertandingan ada fatality tiap hero.
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
@@ -11,13 +11,20 @@ Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra
 | Aturan duel: cakra, Ganti Badan, Terjang, tangkis, bangkit, tabrakan pamungkas | `js/laga.js` (`K` = semua angka; satuan sentimeter, 60 langkah per detik) |
 | Tingkat bot | `js/bot.js` (`TINGKAT`) |
 | Bentuk dan warna hero | `tools/pahat.js` + `tools/pahat-hero.js`, lalu `node tools/pahat.js`; hasilnya `aset/t-*.bin`. Potret menu: `node tools/potret.js` |
-| Pose dan gerakan | `js/pose-data.js` (disalin dari Jurus Pamungkas oleh `tools/ambil-pose.js`), `js/gerak.js` (peralihan), `js/tulang.js` (pose 2D menjadi tulang 3D) |
+| Pose dan gerakan | `js/pose-data.js` (disalin dari Jurus Pamungkas oleh `tools/ambil-pose.js`), `js/gerak.js` (peralihan), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
 | Kain, rambut, badan yang tergambar | `js/sosok.js`, `js/badan.js` |
 | Partikel, tebasan, petir, retakan, batu | `js/efek.js`; benda (pedang raksasa, naga, bidak) di `js/benda.js` |
+| Efek pukulan dan tendangan biasa tiap hero | `js/pukulan.js` |
 | Efek tiap jurus | `js/jurus-efek.js` |
-| Adegan pamungkas dan kameranya, tabrakan pamungkas | `js/pamungkas.js` |
-| Arena | `js/arena.js` (`DAFTAR`) |
-| Kamera duel, arah tongkat | `js/kamera.js` |
+| Adegan pamungkas, ulti ringan, dan kameranya; adu ketuk | `js/pamungkas.js` |
+| Alam yang dikunjungi dan benda yang ditabrak waktu pamungkas | `js/alam.js` (`RIWAYAT` = urutan tiap hero) |
+| Kombo penutup sinematik (potongan gambar, tembus tulang) | `js/sinema.js` |
+| Fatality | `js/tamat.js` (`ADEGAN`) |
+| Bloom, ACES, warna film, distorsi udara, berkas matahari | `js/pasca.js`; nada tiap arena `nada` di `js/arena.js` |
+| Bayangan arena, bayangan sudut, pantulan lantai, kabut | `js/peta.js` |
+| Arena, langit yang berubah selama pertandingan | `js/arena.js` (`DAFTAR`, `hari`) |
+| Perabot pinggir arena yang pecah | `js/perabot.js` |
+| Kamera duel, tabrakan kamera, sentakan, sudut melebar, sambungan adegan | `js/kamera.js` |
 | Kapan efek dan suara muncul | `js/panggung.js` |
 | Bilah darah, balon, petunjuk | `js/hud.js`; tombol `js/kontrol.js`; ejekan `js/sahut.js` |
 | Menu, alur, petunjuk pemula, hasil | `js/utama.js`, `index.html`, `style.css` |
@@ -28,16 +35,24 @@ Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra
 - `laga.js` harus menghitung sama persis di dua HP: tanpa `Math.random`, `Math.sin`, waktu, atau apa pun dari kamera dan gambar. Yang dikirim lewat jaringan hanya tombol dan arah (16 arah). Kalau `laga.js` atau `jurus.js` berubah, naikkan `PREFIX` di `js/net.js`.
 - Kamera milik tiap perangkat. Arah tongkat diubah dulu menjadi arah arena oleh `Kamera.sudut` sebelum masuk ke simulasi.
 - `Kamera.K.geser` menggeser pusat pandangan ke kiri karena sisi kanan HP tertutup tombol. `muat()` menjaga kedua petarung tidak terpotong.
+- Semua bahan ditulis ke gambar antara RGB10_A2 sebagai akar warna dikali `kel` (dibungkus otomatis di `js/mesin.js`), lalu `js/pasca.js` yang mengeluarkannya. Mutu 0 menggambar langsung ke layar. Tanda `HEMAT` (mutu 0), `HALUS` (mutu 2), dan `GERAK` di shader memilih bagian yang mahal.
+- Yang naik turun untuk kelancaran hanya gambar antara, bukan kanvasnya. `Mesin.ringan` menyala kalau sudah paling rendah tapi masih berat: pantulan dan berkas matahari mati.
+- Yang bergerak dan ikut pantulan ada di lapis 1. `Alam.ada` = sedang di alam lain, arenanya disembunyikan.
+- `Sosok.paksa` = pose badan diatur adegan (sinema, fatality), bukan simulasi. Semua itu hanya tampilan; `laga.js` tidak tahu.
+- `Pasca.mati = true` dipakai alat potret dan sampul supaya latarnya bening.
+- Kabut hanya di luar arena dan rendah: tidak boleh menutupi petarung.
 - Bahan shader: jangan menamai varying `uv`; `InstancedBufferGeometry` harus mulai dengan `instanceCount = 0`. Three.js di sini versi kecil, beberapa kelas tidak ada.
 - `Mesin.lewat = true` = simulasi jalan tanpa menggambar (dipakai alat foto). Ukuran kanvas hanya diubah tepat sebelum menggambar.
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
 - Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
-- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v1-`.
+- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v2-`.
 
 ## Keputusan pemilik
 - Isinya hero Jurus Pamungkas tanpa petinju (Bogem). Jurus baru dibuat di Jurus Pamungkas dulu, lalu dibawa ke sini.
 - Satu lawan satu, bidikan otomatis, efek jurus besar.
+- Badan harus lentur dari pinggang sampai kepala. Efek pukulan mengikuti alatnya: hanya senjata tajam yang meninggalkan bekas tebasan, tinju dan tendangan tidak.
+- Ultimate harus membawa lawan pindah alam dan menabrak sesuatu, dan harus bisa dibatalkan lewat adu ketuk yang adil. Fatality wajib ada untuk semua hero.
 
 ## Mengetes
 `node tools/uji.js` = bot, semua mekanik, hitungan sama di dua mesin, dan online di jaringan jelek (dua detik). `node tools/uji.js hero` = tabel menang tiap hero. `tools/duel.html` = lab duel yang dijalankan langkah demi langkah, `tools/lihat.html` = melihat satu hero. Tampilan: buka lewat server lokal di layar 844x390 dan 568x320.

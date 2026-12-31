@@ -1,0 +1,48 @@
+// Pengolahan gambar akhir: cahaya berpendar, berkas matahari, udara yang bergelombang waktu benturan, warna film (ACES), dan warna khas tiap arena.
+// Dunia digambar ke gambar antara 10 bit per warna, isinya akar(warna) / 2, jadi muat sampai empat kali putih, hanya 4 byte per titik, dan diterima semua HP WebGL2.
+// Mutu 0 tidak memakainya sama sekali: game digambar langsung ke layar. Ukuran kanvas tidak pernah diubah di sini, hanya gambar antaranya.
+const Pasca = (() => {
+  let T = null, R = null, S = null, A = [], B = [], G = null, ada = false, W = 0, H = 0, layarQ, kam, jala, mT, mK, mN, mG, mA; const v = x => ({ value: x }), U = { tS: v(null), tB: v(null), tG: v(null), px: v(null), gl: v([]), rasio: v(1), nada: v(null), bayang: v(null), terang: v(null), mth: v(null), mthW: v(null), kejut: v(0), polos: v(0), panas: v([]), waktu: v(0) }, C = { t: v(null), a: v(null), e: v(null), k: v(1) };
+  // nada bawaan: pajanan, kejenuhan, pendar, pinggiran gelap
+  const BAWAAN = { n: [.80, 1.04, .75, .30], bayang: [0, 0, 0], terang: [1, 1, 1] }; let nadaKini = BAWAAN;
+  const KEP = `precision highp float; in vec2 u; out vec4 o; vec3 buka(vec3 c){ c*=2.; return c*c; } vec3 lipat(vec3 c){ return sqrt(clamp(c,0.,4.))*.5; }
+`;
+  const bahan = (fs, un, l = {}) => new T.ShaderMaterial({ glslVersion: '300 es', vertexShader: 'out vec2 u; void main(){ u=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: KEP + fs, uniforms: un, depthTest: false, depthWrite: false, ...l });
+  const target = o => new T.WebGLRenderTarget(4, 4, { type: 'UNSIGNED_INT_2_10_10_10_REV', format: T.RGBAFormat, internalFormat: 'RGB10_A2', minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, stencilBuffer: false, generateMipmaps: false, ...o });
+  function siap(r, mutu) { if (Pasca.mati) { buang(); return false; }
+    T = THREE; R = r; buang(); if (!mutu) return false; const g = r.getContext(); S = target({ depthBuffer: true, stencilBuffer: true, samples: mutu > 1 ? 4 : 2, resolveDepthBuffer: false, resolveStencilBuffer: false }); const n = mutu > 1 ? 4 : 3; A = Array.from({ length: n }, () => target()); B = Array.from({ length: n - 1 }, () => target()); G = target();
+    ukuran(64, 32); let ok = true; for (const t of [S, A[0]]) { r.setRenderTarget(t); if (g.checkFramebufferStatus(g.FRAMEBUFFER) !== g.FRAMEBUFFER_COMPLETE) ok = false; } r.setRenderTarget(null); if (!ok) { buang(); return false; }
+    if (!layarQ) {
+      const q = new T.BufferGeometry(); q.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); q.boundingSphere = new T.Sphere(new T.Vector3(), 1e6); layarQ = new T.Scene(); kam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); jala = new T.Mesh(q); jala.frustumCulled = false; layarQ.add(jala); layarQ.matrixAutoUpdate = false;
+      for (const k of ['px', 'e']) (U[k] || C[k]).value = new T.Vector2(); U.nada.value = new T.Vector4(); U.bayang.value = new T.Vector3(); U.terang.value = new T.Vector3(); U.mth.value = new T.Vector3(); U.mthW.value = new T.Vector3(1, .8, .5); U.gl.value = Array.from({ length: 4 }, () => new T.Vector4()); U.panas.value = Array.from({ length: 2 }, () => new T.Vector4());
+      // yang lebih terang dari putih, diambil dari seperempat ukuran
+      mT = bahan('uniform sampler2D tS; uniform vec2 px; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec3 c=buka(textureLod(tS,u+px*vec2(i%2==0?-1.:1.,i<2?-1.:1.),0.).rgb); float l=max(c.r,max(c.g,c.b)),k=max(l-1.12,0.); s+=c*(k*k/(k+.45))/max(l,.001); } o=vec4(lipat(s*.25),1.); }', U);
+      mK = bahan('uniform sampler2D t; uniform vec2 e; void main(){ vec3 s=buka(textureLod(t,u,0.).rgb)*4.; for(int i=0;i<4;i++) s+=buka(textureLod(t,u+e*vec2(i%2==0?-1.:1.,i<2?-1.:1.),0.).rgb); o=vec4(lipat(s/8.),1.); }', C);
+      mN = bahan('uniform sampler2D t,a; uniform vec2 e; uniform float k; void main(){ vec3 s=vec3(0.); for(int i=0;i<4;i++){ vec2 d=vec2(i%2==0?-1.:1.,i<2?-1.:1.); s+=buka(textureLod(t,u+e*d,0.).rgb)*2.+buka(textureLod(t,u+e*2.*(i<2?vec2(d.x,0.):vec2(0.,d.x)),0.).rgb); } o=vec4(lipat(s/12.*k+buka(textureLod(a,u,0.).rgb)),1.); }', C);
+      // berkas matahari: langit terang di sekitar matahari ditarik menjauh darinya; bangunan dan petarung menghalanginya
+      mG = bahan('uniform sampler2D tS; uniform vec3 mth,mthW; uniform float rasio; void main(){ vec2 a=(mth.xy-u)*.80/10.,p=u+a*.6*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); float s=0.,w=1.; for(int i=0;i<10;i++){ vec2 q=(p-mth.xy)*vec2(rasio,1.); vec3 c=buka(textureLod(tS,p,0.).rgb); s+=smoothstep(.75,1.5,max(c.r,c.g))*w*exp(-dot(q,q)*7.)*step(0.,p.y)*step(p.y,1.); w*=.92; p+=a; } o=vec4(lipat(mthW*s*.1*mth.z),1.); }', U);
+      mA = bahan(`uniform sampler2D tS,tB,tG; uniform vec4 gl[4],panas[2],nada; uniform vec3 bayang,terang,mth; uniform float rasio,kejut,polos,waktu; float riak(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec4 h=fract(sin(vec4(dot(i,vec2(12.99,78.23)),dot(i+vec2(1,0),vec2(12.99,78.23)),dot(i+vec2(0,1),vec2(12.99,78.23)),dot(i+vec2(1),vec2(12.99,78.23))))*437.58); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+void main(){ vec2 p=u,s=vec2(rasio,1.),g=vec2(0.); for(int i=0;i<4;i++) if(gl[i].w>0.){ vec2 q=(u-gl[i].xy)*s; float r=length(q),k=(r-gl[i].z)/(.018+gl[i].z*.38); g+=q/max(r,.001)*exp(-k*k)*gl[i].w; }
+ for(int i=0;i<2;i++) if(panas[i].w>0.){ vec2 q=(u-panas[i].xy)*s/panas[i].z; q.y*=.55; float k=exp(-dot(q,q)*2.2)*panas[i].w; if(k>.02) g+=(vec2(riak(vec2(u.x*rasio*26.,u.y*26.-waktu*7.)),riak(vec2(u.x*rasio*26.+9.,u.y*26.-waktu*6.)))-.5)*k; }
+ g/=s; g*=1.-polos; vec2 e=(u-.5)*dot(u-.5,u-.5)*kejut; p-=g; vec2 d=g*.35+e; d*=(1.-polos)*min(1.,.0045/max(length(d),1e-5)); vec3 c=buka(textureLod(tS,p,0.).rgb); if(dot(d,d)>1e-7){ c.r=buka(textureLod(tS,p-d,0.).rgb).r; c.b=buka(textureLod(tS,p+d,0.).rgb).b; }
+ if(polos<.5){ c+=buka(textureLod(tB,p,0.).rgb)*nada.z; if(mth.z>.01){ vec3 b=vec3(0.); vec2 e=vec2(1.5)/vec2(textureSize(tG,0)); for(int i=0;i<4;i++) b+=buka(textureLod(tG,p+e*vec2(i%2==0?-1.:1.,i<2?-1.:1.),0.).rgb); c+=b*.25; } vec2 q=u-.5; c*=1.-dot(q,q)*nada.w; c=aces(c*nada.x)*1.10; float l=dot(c,vec3(.30,.59,.11)); c=mix(vec3(l),c,nada.y); c=c*mix(vec3(1.),terang,smoothstep(.15,.85,l))+bayang*(1.-l)*(1.-l)*.10; }
+ o=vec4(sqrt(clamp(c,0.,1.))+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5)/255.,1.); }`, U); mA.toneMapped = false;
+    }
+    ada = true; W = H = 0; return true;
+  }
+  function buang() { ada = false; for (const t of [S, G, ...A, ...B]) if (t) t.dispose(); S = G = null; A = []; B = []; }
+  function ukuran(w, h) { if (W === w && H === h) return; W = w; H = h; const b = n => [Math.max(2, Math.ceil(w / n)), Math.max(2, Math.ceil(h / n))]; S.setSize(w, h); A.forEach((t, i) => t.setSize(...b(4 << i))); B.forEach((t, i) => t.setSize(...b(4 << i))); G.setSize(...b(4)); if (U.px.value) U.px.value.set(1 / w, 1 / h); }
+  const lukis = (m, t) => { jala.material = m; R.setRenderTarget(t); R.render(layarQ, kam); };
+  function nada(n) { nadaKini = { ...BAWAAN, ...(n || {}) }; if (!U.nada.value) return; U.nada.value.set(...nadaKini.n); U.bayang.value.set(...nadaKini.bayang); U.terang.value.set(...nadaKini.terang); }
+  let a3 = null; const keLayar = (x, y, z, k) => { a3 = a3 || new T.Vector3(); a3.set(x, y, z); const c = k.position, jr = Math.hypot(x - c.x, y - c.y, z - c.z); a3.project(k); return [a3.x * .5 + .5, a3.y * .5 + .5, a3.z < 1 ? jr : -1]; };
+  // o = { gelombang: Efek.GLB, panas: [[x, y, z, kuat], ..], matahari: arah ke matahari di langit atau null, kejut, polos }
+  function gambar(layar, k, o) {
+    R.setRenderTarget(S); R.clear(true, true, true); R.render(layar, k); const tan = Math.tan(k.fov * Math.PI / 360) * 2; U.rasio.value = W / H; U.waktu.value = o.waktu; nada(nadaKini);
+    U.gl.value.forEach((q, i) => { const g = o.gelombang[i]; if (!g) { q.w = 0; return; } const [x, y, j] = keLayar(g.x, g.y, g.z, k); if (j < 0) { q.w = 0; return; } const u = 1 - (1 - g.t) ** 2.2, s = 1 / (Math.max(1.2, j) * tan); const r = (.15 + g.k * 1.9 * u) * s; q.set(x, y, r, Math.min(.034, g.k * .15 * s, r * .11) * (1 - g.t) ** 1.4); });
+    U.panas.value.forEach((q, i) => { const p = o.panas[i]; if (!p || p[3] < .05) { q.w = 0; return; } const [x, y, j] = keLayar(p[0], p[1], p[2], k); if (j < 0) { q.w = 0; return; } const s = 1 / (Math.max(1.2, j) * tan); q.set(x, y, 1.25 * s, p[3] * Math.min(.0065, .045 * s) * Math.min(1, Math.max(0, (j - 2) / 1.6))); });
+    let ms = 0; if (o.matahari && !o.polos) { const m = o.matahari, [x, y, j] = keLayar(k.position.x + m[0] * 300, k.position.y + m[1] * 300, k.position.z + m[2] * 300, k); if (j > 0) { const t = Math.max(Math.abs(x - .5), Math.abs(y - .5)); ms = Math.max(0, 1 - Math.max(0, t - .5) / .55) * (o.berkas === undefined ? 1 : o.berkas); } U.mth.value.set(x, y, ms); } U.mth.value.z = ms; U.kejut.value = o.kejut || 0; U.polos.value = o.polos ? 1 : 0;
+    U.tS.value = S.texture; if (!o.polos) { if (ms > .01) { lukis(mG, G); U.tG.value = G.texture; } lukis(mT, A[0]); for (let i = 1; i < A.length; i++) { C.t.value = A[i - 1].texture; C.e.value.set(1 / A[i - 1].width, 1 / A[i - 1].height); lukis(mK, A[i]); } for (let i = B.length - 1; i >= 0; i--) { const d = i === B.length - 1 ? A[i + 1] : B[i + 1]; C.t.value = d.texture; C.a.value = A[i].texture; C.e.value.set(.5 / d.width, .5 / d.height); C.k.value = .95; lukis(mN, B[i]); } U.tB.value = B[0].texture; } lukis(mA, null);
+  }
+  return { siap, buang, ukuran, gambar, nada, U, get ada() { return ada; } };
+})();

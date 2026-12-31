@@ -584,10 +584,28 @@ const Jurus = (() => {
   peluru('kunai', { vx: 34, w: 24, t: 34, y: 104, n: 48, b: { l: 9, s: 15, vx: 3, q: 2, tg: 4, bb: 2 } });
   j('lempar', { n: 25, mj: 0, sl: 0, bk: 14, bw: 17, pr: [[7, 'kunai']] }); j('lemparu', { n: 24, mj: 0, sl: 0, ud: 1, gr: .5, bk: 14, bw: 17, pr: [[6, 'kunai']] });
   j('banting', { n: 46, sl: 7, jk: 60, kj: 150, bk: 44, bw: 40, th: 4, b: [{ a: 8, z: 11, k: [-10, 0, 104, 170], l: 88, vx: 19, vy: 13, q: 14, br: 2, bb: 18, cekal: 1 }] });
+  // ---------- ulti ringan: menerjang, lalu kalau kena jadi adegan pendek yang disusun dari potongan gerakan heronya sendiri ----------
+  // potongan = [jurus, dari, sampai, x penyerang, y penyerang, x korban, y korban]; x di sumbu adegan (penyerang mulai di minus, menghadap plus). Pukulan di dalam potongan itu jadi pukulan adegannya, yang terakhir = penutup [laju, naik]
+  const RINGAN = {
+    dp: ['GASING KEMBAR', [['a6', 3, 28, -84, 0, 0, 0], ['b3', 4, 35, -70, 120, 0, 130], ['m3', 58, 76, -86, 0, 10, 20]], [21, 13]], kt: ['TIGA BULAN', [['aj', 4, 30, -112, 0, 0, 0], ['b3', 6, 34, -90, 110, 0, 130], ['a3', 6, 26, -108, 0, 10, 14]], [20, 14]],
+    tb: ['BOR TEMBUS PAGI', [['a4', 3, 27, -130, 0, 0, 0], ['m3', 24, 54, -118, 0, 0, 30], ['m3', 58, 76, -132, 0, 10, 20]], [24, 12]], kp: ['TEBANG BERANTAI', [['a6', 7, 28, -96, 0, 0, 0], ['m3', 34, 49, -92, 0, 0, 0], ['m3', 54, 80, -104, 0, 6, 0]], [16, 20]],
+    tj: ['SERATUS KEPLAK', [['a6', 3, 24, -80, 0, 0, 0], ['m3', 16, 48, -78, 0, 0, 20], ['m3', 54, 74, -92, 0, 8, 14]], [23, 13]], sb: ['JEMPUTAN KILAT', [['e3', 30, 46, -170, 0, 0, 40], ['a6', 4, 23, -104, 0, 0, 0], ['a8', 22, 58, -110, 0, 6, 60]], [15, 17]],
+    lm: ['LUMER BARENG', [['a6', 4, 31, -100, 0, 0, 0], ['b3', 28, 53, -96, 0, 0, 60], ['b3', 56, 76, -106, 0, 6, 20]], [19, 15]], gb: ['PUKULAN BENERAN', [['a6', 4, 27, -78, 0, 0, 0], ['m3', 24, 56, -86, 0, 6, 0]], [27, 12]],
+    gr: ['GEMA SEPULUH', [['a6', 4, 41, -80, 0, 0, 0], ['m3', 40, 59, -80, 0, 0, 24], ['m3', 64, 84, -88, 0, 8, 14]], [23, 14]], ng: ['CAKAR KEMBAR', [['a6', 4, 31, -112, 0, 0, 0], ['aj', 5, 27, -110, 0, 0, 0], ['a5', 14, 34, -112, 0, 8, 50]], [21, 14]],
+    kb: ['LARI DI TEMPAT', [['m3', 5, 37, -82, 0, 0, 0], ['a6', 4, 28, -80, 0, 0, 20], ['m3', 60, 80, -90, 0, 8, 14]], [24, 13]], md: ['PUTING ANGIN', [['a6', 4, 28, -108, 0, 0, 0], ['aj', 5, 26, -106, 0, 0, 0], ['a5', 13, 33, -108, 0, 8, 60]], [21, 15]],
+    jr: ['LIPAT TIGA', [['a6', 5, 34, -112, 0, 0, 0], ['m3', 26, 44, -118, 0, 0, 30], ['m3', 49, 70, -112, 0, 8, 14]], [22, 14]], sk: ['TIGA LANGKAH', [['a6', 5, 33, -110, 0, 0, 0], ['aj', 5, 25, -106, 0, 0, 0], ['a4', 14, 34, -108, 0, 8, 50]], [21, 14]],
+    hk: ['SPAM KLIK', [['a6', 3, 30, -96, 0, 0, 0], ['a5', 14, 26, -98, 0, 0, 10], ['e3', 36, 58, -108, 0, 8, 20]], [22, 14]], vp: ['SEDOT DALAM', [['a6', 4, 29, -100, 0, 0, 0], ['aj', 5, 27, -98, 0, 0, 0], ['a7', 14, 36, -108, 0, 8, 20]], [22, 14]]
+  };
+  for (const h in RINGAN) {
+    const [nama, seg, [dorong, angkat]] = RINGAN[h], jauh = h === 'tb' || h === 'kt' || h === 'sb' ? 175 : h === 'dp' || h === 'kb' || h === 'gb' || h === 'gr' || h === 'tj' ? 135 : 155, jl = [[0, seg[0][3], seg[0][4], 1]], jv = [[0, 0, 0]], sg = [], pk = []; let t = 0;
+    for (const [id, a, z, xa, ya, xv, yv] of seg) { sg.push([t, h + '_' + id, a]); if (t) jl.push([t, xa, ya, 1, 7]); jv.push([t, xv, yv, 9]); for (const b of D[h + '_' + id].b) if (b.a >= a && b.a < z) pk.push([t + b.a - a, 0, 0]); t += z - a; }
+    const n = pk.length - 1; pk.forEach((p, i) => { p[1] = i < n ? Math.round(76 / n) : 82; p[2] = i < n ? 0 : 2; }); const akhir = pk[n][0];
+    j(h + '_ur', { n: 62, sl: 0, lv: 4, ringan: 1, nama, th: 7, kb: [0, 11], beku: 26, g: [[1, -3, null, .85], [7, 42, null, 1], [19, 9, null, .74]], bk: 99, bw: 54, b: [{ a: 8, z: 21, k: [-30, 0, jauh, 230], l: 16, q: 8, tg: 44, bb: 0 }], naik: 0, jl, jv, pk, sg, buang: [akhir, dorong, angkat], n2: Math.max(t, akhir + 16) });
+  }
   // Nama jurus jadi nomor, supaya keadaan pertarungan hanya berisi angka
   // Penyeimbang: pengali luka tiap hero, disetel dari tabel menang `node tools/uji.js hero`
   const TENAGA = { kp: .9, sb: .96, sk: .92, ng: 1.09, tj: 1.09, hk: 1, gb: 1.05, kb: 1.12, jr: 1.1, dp: 1.02, lm: 1.02 }; for (const w of W) w.tenaga = TENAGA[w.id] || 1;
-  const no = id => id ? D[id].no : -1; for (const m of LIST) { m.nx = no(m.nx); m.nj = no(m.nj); } for (const w of W) { for (const k of ['a', 'af', 'ab', 'au', 'u', 'ub', 'ap', 'ul']) w[k] = no(w[k]); w.j = w.j.map(p => p.map(no)); }
+  const no = id => id ? D[id].no : -1; for (const m of LIST) { m.nx = no(m.nx); m.nj = no(m.nj); } for (const w of W) { for (const k of ['a', 'af', 'ab', 'au', 'u', 'ub', 'ap', 'ul']) w[k] = no(w[k]); w.ur = no(w.id + '_ur'); w.ulti2 = D[w.id + '_ur'].nama; w.j = w.j.map(p => p.map(no)); }
   for (const m of LIST) if (m.lv === 1 && !m.kaki && m.b.length) m.kaki = 1; // kaki depan dan belakang bergantian di tiap serangan biasa, lihat js/kaki.js
   for (const m of LIST) if (m.lv === 1 && /^(hk|vp)_/.test(m.id)) for (const b of m.b) if (b.k) b.k = [b.k[0], b.k[1], b.k[2] + 18, b.k[3]]; // papan ketik dan hembusan asap menjangkau lebih jauh dari tangannya
   const PL = Object.values(P); PL.forEach((p, i) => { p.no = i; }); for (const w of W) if (w.khodam) w.khodamP = P[w.khodamP || 'khodam'].no; for (const m of LIST) m.pr = m.pr.map(([t, id]) => [t, P[id].no]);

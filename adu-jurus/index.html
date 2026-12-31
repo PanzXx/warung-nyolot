@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reggae+One&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20!%3F%2C.%3A-%27%2F%25%E2%88%9E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -65,8 +65,9 @@
   <div class="cap" id="c0"></div><div class="cap" id="c1"></div>
   <div id="namajurus"><small></small><b></b></div>
   <div id="pesan" role="status"><b></b></div>
-  <div class="balon" id="b0" hidden></div><div class="balon" id="b1" hidden></div>
+  <div id="siap" hidden><small></small><b></b><i></i></div>
   <div id="petunjuk" hidden><svg><use/></svg><kbd></kbd><span></span></div>
+  <div class="balon" id="b0" hidden></div><div class="balon" id="b1" hidden></div>
   <button type="button" id="lawan-latihan" hidden></button>
   <div id="adu" hidden><div class="bar"><i></i><i></i><s></s></div><div class="sisa"><i></i></div></div>
   <div id="sinyal" hidden><b>Sinyal lawan hilang</b><small></small></div>
@@ -86,7 +87,7 @@
     <button type="button" id="t-j1" data-t="J1" class="jurus" aria-label="Jurus 1"><svg><use href="#i-j1"/></svg><s></s><s></s><s></s><kbd>U</kbd></button>
     <button type="button" id="t-j2" data-t="J2" class="jurus" aria-label="Jurus 2"><svg><use href="#i-j2"/></svg><s></s><s></s><s></s><kbd>I</kbd></button>
     <button type="button" id="t-j3" data-t="J3" class="jurus" aria-label="Jurus 3"><svg><use href="#i-j3"/></svg><s></s><s></s><s></s><kbd>O</kbd></button>
-    <button type="button" id="t-ulti" data-t="ULTI" aria-label="Jurus pamungkas"><svg><use href="#i-ulti"/></svg><kbd>P</kbd></button>
+    <button type="button" id="t-ulti" data-t="ULTI" aria-label="Siapkan ulti: sekali untuk ulti ringan, dua kali untuk pamungkas, lalu Serang"><svg><use href="#i-ulti"/></svg><s></s><s></s><kbd>P</kbd></button>
     <button type="button" id="t-lempar" data-t="LEMPAR" aria-label="Lempar kunai"><svg><use href="#i-lempar"/></svg><kbd>E</kbd></button>
     <button type="button" id="t-bangkit" data-t="BANGKIT" hidden aria-label="Bangkit"><svg><use href="#i-bangkit"/></svg><kbd>R</kbd></button>
   </div>
@@ -108,7 +109,7 @@
   <div id="info">
     <h3></h3><p class="senjata"></p><p class="sifat"></p>
     <p class="pasif"><b></b> <span></span></p>
-    <ul><li><svg><use href="#i-j1"/></svg><span></span></li><li><svg><use href="#i-j2"/></svg><span></span></li><li><svg><use href="#i-j3"/></svg><span></span></li><li class="u"><svg><use href="#i-ulti"/></svg><span></span></li></ul>
+    <ul><li><svg><use href="#i-j1"/></svg><span></span></li><li><svg><use href="#i-j2"/></svg><span></span></li><li><svg><use href="#i-j3"/></svg><span></span></li><li class="r"><svg><use href="#i-ulti"/></svg><span></span></li><li class="u"><svg><use href="#i-ulti"/></svg><span></span></li></ul>
     <div id="arena"><button type="button" aria-label="Arena sebelumnya"><svg class="ik"><use href="#i-balik"/></svg></button><p aria-live="polite"><small>Arena</small><b></b></p><button type="button" aria-label="Arena berikutnya"><svg class="ik"><use href="#i-balik"/></svg></button></div>
     <div class="lawan4" role="radiogroup" aria-label="Lawan"></div><p id="ket-lawan"></p>
     <button type="button" class="kuas utama" id="gas">Mulai duel</button>
@@ -137,7 +138,8 @@
     <div><dt><svg><use href="#i-j1"/></svg><svg><use href="#i-j2"/></svg><svg><use href="#i-j3"/></svg>Jurus</dt><dd>Ketuk untuk versi biasa, tahan sebentar untuk versi kuat. Bisa disambung dari kombo.</dd></div>
     <div><dt><svg><use href="#i-hindar"/></svg>Hindar</dt><dd>Lolos di detik terakhir bikin lawan melambat. Kalau tombolnya ditahan, kamu menerjang lurus ke lawan.</dd></div>
     <div><dt><svg><use href="#i-tangkis"/></svg>Tangkis</dt><dd>Pas waktunya, senjata lawan mental. Waktu kamu lagi dipukuli, tombol yang sama jadi Ganti Badan: kamu pindah ke belakangnya. Jatahnya empat, pulihnya pelan.</dd></div>
-    <div><dt><svg><use href="#i-ulti"/></svg>Pamungkas</dt><dd>Butuh cakra penuh. Kalau dua pamungkas bertabrakan, siapa yang paling cepat mengetuk yang menang.</dd></div>
+    <div><dt><svg><use href="#i-ulti"/></svg>Dua ulti</dt><dd>Ulti sekali lalu Serang = ulti ringan, butuh setengah cakra. Ulti dua kali lalu Serang = pamungkas, butuh cakra penuh.</dd></div>
+    <div><dt><svg><use href="#i-serang"/></svg>Adu ketuk</dt><dd>Kena pamungkas belum berarti habis. Bilahnya mulai dari tengah: korban yang mengetuk lebih cepat membatalkannya.</dd></div>
     <div><dt><svg><use href="#i-bangkit"/></svg>Bangkit</dt><dd>Muncul sekali tiap ronde waktu darahmu tinggal 40 persen. Kamu jadi lebih cepat, lebih sakit, dan cakramu pulih sendiri.</dd></div>
     <div class="laptop"><dt>Laptop</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gerak <kbd>J</kbd> serang <kbd>K</kbd> lompat <kbd>L</kbd> tangkis <kbd>Shift</kbd> hindar <kbd>Q</kbd> cakra <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd> jurus <kbd>P</kbd> pamungkas <kbd>E</kbd> kunai <kbd>R</kbd> bangkit</dd></div>
   </dl>
@@ -151,7 +153,7 @@
     <h3>Mutu gambar</h3><div class="ruas" id="g-mode" role="radiogroup" aria-label="Mutu gambar"></div><p id="g-ket"></p>
   </div><div>
     <label class="cek"><input type="checkbox" id="v-tenang"><i></i><span>Kurangi guncangan dan kilatan</span></label>
-    <label class="cek"><input type="checkbox" id="v-tahan"><i></i><span>Adu pamungkas: cukup tahan, tidak usah mengetuk</span></label>
+    <label class="cek"><input type="checkbox" id="v-tahan"><i></i><span>Adu ketuk: cukup tahan, tidak usah mengetuk</span></label>
     <label class="cek"><input type="checkbox" id="v-singkat"><i></i><span>Percepat adegan pamungkas yang sudah pernah dilihat</span></label>
   </div></div>
 </section>
@@ -166,32 +168,40 @@
 <script src="../jaga.js?v=5" data-dir="adu-jurus" defer></script>
 <script src="../ejek.js?v=3" defer></script>
 <script src="lib/three.min.js?v=1" defer></script>
-<script src="js/jurus.js?v=1" defer></script>
-<script src="js/laga.js?v=1" defer></script>
-<script src="js/gulung.js?v=1" defer></script>
-<script src="js/bot.js?v=1" defer></script>
+<script src="js/jurus.js?v=2" defer></script>
+<script src="js/laga.js?v=2" defer></script>
+<script src="js/gulung.js?v=2" defer></script>
+<script src="js/bot.js?v=2" defer></script>
 <script src="js/pose-data.js?v=1" defer></script>
-<script src="js/rangka.js?v=1" defer></script>
-<script src="js/gerak.js?v=1" defer></script>
-<script src="js/tulang.js?v=1" defer></script>
-<script src="js/mesin.js?v=1" defer></script>
-<script src="js/badan.js?v=1" defer></script>
-<script src="js/efek.js?v=1" defer></script>
-<script src="js/arena.js?v=1" defer></script>
-<script src="js/benda.js?v=1" defer></script>
-<script src="js/sosok.js?v=1" defer></script>
-<script src="js/kamera.js?v=1" defer></script>
+<script src="js/rangka.js?v=2" defer></script>
+<script src="js/gerak.js?v=2" defer></script>
+<script src="js/punggung.js?v=1" defer></script>
+<script src="js/tulang.js?v=2" defer></script>
+<script src="js/pasca.js?v=1" defer></script>
+<script src="js/mesin.js?v=2" defer></script>
+<script src="js/badan.js?v=2" defer></script>
+<script src="js/efek.js?v=2" defer></script>
+<script src="js/peta.js?v=1" defer></script>
+<script src="js/arena.js?v=2" defer></script>
+<script src="js/benda.js?v=2" defer></script>
+<script src="js/alam.js?v=1" defer></script>
+<script src="js/sosok.js?v=2" defer></script>
+<script src="js/kamera.js?v=2" defer></script>
 <script src="js/sfx.js?v=1" defer></script>
 <script src="js/jurus-efek.js?v=1" defer></script>
-<script src="js/pamungkas.js?v=1" defer></script>
-<script src="js/panggung.js?v=1" defer></script>
+<script src="js/pukulan.js?v=1" defer></script>
+<script src="js/pamungkas.js?v=2" defer></script>
+<script src="js/sinema.js?v=1" defer></script>
+<script src="js/tamat.js?v=1" defer></script>
+<script src="js/perabot.js?v=1" defer></script>
+<script src="js/panggung.js?v=2" defer></script>
 <script src="js/sahut.js?v=1" defer></script>
 <script src="js/kontrol.js?v=1" defer></script>
-<script src="js/hud.js?v=1" defer></script>
-<script src="js/utama.js?v=1" defer></script>
+<script src="js/hud.js?v=2" defer></script>
+<script src="js/utama.js?v=2" defer></script>
 <script src="../relay.js?v=1" defer></script>
 <script src="../lokal.js?v=1" data-dir="adu-jurus" defer></script>
-<script src="js/net.js?v=1" defer></script>
+<script src="js/net.js?v=2" defer></script>
 <script src="js/online.js?v=1" defer></script>
 <script src="../layar.js?v=6" data-putar defer></script>
 <script src="../akun.js?v=9" data-game="adu-jurus" defer></script>

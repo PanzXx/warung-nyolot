@@ -1,0 +1,21 @@
+// Perabot di pinggir arena yang bisa hancur: guci, tumpukan batu, kardus, kristal bara. Hanya tampilan di HP masing-masing, tidak ikut simulasi, dan utuh lagi waktu pertandingan baru.
+// tabrak(x, z, jarak, tenaga) = pecahkan yang ada di dekat situ. Dipanggil js/panggung.js waktu petarung terlempar ke tembok, dibanting, atau terkena akhir ulti (paling banyak empat sekali hentak, yang lain hanya goyang).
+const Perabot = (() => {
+  const { sin, cos, PI, hypot, random } = Math, { bubut } = Benda.alat, P1 = [1, 1, 1], BT = Benda.BENTUK; let L = [], no = -1;
+  Object.assign(BT, {
+    guci(t) { const a = [.62, .30, .20], b = [.86, .72, .50]; bubut(t, [[0, 0], [0, .16], [.16, .30], [.34, .34], [.54, .28]], 12, a, 0); bubut(t, [[.54, .28], [.60, .25], [.66, .17]], 12, b, 3); bubut(t, [[.66, .17], [.74, .15], [.80, .23], [.84, .23], [.84, .13], [.70, .10]], 12, a, 0); },
+    batuTumpuk(t) { const c = [[.36, .42, .38], [.42, .48, .42], [.32, .38, .36], [.46, .52, .46]]; let y = 0; [[.42, .17], [.33, .14], [.25, .12], [.16, .10]].forEach(([r, h], i) => { t.gumpal((i % 2 ? .04 : -.03), y + h, (i % 3 - 1) * .03, r, h, r * .92, c[i], 3, .10, 2, true); y += h * 1.86; }); t.gumpal(.05, y + .02, .02, .10, .05, .09, [.30, .52, .18], 3, .1, 1, true); },
+    kardus(t) { const a = [.52, .36, .20], b = [.64, .47, .28], s = [.80, .72, .54]; t.kotak(0, 0, 0, .62, .46, .54, 0, a, 3); t.kotak(0, .461, 0, .64, .012, .09, 0, s, 3); t.kotak(.08, .47, -.05, .42, .32, .38, .5, b, 3); t.kotak(.08, .792, -.05, .43, .012, .07, .5, s, 3); t.kotak(-.02, .10, .272, .20, .14, .01, 0, [.22, .16, .12], 3); },
+    kristal(t) { const a = [.20, .10, .10], n = [1.5, .46, .12]; t.gumpal(0, .06, 0, .42, .20, .38, a, 3, .25, 1); for (const [x, z, h, r, mx, mz] of [[0, 0, .95, .13, .05, .02], [.18, .10, .62, .09, .16, .08], [-.17, .06, .70, .10, -.14, .05], [.02, -.18, .52, .08, .02, -.16]]) { t.tabung(x, .05, z, r, r * .8, h * .7, 5, n, 1, mx * .7, mz * .7); t.tabung(x + mx * .7, .05 + h * .7, z + mz * .7, r * .8, .005, h * .3, 5, n, 1, mx * .3, mz * .3); } }
+  });
+  const JENIS = [{ b: 'guci', w: [.62, .30, .20], s: 'pecah', u: 1.05 }, { b: 'batuTumpuk', w: [.40, .46, .40], s: 'batu', u: 1.05 }, { b: 'kardus', w: [.60, .43, .25], s: 'patah', u: 1.1 }, { b: 'kristal', w: [1.3, .40, .10], s: 'pecah', u: 1.0, nyala: 1 }];
+  function pasang(n) { no = n; L = []; const m = 13; for (let i = 0; i < m; i++) { const a = (i + .5 + (sin(i * 7.3 + n * 3) * .28)) / m * 2 * PI; if (n === 0 && abs4(a) < .17) continue; const r = 12.95 + .25 * sin(i * 3.7 + n); L.push({ x: cos(a) * r, z: sin(a) * r, a: i * 1.9, u: JENIS[n].u * (1 + .16 * sin(i * 5.1)), g: 0, ada: true }); } }
+  const abs4 = a => { const q = PI / 2, b = ((a % q) + q) % q; return Math.min(b, q - b); }; // jarak sudut ke gapura terdekat
+  function tabrak(x, z, jr, k, G) {
+    if (no < 0) return 0; const D = JENIS[no], { J, butir, kali, rnd } = Efek; let n = 0; const jauh = p => hypot(p.x - x, p.z - z); for (const p of L.slice().sort((a, b) => jauh(a) - jauh(b))) { if (!p.ada) continue; const dx = p.x - x, dz = p.z - z, d = hypot(dx, dz); if (d > jr * 1.8) break; if (d > jr || n > 3) { p.g = 1; continue; } p.ada = false; n++; const l = d || 1, hx = dx / l, hz = dz / l; Efek.batu(p.x, .4 * p.u, p.z, 5, 2.6 + k, D.w, .085); Efek.debu(p.x, p.z, .8, G.debu());
+      kali(14, () => { const a = rnd(0, 6.28), v = rnd(1.5, 4.5) + k; butir({ j: D.nyala && random() < .5 ? J.PERCIK : J.SERPIH, x: p.x, y: rnd(.1, .8) * p.u, z: p.z, vx: cos(a) * v + hx * 2 * k, vy: rnd(1.5, 5), vz: sin(a) * v + hz * 2 * k, u: rnd(.04, .11), s: D.nyala ? .5 : 0, w: random() < .3 ? D.w.map(q => q * 1.5) : D.w, n: rnd(.5, 1), g: 12, h: .8, vr: rnd(-14, 14), lantai: 1, add: D.nyala ? 1 : 0 }); }); if (no === 1) kali(8, () => butir({ j: J.AIR, x: p.x, y: .1, z: p.z, vx: rnd(-3, 3), vy: rnd(3, 6), vz: rnd(-3, 3), u: rnd(.04, .08), w: [.75, .92, 1], n: .6, g: 11, h: .4 })); }
+    if (n) G.suara(D.s); return n;
+  }
+  function gambar(dt, t) { if (no < 0) return; const b = JENIS[no].b; for (const p of L) if (p.ada) { p.g *= Math.exp(-dt * .07); Benda.taruh(b, p.x, 0, p.z, p.u, p.a, P1, { guling: sin(t * 34) * .10 * p.g }); } }
+  return { pasang, tabrak, gambar, get L() { return L; } };
+})();
