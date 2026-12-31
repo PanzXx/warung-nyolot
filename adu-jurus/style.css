@@ -8,7 +8,7 @@ button,a.kuas{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 h1,h2,h3,p,dl,dd,ul{margin:0;padding:0}ul{list-style:none}.ik{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 :focus-visible{outline:3px solid var(--emas);outline-offset:3px}
 #layar{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-.muka{display:block;background:var(--h) url(aset/muka.webp?v=3) 0 0/400% 500%}
+.muka{display:block;background:var(--h) url(aset/muka.webp?v=4) 0 0/400% 500%}
 
 /* ---------- tampilan duel ---------- */
 #hud{position:fixed;inset:0;z-index:4;pointer-events:none}

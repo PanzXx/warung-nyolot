@@ -6,7 +6,9 @@ Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra
 
 Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang membuatnya lebih gesit dan pecah menahan separuh satu pukulan. Ossuary: Bangkit-nya bukan dari darah tipis tapi dari Dread Meter (`dr` 0 sampai 100, diisi pukulan, balasan, tangkisan); selama bangkit semua jurusnya diganti versi `os_x*` di `js/jurus.js`, termasuk pamungkas `os_xul` dengan adegan sendiri.
 
-Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Geraknya meminjam pose `gb` dan `tj` (blok ROCCO di `js/jurus.js` dan `tools/pose-baru.js`); yang memanjangkan tangan, kaki, leher, dan pinggang serta membesarkan tinjunya adalah `js/karet.js`, murni gambar. Tabel `BESAR` di sana = besar tinju tiap jurus.
+Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Geraknya meminjam pose `gb` dan `tj` (blok ROCCO di `js/jurus.js` dan `tools/pose-baru.js`); yang memanjangkan tangan, kaki, leher, dan pinggang serta membesarkan tinjunya adalah `js/karet.js`, murni gambar. Tabel `BESAR` di sana = besar tinju tiap jurus; `ULTI`, `MULUR`, dan `LEHER` = tangan, kaki, badan, dan leher di pamungkas (566 langkah, paling panjang). Permintaan pemilik: pamungkasnya memakai seluruh badan, bukan tangan saja, dan bajunya satu setelan dengan topinya.
+
+**Pamungkas butuh dua gerakan:** `<id>_ul` = sergapan, `<id>_ulx` = seluruh adegannya, sepanjang `n2`. Kalau `ulx` tidak ada, badannya diam tanpa pesan error (`tools/uji.js` memeriksanya).
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
@@ -56,7 +58,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
 - Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
-- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v5-`.
+- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v6-`.
 
 ## Keputusan pemilik
 - Isinya hero Jurus Pamungkas tanpa petinju (Bruno), ditambah Raina, Ossuary, dan Rocco yang dibuat langsung di sini. Raina harus anggun, airnya mengalir, dan cocok buat pemain perempuan. Ossuary harus seram dan penuh adegan sinematik, tanpa mutilasi.
