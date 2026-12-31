@@ -4,7 +4,7 @@
 // Kalau kedua jaringan tidak bisa saling tembus, dipakai server perantara dari relay.js.
 // Kalau isi paket, jurus.js, atau laga.js berubah, NAIKKAN angka di PREFIX: dua versi simulasi yang berbeda tidak boleh bertemu.
 const Net = (() => {
-  const PREFIX = 'adu-jurus-v2-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = typeof Relay === 'undefined' ? { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } : Relay.ES;
+  const PREFIX = 'adu-jurus-v3-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ES = typeof Relay === 'undefined' ? { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } : Relay.ES;
   let peer = null, conn = null, jalur = null, timer = 0, beat = 0, still = 0, prev = 0, friend = '', redial = null, C = null, rtt = 0, selang = 0;
   const uji = { jeda: 0, goyang: 0, hilang: 0 }, bolehUji = ['localhost', '127.0.0.1'].includes(location.hostname); // delay buatan, hanya untuk pengetesan di laptop
   const kini = () => performance.now(), kodeBaru = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => ABC[b % ABC.length]).join(''), rapikan = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);

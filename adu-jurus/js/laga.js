@@ -16,9 +16,9 @@ const Laga = (() => {
 
   // ---------- keadaan ----------
   const petarung = (i, w) => ({ i, w, x: i ? 300 : -300, y: 0, z: 0, vx: 0, vy: 0, vz: 0, hx: i ? -1 : 1, hz: 0, st: DIAM, f: 0, j: 0, ke: 0, kn: 0, rm: .8, gr: 1, hp: K.HP, tg: 100, tgD: 0, ck: 50, gb: K.GANTI, gt: 0, b: [0, 0, 0], np: K.NAFAS, bk: 0, lm: 0, kb: 0, stun: 0, cb: 0, cl: 0, bb: 0, pt: 0, pl: 0, lp: 0,
-    ap: 0, lo: 0, dh: 0, uc: 0, tk: 0, tw: 0, tl: 0, tlT: 0, tp: 0, pr: 0, hs: 0, sk: 0, in: 0, bf: 0, bt: 0, ba: 0, dx: 0, dz: 0, gd: 1, un: 0, ax: 0, az: 0, us: 1, lj: 0, an: 0, td: 0, tn: 0, nj: 0, rt: -1, rj: -1, rT: 0, ps: 0, pa: 0, pn: 0, pw: 0, gm: 0, ek: 0, tc: 0, tq: 0, kk: 0, kw: 0, wj: 0, wu: 0, bu: 0, kd: 0, ks: 0, kl: 0, mu: 0, gu: W[w].jarak, lb: 0, rv: 0, vi: 0, rc: 0, ct: [0, 0, 0], sg: 0, sp: 0, sT: 0 });
+    ap: 0, lo: 0, dh: 0, uc: 0, tk: 0, tw: 0, tl: 0, tlT: 0, tp: 0, pr: 0, hs: 0, sk: 0, in: 0, bf: 0, bt: 0, ba: 0, dx: 0, dz: 0, gd: 1, un: 0, ax: 0, az: 0, us: 1, lj: 0, an: 0, td: 0, tn: 0, nj: 0, rt: -1, rj: -1, rT: 0, ps: 0, pa: 0, pn: 0, pw: 0, gm: 0, ek: 0, tc: 0, tq: 0, kk: 0, kw: 0, wj: 0, wu: 0, bu: 0, kd: 0, ks: 0, kl: 0, mu: 0, gu: W[w].jarak, lb: 0, rv: 0, vi: 0, rc: 0, ct: [0, 0, 0], sg: 0, sp: 0, sT: 0, dr: 0, tt: 0, tu: 0, tj: 0 });
   // ck = cakra, gb = ganti badan (100 per kotak), gt = baru menekan tangkis waktu kena, dx dz = arah serong hindar atau adegan, sg = jurus yang sedang disegel, sp = ulti yang disiapkan (0 tidak, 1 ringan, 2 pamungkas) dan sT = sisa waktunya, wj wu bu = sisa wujud, wujud otomatis dan bangkit yang sudah dipakai
-  // rt rj rT = sambungan rantai yang masih diingat. ps pa pn pw gm = pasif. ek tc tq kk kw = adu ketuk. kd = khodam. ks kl = kaki yang bergantian. gu lb = garis ukur Jarak. rv vi = arah tertukar dan virus. rc = racun. ct = jam bidak. an td tn = aba-aba bot
+  // rt rj rT = sambungan rantai yang masih diingat. ps pa pn pw gm = pasif. ek tc tq kk kw = adu ketuk. kd = khodam. ks kl = kaki yang bergantian. gu lb = garis ukur Jarak. rv vi = arah tertukar dan virus. rc = racun. ct = jam bidak. an td tn = aba-aba bot. dr = Dread Ossuary (0..100). tt tu tj = tetes air Raina, hitungan ke tetes berikutnya, dan jeda sesudah pecah
   function buat({ w = [0, 0], target = 2, seed = 1, latihan = 0, an = [0, 0] } = {}) { const S = { t: 0, fs: 0, ft: 0, r: seed | 0 || 1, wk: K.WAKTU, mg: [0, 0], rd: 1, target, lat: latihan, lt: 0, fk: 0, fi: 0, ad: 0, adT: 0, maju: 1, as: 0, aw: 0, uk: 0, sm: -9999, sn: 0, sl: -9999, P: [petarung(0, w[0]), petarung(1, w[1])], tb: [], ev: [] }; S.P.forEach((f, i) => { f.an = an[i]; }); return S; }
   const salin = S => ({ ...S, mg: S.mg.slice(), P: S.P.map(f => ({ ...f, b: f.b.slice(), ct: f.ct.slice() })), tb: S.tb.map(p => ({ ...p })), ev: [] });
   function rondeBaru(S) { S.P = S.P.map(f => { const n = petarung(f.i, f.w); n.ck = Math.max(50, f.ck); n.in = f.in; n.an = f.an; return n; }); S.tb = []; S.wk = K.WAKTU; S.fs = S.ft = S.lt = S.fk = S.ad = S.adT = S.as = S.aw = S.uk = 0; }
@@ -43,8 +43,10 @@ const Laga = (() => {
   // Arah tongkat terhadap lawan: 1 = mendekat, -1 = menjauh, 0 = menyamping atau diam
   function condong(f, o, n) { const s = stik(n); if (!s) return 0; const [x, z] = selisih(f, o), d = s[0] * x + s[1] * z; return d > .5 ? 1 : d < -.6 ? -1 : 0; }
 
+  // Wujud bangkit yang punya jurus sendiri (Eternal Ossuary): os_m1 menjadi os_xm1, dan seterusnya
+  const naikkan = (f, no) => f.wj > 0 && LIST[no].x >= 0 ? LIST[no].x : no, aslinya = no => LIST[no].asal >= 0 ? LIST[no].asal : no, tambahDr = (S, f, n) => { if (!W[f.w].dread || f.wj > 0 || f.dr >= 100) return; f.dr = Math.min(100, f.dr + n); if (f.dr >= 100) S.ev.push({ t: 'dread', i: f.i }); };
   function mulai(f, no, o) {
-    const m = LIST[no]; f.td = f.an && f.st !== JURUS && m.lv < 4 ? Math.round(f.an * (m.lv > 1 ? .7 : f.y > 0 ? .5 : 1)) : 0; f.tn = f.td; f.nj++; if (m.kaki) { f.ks = f.kl; f.kl = (f.kl + m.kaki) % 2; } ubah(f, JURUS); f.j = no; f.ke = f.kn = f.un = 0; f.rm = m.rem; f.gr = m.gr; f.bf = 0; f.gd = 1; f.lb = 0;
+    no = naikkan(f, no); const m = LIST[no]; f.td = f.an && f.st !== JURUS && m.lv < 4 ? Math.round(f.an * (m.lv > 1 ? .7 : f.y > 0 ? .5 : 1)) : 0; f.tn = f.td; f.nj++; if (m.kaki) { f.ks = f.kl; f.kl = (f.kl + m.kaki) % 2; } ubah(f, JURUS); f.j = no; f.ke = f.kn = f.un = 0; f.rm = m.rem; f.gr = m.gr; f.bf = 0; f.gd = 1; f.lb = 0;
     if (W[f.w].musim && m.lv < 4 && m.el !== undefined && m.el !== f.mu) { f.mu = m.el; f.gd = W[f.w].musim; } f.rt = f.rj = -1; f.rT = 0; if (!W[f.w].gas) f.ps = 0; if (no === W[f.w].ap) f.pa = f.pw = 0; tatap(f, o); rem(f, .3); naik(f, f.y > 0 ? f.vy * .3 : 0); return true;
   }
   const biaya = (f, kuat) => W[f.w].jam || f.sk > 0 ? 0 : kuat && f.wj <= 0 ? K.KUAT : K.BIASA;
@@ -60,7 +62,7 @@ const Laga = (() => {
   function aksi(S, f, o, lanjut = -1, kecuali = -1) {
     const w = W[f.w], a = f.bf, udara = f.y > 0, jarak = selisih(f, o)[2], c = condong(f, o, f.ba);
     if (a === 1 && f.sp) { // ulti yang sudah disiapkan
-      const n = f.sp > 1 && f.ck >= K.CAKRA ? 2 : f.ck >= K.SETENGAH ? 1 : 0; f.sp = 0; if (n) { const no = n > 1 ? w.ul : w.ur; f.ck -= n > 1 ? K.CAKRA : K.SETENGAH; mulai(f, no, o); S.fk = LIST[no].beku; S.fi = f.i; S.ev.push({ t: 'ulti', i: f.i, n }); return true; }
+      const n = f.sp > 1 && f.ck >= K.CAKRA ? 2 : f.ck >= K.SETENGAH ? 1 : 0; f.sp = 0; if (n) { const no = naikkan(f, n > 1 ? w.ul : w.ur); f.ck -= n > 1 ? K.CAKRA : K.SETENGAH; mulai(f, no, o); S.fk = LIST[no].beku; S.fi = f.i; S.ev.push({ t: 'ulti', i: f.i, n }); return true; }
     }
     if (a === 1) {
       if (udara) { if (f.uc || f.ap > 9) return false; return mulai(f, c < 0 || f.ba & IN.TAHAN ? w.ub : lanjut >= 0 ? lanjut : w.u, o); }
@@ -75,7 +77,7 @@ const Laga = (() => {
     if (a === 8) { if (udara && f.lo > 0) return false; if (udara) f.lo = 1; f.bf = 0; ubah(f, UDARA); const s = stik(f.ba); laju(f, s ? s[0] * 9 : 0, s ? s[1] * 9 : 0); naik(f, udara ? K.LOMPAT * .9 : K.LOMPAT); f.y = Math.max(f.y, 1); S.ev.push({ t: 'lompat', i: f.i, x: f.x, y: f.y, z: f.z, dua: udara ? 1 : 0 }); return true; }
     return false;
   }
-  const bisaBangkit = f => !f.bu && f.wj <= 0 && f.hp > 0 && f.hp <= K.HP * K.BANGKIT;
+  const bisaBangkit = f => f.wj <= 0 && f.hp > 0 && (W[f.w].dread ? f.dr >= 100 : !f.bu && f.hp <= K.HP * K.BANGKIT);
 
   const siaga = d => W[d.w].jarak && d.gu >= 30 && (d.st === DIAM || d.st === TAHAN || d.st === UDARA), jalanJarak = f => f.st !== KENA && f.st !== TERBANG && f.st !== KUNCI && f.st !== GOYAH;
   function sela(S, a, d) { if (a.st !== JURUS || a.un || a.f !== 2 || !siaga(d)) return; const m = LIST[a.j]; if (m.lv > 3 || !m.b.length || m.b[0].a < 4 || selisih(a, d)[2] > m.b[0].k[2] + 90 || Math.abs(d.y - a.y) > 150) return; d.gu -= 30; a.lb = m.lv > 1 ? 12 : 14; S.ev.push({ t: 'sela', i: d.i, x: (a.x + d.x) / 2, y: d.y + 92, z: (a.z + d.z) / 2 }); }
@@ -90,12 +92,12 @@ const Laga = (() => {
     const ingat = f.rT > 0 ? f.rj >= 0 ? f.rj : f.rt : -1, cepat = pjg(f.vx, f.vz); f.f++;
     if (w.isi && jalan && !f.pa) { if (f.st === TAHAN || f.st === ISI || f.st === DIAM && cepat < 2.5) { if (++f.ps >= w.isi) { f.pa = 1; f.ps = 0; S.ev.push({ t: 'isi', i: f.i }); } } else if (f.st !== DIAM) f.ps = 0; }
     if (w.gas && jalan && !f.pa && (f.st === DIAM || f.st === HINDAR || f.st === TERJANG) && cepat > 4 && (f.ps += cepat) >= w.gas) { f.pa = 1; f.ps = 0; S.ev.push({ t: 'isi', i: f.i }); }
-    if (f.wj > 0 && --f.wj === 0) S.ev.push({ t: 'surut', i: f.i }); if (f.pw > 0 && --f.pw === 0) f.pa = 0; if (f.pn > 0 && f.st !== JURUS) f.pn = Math.max(0, f.pn - .12); if (f.gm > 0 && --f.gm === 0 && jalan && (o.st === KENA || o.st === TERBANG)) { const [dx, dz, d] = selisih(f, o); if (d < 250) kenai(S, f, o, GEMA, { lv: 1, x: o.x, y: o.y + 84, z: o.z, dx, dz, gaib: 1, gema: 1 }); }
+    if (f.tj > 0) f.tj--; if (f.wj > 0 && !(w.dread && f.un)) { f.wj--; if (w.dread) f.dr = f.wj * 100 / K.WUJUD; if (f.wj === 0) S.ev.push({ t: 'surut', i: f.i }); } if (f.pw > 0 && --f.pw === 0) f.pa = 0; if (f.pn > 0 && f.st !== JURUS) f.pn = Math.max(0, f.pn - .12); if (f.gm > 0 && --f.gm === 0 && jalan && (o.st === KENA || o.st === TERBANG)) { const [dx, dz, d] = selisih(f, o); if (d < 250) kenai(S, f, o, GEMA, { lv: 1, x: o.x, y: o.y + 84, z: o.z, dx, dz, gaib: 1, gema: 1 }); }
     if (f.gt > 0) { f.gt--; if (jalan && f.gb >= K.HGANTI && !f.lp && f.hp > 0 && (f.st === KENA || f.st === TERBANG && f.y > 0)) { ganti(S, f, o); return; } }
     switch (f.st) {
       case DIAM: {
         darat(f); if (jalan) { if (f.bf && aksi(S, f, o, f.bf === 1 ? ingat : -1)) return; if (f.in & IN.TAHAN) { jaga(f); return; } if (f.in & IN.CAKRA && f.ck < K.CAKRA) { ubah(f, ISI); S.ev.push({ t: 'cakra', i: f.i }); return; } }
-        const s = jalan ? stik(f.in) : null, v = w.lari * 1.14 * (f.wj > 0 ? 1.14 : 1); if (s) { laju(f, f.vx + (s[0] * v - f.vx) * .24, f.vz + (s[1] * v - f.vz) * .24); hadap(f, s[0], s[1], .3); } else { rem(f, .76); tatap(f, o, .34); } geser(f); break;
+        const s = jalan ? stik(f.in) : null, v = w.lari * 1.14 * (f.wj > 0 ? 1.14 : 1) * (1 + .014 * f.tt); if (s) { laju(f, f.vx + (s[0] * v - f.vx) * .24, f.vz + (s[1] * v - f.vz) * .24); hadap(f, s[0], s[1], .3); } else { rem(f, .76); tatap(f, o, .34); } geser(f); break;
       }
       case UDARA: {
         if (jalan && f.bf && aksi(S, f, o)) return; const s = jalan ? stik(f.in) : null; if (s) laju(f, f.vx + (s[0] * 10 - f.vx) * .08, f.vz + (s[1] * 10 - f.vz) * .08); naik(f, Math.max(-27, f.vy - K.G)); geser(f); f.y += f.vy; tatap(f, o, .3); if (f.y <= 0) { darat(f); ubah(f, DIAM); S.ev.push({ t: 'darat', i: f.i, x: f.x, z: f.z }); } break;
@@ -113,7 +115,7 @@ const Laga = (() => {
       }
       case SEGEL: {
         rem(f, .82); if (f.y > 0) { naik(f, f.vy - K.G * .25); f.y = Math.max(0, f.y + f.vy); } geser(f); tatap(f, o); if (!jalan) { lepas(f); break; } const c = f.sg, tahan = f.in & [IN.J1, IN.J2, IN.J3][c], kuat = mampu(f, c, 1); if (tahan && f.f < K.SEGEL && kuat) break; if (f.f < 2) break;
-        const k = tahan && kuat ? 1 : 0; if (f.sk > 0) f.sk = 0; else if (w.jam) f.b[c] -= k ? 2 : 1; else tambahCk(f, -biaya(f, k)); mulai(f, w.j[c][k], o); S.ev.push({ t: 'jurus', i: f.i, c, kuat: k }); return;
+        const k = tahan && kuat ? 1 : 0; if (f.sk > 0) f.sk = 0; else if (w.jam) f.b[c] -= k ? 2 : 1; else tambahCk(f, -biaya(f, k)); mulai(f, !k && w.jb[c] >= 0 && condong(f, o, f.in) < 0 ? w.jb[c] : w.j[c][k], o); S.ev.push({ t: 'jurus', i: f.i, c, kuat: k }); return;
       }
       case ISI: { rem(f, .7); geser(f); tatap(f, o, .2); if (f.f >= 9) tambahCk(f, .62 * (f.wj > 0 ? 1.4 : 1)); if (jalan && f.bf && aksi(S, f, o)) return; if (jalan && f.in & IN.TAHAN) { jaga(f); return; } if ((!(f.in & IN.CAKRA) || !jalan || f.ck >= K.CAKRA) && f.f >= 8) { if (f.ck >= K.CAKRA) S.ev.push({ t: 'penuh', i: f.i }); lepas(f); } break; }
       case BANGKIT: laju(f, 0, 0); if (f.f >= 14) lepas(f); break;
@@ -134,7 +136,7 @@ const Laga = (() => {
     if (f.y <= 0 && f.vy < 0) { const v = -f.vy; f.y = 0; if (v > 17 && !f.pl) { f.pl = 1; rem(f, .6); naik(f, jepit(v * .4, 9, 13.5)); f.y = 1; f.bk = 3; S.ev.push({ t: 'lantai', i: f.i, x: f.x, z: f.z, v }); } else { S.ev.push({ t: 'jatuh', i: f.i, x: f.x, z: f.z, v }); rem(f, .55); naik(f, 0); if (f.st !== KO) { darat(f); ubah(f, REBAH); } } }
   }
   // Pindah sekejap ke belakang lawan. Kalau lawannya kejauhan, hanya maju
-  function pindah(S, f, m, o) { const x0 = f.x, y0 = f.y, z0 = f.z, [x, z, d] = selisih(f, o); if (d < 470 && Math.abs(o.y - f.y) < 330) { f.x = o.x + x * m.tp[1]; f.z = o.z + z * m.tp[1]; f.y = o.y > 40 || m.ud ? Math.max(1, o.y + (m.ud ? 12 : 0)) : 0; } else { f.x += x * 260; f.z += z * 260; } dalam(f); tatap(f, o); laju(f, 0, 0); naik(f, 0); S.ev.push({ t: 'pindah', i: f.i, x0, y0, z0, x: f.x, y: f.y, z: f.z }); }
+  function pindah(S, f, m, o) { const x0 = f.x, y0 = f.y, z0 = f.z, [x, z, d] = selisih(f, o); if (m.tp[1] < 0) { f.x += x * m.tp[1] * .8; f.z += z * m.tp[1] * .8; f.y = 0; } else if (d < 470 && Math.abs(o.y - f.y) < 330) { f.x = o.x + x * m.tp[1]; f.z = o.z + z * m.tp[1]; f.y = o.y > 40 || m.ud ? Math.max(1, o.y + (m.ud ? 12 : 0)) : 0; } else { f.x += x * 260; f.z += z * 260; } dalam(f); tatap(f, o); laju(f, 0, 0); naik(f, 0); S.ev.push({ t: 'pindah', i: f.i, x0, y0, z0, x: f.x, y: f.y, z: f.z }); }
   function dalam(f, m = K.R - 28) { const l = pjg(f.x, f.z); if (l > m) { const nx = f.x / l, nz = f.z / l, v = f.vx * nx + f.vz * nz; f.x = nx * m; f.z = nz * m; if (v > 0) { f.vx -= nx * v; f.vz -= nz * v; } } }
   function lempar(S, f, no, o, lv) { const p = PL[no], [hx, hz] = selisih(f, o), g = p.sasar; S.tb.push({ i: f.i, k: no, x: g ? o.x + hx * p.dx : f.x + hx * p.dx, y: g ? p.y : f.y + p.y, z: g ? o.z + hz * p.dx : f.z + hz * p.dx, hx, hz, v: p.vx, vy: f.y > 60 && !g && p.vx > 20 ? -4 : p.vy, n: p.n, lv, gd: f.gd, d: p.tunda, m: p.kali, j: 0, u: S.t, pl: 0 }); const q = S.tb[S.tb.length - 1]; S.ev.push({ t: 'tembak', i: f.i, x: q.x, y: q.y, z: q.z, k: no, hx, hz }); }
   function berubah(S, f) { f.wj = Math.max(f.wj, K.WUJUD); f.hp = Math.min(K.HP, f.hp + 30); f.np = K.NAFAS; S.ev.push({ t: 'wujud', i: f.i, x: f.x, y: f.y, z: f.z }); }
@@ -146,6 +148,7 @@ const Laga = (() => {
     // Bidikan otomatis: penuh selama ancang-ancang, dan mengikuti korban yang terdorong selama pukulannya masih mengenai
     if (t <= m.sl || t <= 2 || m.balik && m.balik.includes(t)) hadap(f, ox, oz); else if (f.ke === 2 && t <= akhirB && !m.tb) hadap(f, ox, oz, .4); else if (m.b.length && t < m.b[0].a && !m.tb) hadap(f, ox, oz, .22);
     if (m.tp) { if (t === 1) S.ev.push({ t: 'niat', i: f.i, lama: m.tp[0], d: m.tp[1] }); if (t === m.tp[0]) pindah(S, f, m, o); }
+    if (m.tps) for (const tp of m.tps) if (t === tp[0]) pindah(S, f, { tp, ud: m.ud }, o);
     const naikJ = m.ud || f.y > 0; let kejarY = false;
     if (t <= m.sl) {
       const jauh = jarak - m.jk, sisa = m.sl - t + 1; majukan(f, jauh < m.kj * 1.15 ? jepit(jauh / sisa, -4, 28) : m.mj); if (f.y > 0 && o.y > 20 && Math.abs(o.y - f.y) < 240 && jarak < 340) { kejarY = true; naik(f, jepit((o.y - f.y) / sisa, -15, 15)); }
@@ -164,7 +167,7 @@ const Laga = (() => {
       if (f.bf === 2 && t >= (kontak ? m.bk : m.bh) && aksi(S, f, o)) return;
       if (buka && f.bf) {
         if (f.bf === 8) { if (kontak && f.ke === 2 && m.lv === 1 && f.y <= 0 && !m.lo && f.j !== w.au) return void mulai(f, w.au, o); if ((m.lo && kontak || !kontak) && aksi(S, f, o)) { if (m.lo && kontak) { majukan(f, 6); naik(f, 20.5); } return; } }
-        else if (f.bf === 1) { if (m.lv > 1 || m.nx >= 0 || !kontak || t >= m.bw || f.sp) { if (aksi(S, f, o, kontak && m.nj >= 0 && t > m.bw + 1 ? m.nj : m.nx)) return; } } else if (f.bf !== 2 && aksi(S, f, o, -1, f.j)) return;
+        else if (f.bf === 1) { if (m.lv > 1 || m.nx >= 0 || !kontak || t >= m.bw || f.sp) { if (aksi(S, f, o, kontak && m.nj >= 0 && t > m.bw + 1 ? m.nj : m.nx)) return; } } else if (f.bf !== 2 && aksi(S, f, o, -1, aslinya(f.j))) return;
       }
       if (!kontak && t < 5 && m.lv === 1 && f.y <= 0 && f.in & IN.TAHAN && f.j !== DJ.banting.no && m.b.length && t < m.b[0].a - 1) { jaga(f); return; }
     }
@@ -186,12 +189,12 @@ const Laga = (() => {
     if (m.adu && f.f === m.adu[0] && !S.as) { S.as = 1; S.aw = 500; for (const q of S.P) q.kk = q.kw = q.tc = q.tq = 0; S.ev.push({ t: 'aduMulai', i: f.i }); }
     if (S.as === 1 && (S.aw <= 0 || S.aw >= 1000 || f.f >= m.adu[1])) {
       const menang = unggul(S, f, o); if (!menang && !S.uk) { batal(S, f, o); return; }
-      let a = f; if (!menang) { a = o; o.un = 1; o.st = JURUS; o.j = W[o.w].ul; o.f = LIST[o.j].adu[1]; o.dx = -f.dx; o.dz = -f.dz; o.ax = f.x; o.az = f.z; poros(o, f.x, f.z); o.us = 1; f.un = 0; ubah(f, KUNCI); } else f.f = m.adu[1]; S.as = 2; S.ev.push({ t: 'aduMenang', i: a.i, d: 1 - a.i }); if (a === o) return;
+      let a = f; if (!menang) { a = o; o.un = 1; o.st = JURUS; o.j = naikkan(o, W[o.w].ul); o.f = LIST[o.j].adu[1]; o.dx = -f.dx; o.dz = -f.dz; o.ax = f.x; o.az = f.z; poros(o, f.x, f.z); o.us = 1; f.un = 0; ubah(f, KUNCI); } else f.f = m.adu[1]; S.as = 2; S.ev.push({ t: 'aduMenang', i: a.i, d: 1 - a.i }); if (a === o) return;
     }
     const gs = S.as === 1 ? (S.aw - 500) * .07 : 0, bentrok = S.uk && S.as === 1, [x, y, h] = bentrok ? [-200, -m.naik, 1] : tempat(m.jl, f.f), [vx, vy] = bentrok ? [0, -m.naik] : tempatV(m.jv, f.f); f.x = f.ax + f.dx * (x + gs); f.z = f.az + f.dz * (x + gs); f.y = Math.max(0, m.naik + y); f.hx = f.dx * h; f.hz = f.dz * h; laju(f, 0, 0); naik(f, 0);
     if (o.st === KUNCI) {
       const k = .3; o.x += (f.ax + f.dx * (vx + gs) - o.x) * k; o.z += (f.az + f.dz * (vx + gs) - o.z) * k; o.y += (Math.max(0, m.naik + vy) - o.y) * (f.f < 20 ? .14 : .5); if (S.as < 2) tatap(o, f); o.f = f.f;
-      for (const p of m.pk) if (p[0] === f.f) { const l = Math.round(p[1] * f.us), akhir = p[0] === m.buang[0]; o.hp = Math.max(S.lat || !akhir ? 1 : 0, o.hp - l); o.cb++; o.cl += l; S.ev.push({ t: 'kena', i: f.i, d: o.i, x: o.x, y: o.y + 90, z: o.z, l, br: p[2], dx: f.hx, dz: f.hz, ulti: 1, cb: o.cb, lv: 4, no: f.j }); if (p[2]) f.bk = o.bk = p[2] > 1 ? 14 : 6; }
+      for (const p of m.pk) if (p[0] === f.f) { const l = Math.round(p[1] * f.us), akhir = p[0] === m.buang[0]; o.hp = Math.max(S.lat || !akhir ? 1 : 0, o.hp - l); o.cb++; o.cl += l; tambahDr(S, f, l * .06); S.ev.push({ t: 'kena', i: f.i, d: o.i, x: o.x, y: o.y + 90, z: o.z, l, br: p[2], dx: f.hx, dz: f.hz, ulti: 1, cb: o.cb, lv: 4, no: f.j }); if (p[2]) f.bk = o.bk = p[2] > 1 ? 14 : 6; }
       if (f.f === m.buang[0]) { const s = m.buang[1] > 0 ? 1 : -1, v = Math.abs(m.buang[1]); o.st = TERBANG; o.f = 0; o.stun = 40; o.bb = K.BEBAN; o.lp = 1; hadap(o, -f.dx * s, -f.dz * s); laju(o, f.dx * s * v, f.dz * s * v); naik(o, m.buang[2]); o.y = Math.max(1, o.y); if (o.hp <= 0) tamat(S, o, f.dx * s, f.dz * s, v, m.buang[2]); }
     }
     if (f.f >= m.n2) { f.un = S.as = S.uk = 0; if (W[f.w].wujud && !m.ringan) berubah(S, f); if (f.y > 0) ubah(f, UDARA); else { darat(f); ubah(f, DIAM); } S.ev.push({ t: 'adeganUsai', i: f.i }); }
@@ -200,20 +203,21 @@ const Laga = (() => {
   // ---------- pukulan ----------
   const lebar = (m, b) => m.lb || (b.k[0] <= -40 ? 40 - b.k[0] * .8 : m.lv > 2 ? 74 : 50);
   // Kotak pukulan b milik f (menghadap hx hz) menyentuh badan d?
-  function sentuh(f, b, l, d) { const x = d.x - f.x, z = d.z - f.z, a = x * f.hx + z * f.hz, s = Math.abs(x * f.hz - z * f.hx), t = d.st === TERBANG || d.st === KO ? 44 : 28, h = d.st === TERBANG || d.st === KO ? 120 : 168; return a > b.k[0] - t && a < b.k[2] + t && s < l + t && f.y + b.k[1] < d.y + h && f.y + b.k[3] > d.y; }
+  // e = jangkauan tambahan (Ossuary waktu bangkit)
+  function sentuh(f, b, l, d, e = 0) { const x = d.x - f.x, z = d.z - f.z, a = x * f.hx + z * f.hz, s = Math.abs(x * f.hz - z * f.hx), t = d.st === TERBANG || d.st === KO ? 44 : 28, h = d.st === TERBANG || d.st === KO ? 120 : 168; return a > b.k[0] - t && a < b.k[2] + t + e && s < l + t + e * .6 && f.y + b.k[1] < d.y + h && f.y + b.k[3] > d.y; }
   function kebal(f) { if (f.kb > 0 || f.lp || f.un || f.st === REBAH || f.st === BANGUN || f.st === KUNCI || f.st === KO || f.st === MENANG || f.st === BANGKIT) return true; const m = LIST[f.j]; return f.st === JURUS && !!m.kb && f.f >= m.kb[0] && f.f <= m.kb[1]; }
-  function sasar(f, d) { if (f.st !== JURUS || f.un) return -1; const m = LIST[f.j]; for (let k = 0; k < m.b.length; k++) { const b = m.b[k]; if (f.f >= b.a && f.f <= b.z && !(f.kn & 1 << k) && !(b.cekal && (d.y > 20 || d.st === JURUS)) && sentuh(f, b, lebar(m, b), d)) return k; } return -1; }
+  function sasar(f, d) { if (f.st !== JURUS || f.un) return -1; const m = LIST[f.j], e = f.wj > 0 && W[f.w].dread && m.lv === 1 ? 26 : 0; for (let k = 0; k < m.b.length; k++) { const b = m.b[k]; if (f.f >= b.a && f.f <= b.z && !(f.kn & 1 << k) && !(b.cekal && (d.y > 20 || d.st === JURUS)) && sentuh(f, b, lebar(m, b), d, e)) return k; } return -1; }
   function menyambar(d, a, lv) { if (d.st !== JURUS || d.un) return -1; const m = LIST[d.j]; if (m.lv > 2 || lv > 2 || m.lv !== lv || m.tb || !m.b.length) return -1; for (let k = 0; k < m.b.length; k++) { const b = m.b[k]; if (d.f >= b.a - 3 && d.f <= b.z + 1 && sentuh(d, b, lebar(m, b), a)) return k; } return -1; }
   function tamat(S, d, dx, dz, v, vy) { d.hp = 0; d.st = KO; d.f = 0; d.lp = 0; d.bk = Math.min(d.bk, 10); v = jepit(v, 11, K.DORONG); laju(d, dx * v, dz * v); naik(d, Math.max(9, vy)); d.y = Math.max(d.y, 1); hadap(d, -dx, -dz); if (S.fs === 1) { S.fs = 2; S.ft = 0; S.lt = 84; S.ev.push({ t: 'ko', i: d.i, x: d.x, y: d.y + 80, z: d.z }); } }
   // Satu-satunya tempat orang menerima pukulan. q: { lv, x, y, z, dx dz (arah dorongan), k, akhir, p (peluru), gaib }
   function kenai(S, a, d, b, q) {
     const ev = (t, o) => S.ev.push({ t, i: a.i, x: q.x, y: q.y, z: q.z, dx: q.dx, dz: q.dz, lv: q.lv, br: b.br, no: q.p ? -1 : a.j, pk: q.p ? q.p.k : -1, k: q.k, ...o }), m = LIST[a.j], { dx, dz } = q, dorong = (f, v, vy) => { laju(f, dx * v, dz * v); naik(f, vy); };
-    if (d.st === HINDAR && d.f <= K.HK) { if (d.f <= K.HS && d.hs <= 0) { d.hs = 300; d.sk = 170; d.np = K.NAFAS; tambahCk(d, 8); a.lm = 70; ev('sakti', { d: d.i }); } else ev('lolos', { d: d.i }); return false; }
+    if (d.st === HINDAR && d.f <= K.HK) { if (d.f <= K.HS && d.hs <= 0) { d.hs = 300; d.sk = 170; d.np = K.NAFAS; tambahCk(d, 8); tambahDr(S, d, 12); a.lm = 70; ev('sakti', { d: d.i }); } else ev('lolos', { d: d.i }); return false; }
     if (d.st === TERJANG && q.p && q.lv === 1) { q.p.n = 0; ev('tebasPeluru', { d: d.i }); return 'balik'; } if (kebal(d)) { if (d.st === JURUS) ev('lolos', { d: d.i }); return false; }
     const balik = d.rv, awal = !a.ke, wa = W[a.w], wd = W[d.w], tepat = wa.ujung && !q.p && !q.gaib && q.lv < 4 && selisih(a, d)[2] >= wa.ujung ? 1 : 0; if (!q.p && !q.gema) a.ke = Math.max(a.ke, 1);
     if (d.st === TAHAN && !q.gaib && !b.cekal) {
       hadap(d, -dx, -dz); if ((d.tk <= d.tw || d.tp > 0) && q.lv < 4) { // tangkis tepat waktu
-        d.tp = 20; d.stun = 0; d.f = 0; d.pr = 18; d.tl = 0; tambahCk(d, 12); d.np = Math.min(K.NAFAS, d.np + 100); d.bk = 7; S.lt = Math.max(S.lt, 12); ev('tangkis', { d: d.i, p: q.p ? 1 : 0 });
+        d.tp = 20; d.stun = 0; d.f = 0; d.pr = 18; d.tl = 0; tambahCk(d, 12); tambahDr(S, d, 14); d.np = Math.min(K.NAFAS, d.np + 100); d.bk = 7; S.lt = Math.max(S.lt, 12); ev('tangkis', { d: d.i, p: q.p ? 1 : 0 });
         if (q.p) { const D = PL[q.p.k]; if (!D.vx || D.utuh) { q.p.n = 0; return 'balik'; } q.p.i = d.i; q.p.m = 1; q.p.hx = -q.p.hx; q.p.hz = -q.p.hz; q.p.v = Math.abs(q.p.v) * 1.2; q.p.vy = 0; q.p.n = D.n; return 'balik'; }
         if (q.lv === 1 || q.akhir) { a.tg = Math.max(0, a.tg - 22); a.bk = 12; pulih(a); a.kn = 0; if (a.y > 0) { ubah(a, TERBANG); a.stun = 30; dorong(a, -7, 7); } else { ubah(a, GOYAH); a.stun = a.tg <= 0 ? 66 : 36; if (a.tg <= 0) a.tg = 50; dorong(a, -9, 0); } } else a.bk = 6; return true;
       }
@@ -224,8 +228,10 @@ const Laga = (() => {
     const mm = LIST[d.j]; if (d.st === JURUS && mm.zr && d.f >= mm.zr[0] && d.f <= mm.zr[1] && b.br < 2 && q.lv < 4) { const l = Math.round(b.l * .7); d.hp = Math.max(1, d.hp - l); d.bk = 2; if (!q.p) a.bk = 4; ev('zirah', { d: d.i, l }); return true; }
     if (wd.badak && d.st === JURUS && !d.un && mm.lv < 3 && d.y <= 0 && d.f <= (mm.b.length ? mm.b[mm.b.length - 1].z : 9) && b.br < 1 && q.lv < 3 && d.tg > 0) { const l = Math.round(b.l * .85); d.tg = Math.max(0, d.tg - 12 - b.tg * .8); d.tgD = 75; d.hp = Math.max(1, d.hp - l); d.bk = 2; tambahCk(d, 1.5); if (!q.p) a.bk = Math.min(4, b.q); ev('zirah', { d: d.i, l }); return true; }
     const goyah = d.st === GOYAH, balas = d.st === JURUS && d.f < (mm.b[0] ? mm.b[0].a : 9) || d.st === ISI || d.st === SEGEL; if (goyah) d.stun = 0;
-    const l = Math.max(1, Math.round(b.l * SKALA[Math.min(d.cb, SKALA.length - 1)] * (q.gd || a.gd) * (goyah ? 1.2 : balas ? 1.12 : 1) * (tepat ? 1.24 : 1) * (wa.pertama && !d.cb && q.lv < 4 && !q.gema ? wa.pertama : 1) * (a.wj > 0 ? 1.13 : 1) * wa.tenaga)), udara = d.y > 0 || d.st === TERBANG; d.hp = S.lat || q.lv === 4 ? Math.max(1, d.hp - l) : d.hp - l; d.cb++; d.cl += l; d.bb += b.bb; if (d.sp) { d.sp = 0; S.ev.push({ t: 'siapUlti', i: d.i, n: 0 }); } d.rt = d.rj = -1; d.rT = 0; if (!wd.gas) d.ps = 0; if (b.br || wd.isi) d.pa = d.pw = d.pn = 0; else d.pn = Math.max(0, d.pn - 12); const lemah = 1 - .028 * Math.min(d.cb, 18);
+    let tetes = 1; if (wd.tetes && d.tt > 0 && d.tj <= 0 && q.lv < 4 && !q.gema) { d.tt--; d.tj = 26; tetes = .5; S.ev.push({ t: 'tetesPecah', i: d.i, x: d.x, y: d.y + 100, z: d.z, n: d.tt }); }
+    const l = Math.max(1, Math.round(b.l * tetes * (1 + .012 * a.tt) * SKALA[Math.min(d.cb, SKALA.length - 1)] * (q.gd || a.gd) * (goyah ? 1.2 : balas ? 1.12 : 1) * (tepat ? 1.24 : 1) * (wa.pertama && !d.cb && q.lv < 4 && !q.gema ? wa.pertama : 1) * (a.wj > 0 ? 1.13 : 1) * wa.tenaga)), udara = d.y > 0 || d.st === TERBANG; d.hp = S.lat || q.lv === 4 ? Math.max(1, d.hp - l) : d.hp - l; d.cb++; d.cl += l; d.bb += b.bb; if (d.sp) { d.sp = 0; S.ev.push({ t: 'siapUlti', i: d.i, n: 0 }); } d.rt = d.rj = -1; d.rT = 0; if (!wd.gas) d.ps = 0; if (b.br || wd.isi) d.pa = d.pw = d.pn = 0; else d.pn = Math.max(0, d.pn - 12); const lemah = 1 - .028 * Math.min(d.cb, 18);
     if (q.lv < 4) { tambahCk(a, (l * .05 + .5) * (m.lv > 1 && !q.p ? .4 : 1) + (tepat ? 2 : 0)); tambahCk(d, l * .035); } if (wa.jam && awal && !q.gema) for (let c = 0; c < 3; c++) a.ct[c] += 9; if (!q.p && !q.gema) a.ke = 2; if (m.kait && !q.p && !q.gaib && d.hp > 0) { a.pa = 1; a.pw = 270; S.ev.push({ t: 'isi', i: a.i }); }
+    if (q.lv < 4) { tambahDr(S, a, l * .15 + 1 + (balas ? 8 : 0)); if (wa.tetes && !q.gaib && a.tt < 5 && ++a.tu >= wa.tetes) { a.tu = 0; a.tt++; S.ev.push({ t: 'tetes', i: a.i, n: a.tt }); } }
     if (wa.panas && !q.gaib) { if (a.pw > 0) { if (q.lv < 4 && !a.gm) a.gm = 7; } else if ((a.pn += wa.panas) >= 100) { a.pn = 0; a.pw = 300; S.ev.push({ t: 'isi', i: a.i }); } } if (!q.gaib) { d.bk = b.q; if (!q.p) a.bk = b.q; } else d.bk = Math.max(d.bk, b.q);
     if (wa.telan && q.lv < 4) a.hp = Math.min(K.HP, a.hp + Math.round(l * wa.telan)); if (wa.khodam && !q.p && !q.gaib && q.lv < 4 && d.hp > 0 && ++a.kd >= wa.khodam) { a.kd = 0; lempar(S, a, wa.khodamP, d, 1); }
     if (b.rc) d.rc = Math.min(420, d.rc + b.rc); if (wa.virus && !q.gema && q.lv < 4 && d.rv <= 0 && (d.vi += wa.virus) >= 100) { d.vi = 0; d.rv = 130; } if (b.rv) d.rv = Math.max(d.rv, b.rv); if (d.rv && !balik) S.ev.push({ t: 'retas', i: a.i, d: d.i, x: d.x, y: d.y, z: d.z });

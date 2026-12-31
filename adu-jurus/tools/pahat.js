@@ -103,7 +103,7 @@ function buat(h, Tubuh, H) {
   const jml = hasil.map(r => [r.v.length, r.idx.length]), kepala = Buffer.from(JSON.stringify({ j: jml }).padEnd(60)), buf = [Buffer.from(Uint32Array.of(kepala.length).buffer), kepala]; for (const { v, idx } of hasil) { const b = Buffer.alloc(v.length * 24); v.forEach((q, i) => { const o = i * 24; for (let k = 0; k < 3; k++) b.writeInt16LE(jepit(round(q.p[k] / 2.4 * 32767), -32767, 32767), o + k * 2); for (let k = 0; k < 3; k++) b.writeInt8(jepit(round(q.n[k] * 127), -127, 127), o + 8 + k); b.writeInt8(round(q.cv * 127), o + 11); for (let k = 0; k < 3; k++) b[o + 12 + k] = jepit(round(q.c[k] * 255), 0, 255); b[o + 15] = round(q.a * 255); b[o + 16] = q.b[0]; b[o + 17] = q.b[1]; b[o + 18] = round(q.b[2] * 255); b[o + 19] = round(q.g * 255); b[o + 20] = round(jepit(q.ao, 0, 1) * 255); b[o + 21] = q.k; }); buf.push(b, Buffer.from(Uint16Array.from(idx).buffer)); if (idx.length / 3 % 2) buf.push(Buffer.alloc(2)); }
   fs.writeFileSync(path.join(__dirname, '..', 'aset', 't-' + h + '.bin'), Buffer.concat(buf)); return `${h}: ${hasil.map(r => r.v.length + ' titik ' + r.idx.length / 3 + ' segitiga').join(' | ')} | ${round(Buffer.concat(buf).length / 1024)} KB`;
 }
-module.exports = { B, putar, smin, smax, halus, jepit };
+module.exports = { B, putar, smin, smax, halus, jepit, jaring, sederhana };
 if (require.main === module) {
   const Tubuh = require('../js/rangka.js'), semua = Object.keys(Tubuh.UKURAN), mau = process.argv.slice(2).filter(h => semua.includes(h)), L = mau.length ? mau : semua;
   if (L.length === 1) { const t = Date.now(); console.log(buat(L[0], Tubuh, require('./pahat-hero.js')), ((Date.now() - t) / 1000).toFixed(1) + 's'); }

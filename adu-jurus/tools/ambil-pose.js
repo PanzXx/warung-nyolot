@@ -1,7 +1,7 @@
-// Mengambil semua pose dan data hero dari game Jurus Pamungkas (../stickman-nyolot) menjadi js/pose-data.js. Jalankan lagi hanya kalau pose di sana berubah: node tools/ambil-pose.js
+// Mengambil semua pose dan data hero dari game Jurus Pamungkas (../stickman-nyolot) menjadi js/pose-data.js. Pose Raina dan Ossuary ada di tools/pose-baru.js. Jalankan lagi kalau posenya berubah: node tools/ambil-pose.js
 // Bentuk tiap animasi: "panjang/kunci/kunci...", kunci = waktu x10, huruf perpindahan, lalu huruf kolom + angka untuk kolom yang berubah dari kunci sebelumnya (kolom pecahan dikali 100)
 const fs = require('fs'), path = require('path'), D = path.join(__dirname, '../../stickman-nyolot/js/');
-globalThis.Jurus = require(D + 'jurus.js'); globalThis.Pose = require(D + 'pose.js'); for (const f of fs.readdirSync(D).filter(f => /^hero-/.test(f))) require(D + f); globalThis.Kaki = require(D + 'kaki.js');
+globalThis.Jurus = require(D + 'jurus.js'); globalThis.Pose = require(D + 'pose.js'); for (const f of fs.readdirSync(D).filter(f => /^hero-/.test(f))) require(D + f); globalThis.Kaki = require(D + 'kaki.js'); require('./pose-baru.js');
 const P = Pose, HURUF = 'abcdefghijklmnopqrstuvwxyzABCDEFGH', PECAH = new Set(['rr', 'sr', 'tw', 'dt', 'sk', 'lw', 'hl'].map(n => P.IX[n])), NAMA = new Map(Object.entries(P.EASE).map(([k, f]) => [f, k])), out = {}; let nk = 0;
 for (const [id, a] of Object.entries(P.AN)) {
   if (id.startsWith('pj_') || /[a-z0-9]L$/.test(id) && P.AN[id.slice(0, -1)]) continue; let lalu = Array(P.N).fill(0);
