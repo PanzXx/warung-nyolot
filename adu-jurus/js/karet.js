@@ -102,6 +102,7 @@ const Karet = (() => {
     if (st === ST.KENA || st === ST.TERBANG || st === ST.GOYAH || st === ST.KUNCI || st === ST.KO) { isi({ lh: st === ST.GOYAH ? .12 : .35, bd: .06 }); for (const g of K.g) g.lm = 1; }
     if (V.an === 'kr_isi') { const t = w * .16; for (const q of [0, 1]) { const g = K.g[q], u = (t + q * .5) % 1; g.gb[0] = u; g.gb[1] = .7 * sin(PI * u); mau[q] = 1.25 + .5 * max(0, sin((u - .1) * 2 * PI)); g.pt = sin(w * .05) * .6; } isi({ bd: .10 * sin(w * .32), pl: 16 * sin(w * .11) }); }
     if (V.an === 'kr_menang' && !V.paksa || V.an === 'kr_bangkit') for (const q of [0, 1]) { const g = K.g[q], k = halus(4, 18, V.t); g.gl = .13 * k; g.lm = .8; mau[q] = 1 + .5 * k; isi({ bd: .05 * k * sin(w * .2) }); }
+    { const p = V.lk || 0; if ((V.an === 'lari' || V.an === 'diam') && p > .02 && p < .96) for (const q of [0, 1]) K.g[q].tg = .95; } // tangannya sedang diayun ke belakang atau kembali: lengannya kencang supaya kepalannya tidak terpelintir
     if (V.an === 'diam') isi({ bd: .022 * sin(w * .09), pl: 5 * sin(w * .045) });
   }
 

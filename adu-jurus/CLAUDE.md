@@ -60,6 +60,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 - `Mesin.lewat = true` = simulasi jalan tanpa menggambar (dipakai alat foto). Ukuran kanvas hanya diubah tepat sebelum menggambar.
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
 - Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
+- Lengan waktu lari (`js/tulang.js`): arah senjata dikunci ke lengan bawah (`w` di `LARI`), karena kalau bilahnya pas searah dengan lengan, telapaknya berputar bolak-balik. Peralihan dari dan ke lari dibatasi kecepatan putarnya (`menuju`, `pilin`, disimpan di `L.telapak`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
 - Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v7-`.
 
@@ -71,7 +72,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 - Badan harus lentur dari pinggang sampai kepala. Efek pukulan mengikuti alatnya: hanya senjata tajam yang meninggalkan bekas tebasan, tinju dan tendangan tidak.
 - Kamera agak jauh, tempo tidak terburu-buru, banyak gerak lambat di saat penting. Postur seperti orang sungguhan: kaki melangkah, lawan terhuyung, badan tidak terlipat dua.
 - Pamungkas harus panjang, sinematik, dan memakai seluruh badan.
-- **Lari gaya ninja, bukan lari biasa** (tabel `LARI` di `js/gerak.js`): badan condong, dua tangan lurus ke belakang dan bergoyang bersamaan, garis bahu selalu datar (jangan memutar atau memiringkan dada waktu lari, itu yang dulu membuat bahu naik turun bergantian). Satu pedang (`kt`, `ng`) = lari samurai, pedang di belakang. Tongkat (`md`) = terselip di ketiak, telapak kiri menjaga dada. Kepala mengikuti arah lari.
+- **Lari gaya ninja, bukan lari biasa** (tabel `LARI` di `js/gerak.js`): badan condong hampir 50 derajat, dua tangan lurus ke belakang setinggi bahu dan nyaris diam, garis bahu selalu datar (jangan memutar atau memiringkan dada waktu lari, itu yang dulu membuat bahu naik turun bergantian). Satu pedang (`kt`, `lm`, `ng`, `jr`; `dt: 1`) = dua tangan tetap di gagang, di samping pinggul kanan, bilahnya ke belakang. Tongkat (`md`) = terselip di ketiak, telapak kiri menjaga dada. Kepala mengikuti arah lari.
 - Ultimate harus membawa lawan pindah alam dan menabrak sesuatu, dan harus bisa dibatalkan lewat adu ketuk yang adil. Fatality wajib ada untuk semua hero.
 
 ## Mengetes
