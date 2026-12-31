@@ -1,7 +1,7 @@
 // Rok panjang yang dihitung sebagai kain: sangkar 12 jalur x 4 baris di sekeliling pinggul. Tiap titik ditarik gravitasi dan angin, saling terikat, lalu didorong keluar oleh paha dan betis,
 // jadi lututnya mengangkat kain, bukan menembusnya. Shader badan (js/badan.js, KAIN) menggeser titik-titik rok mengikuti sangkar ini. Hanya gambar, tidak pernah dibaca simulasi.
 const Kain = (() => {
-  const KC = 12, KR = 4, Y0 = 1.0, { sin, cos, PI, sqrt, hypot, min, max, abs, exp } = Math, HERO = { rn: 1, kt: 1, kb: 1 }, TJ = [.055, .078, .070, .056], bola = new Float64Array(14 * 4);
+  const KC = 12, KR = 4, Y0 = 1.0, { sin, cos, PI, sqrt, hypot, min, max, abs, exp } = Math, HERO = { rn: 1, kt: 1, kb: 1 }, TJ = [.055, .078, .070, .056], bola = new Float64Array(16 * 4);
   // Jari-jari dan tinggi sangkar dibaca dari jalanya sendiri: rata-rata titik rok di tiap jalur dan baris
   function ukur(g) {
     const P = g.attributes.position.array, B = g.attributes.aB.array, n = P.length / 4, R = new Float64Array(KC * KR), W = new Float64Array(KC * KR); let y1 = 1; const rok = i => { const a = B[i * 4], b = B[i * 4 + 1]; return a > 31 && a < 36 || b > 31 && b < 36; }, q = v => v / 32767 * 2.4; for (let i = 0; i < n; i++) if (rok(i)) y1 = min(y1, q(P[i * 4 + 1])); y1 += .01;
@@ -10,8 +10,8 @@ const Kain = (() => {
     const D = new Float64Array(KC * KR * 3); for (let j = 0; j < KR; j++) for (let k = 0; k < KC; k++) { const a = k / KC * 2 * PI, o = j * KC + k; D[o * 3] = sin(a) * R[o]; D[o * 3 + 1] = Y0 - (Y0 - y1) * (j + 1) / KR; D[o * 3 + 2] = -cos(a) * R[o]; } return { D, y1, R };
   }
   function buat(h, g) { if (!HERO[h]) return null; const U = g.ukurKain || (g.ukurKain = ukur(g)), n = KC * KR; return { U, X: new Float64Array(n * 3), O: new Float64Array(n * 3), A: new Float64Array(n * 3), V: Array.from({ length: n }, () => new THREE.Vector4()), baru: true, px: 0, py: 0, pz: 0, e: 1, f: Math.random() * 9, t: 0 }; }
-  // Tulang kaki dijadikan deretan bola: paha empat, betis tiga
-  function isiBola(M, sendi, tg) { let c = 0; for (const [i, jp, jl] of [[10, 10, 11], [11, 11, 12], [13, 13, 14], [14, 14, 15]]) { const o = i * 12, a = sendi[jp], b = sendi[jl], paha = i === 10 || i === 13, m = paha ? 4 : 3; for (let s = 0; s < m; s++) { const u = paha ? .25 + s * .25 : .22 + s * .26, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, z = a[2] + (b[2] - a[2]) * u; bola[c++] = M[o] * x + M[o + 1] * y + M[o + 2] * z + M[o + 3]; bola[c++] = M[o + 4] * x + M[o + 5] * y + M[o + 6] * z + M[o + 7]; bola[c++] = M[o + 8] * x + M[o + 9] * y + M[o + 10] * z + M[o + 11]; bola[c++] = (paha ? .092 - s * .008 : .066 - s * .004) * tg; } } return c / 4; }
+  // Tulang kaki dijadikan deretan bola: paha lima (yang pertama pangkalnya, supaya pinggul tidak menembus waktu paha terangkat), betis tiga
+  function isiBola(M, sendi, tg) { let c = 0; for (const [i, jp, jl] of [[10, 10, 11], [11, 11, 12], [13, 13, 14], [14, 14, 15]]) { const o = i * 12, a = sendi[jp], b = sendi[jl], paha = i === 10 || i === 13, m = paha ? 5 : 3; for (let s = 0; s < m; s++) { const u = paha ? s * .25 || .05 : .22 + s * .26, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, z = a[2] + (b[2] - a[2]) * u; bola[c++] = M[o] * x + M[o + 1] * y + M[o + 2] * z + M[o + 3]; bola[c++] = M[o + 4] * x + M[o + 5] * y + M[o + 6] * z + M[o + 7]; bola[c++] = M[o + 8] * x + M[o + 9] * y + M[o + 10] * z + M[o + 11]; bola[c++] = (paha ? .1 - s * .008 : .066 - s * .004) * tg; } } return c / 4; }
   function ayun(K, M, sendi, tg, dt, angin) {
     const { U, X, O, A, V } = K, D = U.D, n = KC * KR, e = min(2, dt * 60); if (e <= 0) return; const px = M[1] * Y0 + M[3], py = M[5] * Y0 + M[7], pz = M[9] * Y0 + M[11];
     // A = tempat kain itu kalau menempel kaku di pinggul. Bentuk santainya: ikut putaran pinggul tetapi menggantung lurus ke bawah
