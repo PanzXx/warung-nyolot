@@ -1,6 +1,7 @@
-// Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman.
+// Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman. santai = tidak ada menang kalah, jadi tidak tampil di rekor Profil.
 // save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas.
 const GAMES = [
+  { dir: 'wildernest', save: 'wildernest', name: 'Wildernest', jenis: 'Jelajah 3D', line: 'Jelajahi hutan sebagai roh kecil, berubah menjadi Phoenix, lalu terbang melintasi danau, gunung, dan pulau melayang. Sendiri atau berempat.', info: 'Sendiri dan online', online: true, santai: true },
   { dir: 'adidaya', save: 'adidaya', name: 'Adidaya', jenis: 'Arena hero 3D', line: 'Sepuluh hero dengan kekuatan yang tidak ada kembarannya. Terbang, berayun, menghilang, atau memutar waktu, lalu tumbangkan semua lawan.', info: 'Bot dan online', online: true },
   { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Tujuh belas hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Bot dan online', online: true },
   { dir: 'sergap', save: 'sergap', name: 'Sergap', jenis: 'FPS arena', line: 'Bidik, tembakkan kabel, melesat ke atap, lalu keluarkan jurus tokohmu. Yang pertama mencapai target menang.', info: 'Bot dan online', online: true },

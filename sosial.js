@@ -7,7 +7,7 @@ const Sosial = (() => {
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, baca = k => { try { return obj(JSON.parse(localStorage.getItem(k))); } catch { return {}; } }, UID = /^[A-Za-z0-9]{20,40}$/;
   const uid = () => (typeof Akun !== 'undefined' && Akun.uid) || '', masuk = () => typeof Akun !== 'undefined' && !!Akun.name;
   // Daftar game dari games.js, dimuat hanya kalau perlu
-  let minta = null; const daftar = () => minta ||= new Promise(ok => { if (typeof GAMES !== 'undefined') return ok(GAMES); const s = document.createElement('script'); s.src = AKAR + 'games.js?v=25'; s.onload = () => ok(GAMES); s.onerror = () => { minta = null; ok([]); }; document.head.append(s); });
+  let minta = null; const daftar = () => minta ||= new Promise(ok => { if (typeof GAMES !== 'undefined') return ok(GAMES); const s = document.createElement('script'); s.src = AKAR + 'games.js?v=26'; s.onload = () => ok(GAMES); s.onerror = () => { minta = null; ok([]); }; document.head.append(s); });
 
   // ---------- level dan gelar ----------
   const batas = l => 40 * l * (l - 1), level = xp => Math.floor((1 + Math.sqrt(1 + Math.max(0, xp) / 10)) / 2); // level 2 = 80 XP, level 5 = 800, level 10 = 3.600

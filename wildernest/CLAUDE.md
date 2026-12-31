@@ -1,6 +1,6 @@
 # Wildernest
 
-Jelajah hutan 3D 1 sampai 4 orang. Pemain mulai sebagai roh hutan kecil, lalu berubah menjadi Phoenix, terbang bebas, dan hinggap di pohon raksasa. Tidak ada menang atau kalah. Three.js lokal, PeerJS, tanpa build. **Belum ada di `games.js`** (menunggu keputusan pemilik), jadi belum memakai `akun.js`, `sosial.js`, dan `pembuka.js`.
+Jelajah hutan 3D 1 sampai 4 orang. Pemain mulai sebagai roh hutan kecil, lalu berubah menjadi Phoenix, terbang bebas, dan hinggap di pohon raksasa. Tidak ada menang atau kalah. Three.js lokal, PeerJS, tanpa build. Di `games.js` diberi `santai: true`, jadi tidak tampil di rekor Profil dan tidak memanggil `Sosial.hasil`. `akun.js` dipakai supaya bisa mengajak teman; belum ada progres yang disimpan. Sampul (`cover.svg`, `cover.webp`, `pembuka.webp`) adalah potret dari dalam game: latar dan burungnya dipisah supaya bisa bergerak.
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
