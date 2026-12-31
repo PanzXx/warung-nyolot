@@ -2,7 +2,7 @@
 // Babak satu = 0..adu[0], babak dua = adu[1]..akhir (di dunia lain). Di antaranya hanya ada kalau dua pamungkas bertabrakan (adu ketuk).
 const Pamungkas = (() => {
   const { J, butir, kali, tebas, petir, retak, batu, pilar, garis, kilat, senter, benturan, debu, debuArah, hantam, sembur, isap, rnd, arahAcak } = Efek, { sin, cos, PI, min, max, hypot, abs, floor, random, atan2, exp } = Math, JE = JurusEfek, Q = JE.alat, TEMA = JE.TEMA, { LIST, W } = Laga, P1 = [1, 1, 1], halus = u => (u = max(0, min(1, u)), u * u * (3 - 2 * u)), keluar = u => 1 - (1 - max(0, min(1, u))) ** 3, API = JE.API;
-  let G = null, A = null, B = null, m = null, H = null, kunci = '', t0 = -1, sisi = 1, buka = 0, bukaMau = 0, mode = '', ox = 0, oz = 0, dx = 1, dz = 0, tk = 0, selesaiT = 0; const X = {};
+  const alatG = new Proxy({}, { get: (_, k) => G[k] }); let G = null, A = null, B = null, m = null, H = null, kunci = '', t0 = -1, sisi = 1, buka = 0, bukaMau = 0, mode = '', ox = 0, oz = 0, dx = 1, dz = 0, tk = 0, selesaiT = 0; const X = {};
   const w1 = () => TEMA[A.id].w, w2 = () => TEMA[A.id].w2, dd = () => B.T.dada, su = (n, a) => G.suara(n, a), tanah = () => G.tanah();
   // titik di sumbu adegan: x ke depan penyerang, s menyamping (ke arah kamera)
   const ttk = (x, y, s = 0) => [ox + dx * x - dz * sisi * s, y, oz + dz * x + dx * sisi * s];
@@ -37,7 +37,14 @@ const Pamungkas = (() => {
   function letak(r) { if (r === 'A') return A.T.kepala; if (r === 'D') return B.T.kepala; const a = A.L, b = B.L; return r === 'a' ? [a.x, a.y, a.z] : r === 'd' ? [b.x, b.y, b.z] : r === 'm' ? [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2] : [ox, 0, oz]; }
   function kameraKini() {
     if (!A) return null; const t = tk; if (mode === 'ringan') return kameraRingan(t); if (mode === 'adu') { const c = letak('m'), a = .25 * sin(G.S.t * .012), d = 4.5, z = [-dz * sisi, dx * sisi]; return { p: [c[0] + z[0] * d * cos(a) + dx * d * sin(a), c[1] * .9 + .75 + .25 * sin(G.S.t * .02), c[2] + z[1] * d * cos(a) + dz * d * sin(a)], l: [c[0], c[1] + 1.15, c[2]], fov: 44 }; }
+    { const td = Babak.dalam(m, tk); if (td >= 0) return kameraBabak(td); }
     const L = KAMERA[kunci]; let k = 0; while (k < L.length - 1 && L[k + 1][0] <= t) k++; const s = L[k], sampai = L[k + 1] ? L[k + 1][0] : m.n2, u = max(0, min(1, (t - s[0]) / max(1, min(60, sampai - s[0])))), e = keluar(u * .8), c = letak(s[1]), P = [2, 3, 4].map((q, i) => s[q] + ((s[9 + i] === undefined ? s[q] : s[9 + i]) - s[q]) * e), g = letak(s[5]); let p = [c[0] + dx * P[0] - dz * sisi * P[2], max(.2, c[1] + P[1]), c[2] + dz * P[0] + dx * sisi * P[2]]; if (buka < .5) { const r = hypot(p[0], p[2]); if (r > 12.4) { p[0] *= 12.4 / r; p[2] *= 12.4 / r; } } return { p, l: [g[0], g[1] + s[6], g[2]], fov: s[7], g: s[8] * sisi };
+  }
+
+  // Babak tengah: potongannya dari js/babak-rupa.js. Sudut dihitung dari arah hadap yang jadi acuannya, jadi tidak pernah melintasi garis lawan
+  function kameraBabak(t) {
+    const L = BABAK[kunci].kam; let k = 0; while (k < L.length - 1 && L[k + 1][0] <= t) k++; const [ta, s] = L[k], tz = L[k + 1] ? L[k + 1][0] : m.bab.n, u = halus((t - ta) / max(1, tz - ta)) * .6 + keluar((t - ta) / max(1, tz - ta)) * .4, c = letak(s[0]), g = letak(s[7]), a = A.L, b = B.L; if (X.kk !== k) { X.kk = k; const arah = (b.x - a.x) * dx + (b.z - a.z) * dz >= 0 ? 1 : -1; X.kh = s[0] === 'D' || s[0] === 'd' && s !== undefined && s[3] < 60 ? -arah : arah; }
+    const r = s[1] + (s[2] - s[1]) * u, q = (s[3] + (s[4] - s[3]) * u) * PI / 180, x = cos(q) * r * X.kh, z = sin(q) * r; return { p: [c[0] + dx * x - dz * sisi * z, max(.2, c[1] + s[5] + (s[6] - s[5]) * u), c[2] + dz * x + dx * sisi * z], l: [g[0], g[1] + s[8], g[2]], fov: s[9] + (s[10] - s[9]) * u, g: s[11] * sisi };
   }
 
   // Ulti ringan: satu potongan kamera tiap babak, lalu melebar tepat sebelum pukulan penutupnya
@@ -116,6 +123,7 @@ const Pamungkas = (() => {
   // tangan raksasa dari asap
   function tangan(i) { const a = i * 2.3 + .7, kepal = i % 3 === 2; su('kibasB'); G.benda(26, (u, t) => { const d = dd(), c = min(1, t / 7), r = 3.4 * (1 - c * c) + .5; const x = d[0] + cos(a) * r, z = d[2] + sin(a) * r; Benda.taruh(kepal ? 'kepal' : 'telapak', x, d[1], z, 1.7, [-cos(a), -sin(a)], [1, .80, .88], { larut: t > 9 ? (t - 9) / 17 : .10 }); if (t < 12) Q.kebul(x + cos(a) * .6, d[1], z + sin(a) * .6, .9, .9); }); }
 
+  const BABAK = BabakRupa({ ttk, dd, jatuhkan, lingkar, serpih, naga, Q, su, garis, w1, w2, tanah, hantam, batu, debu, petir, tebas, isap, butir, kali, pilar, retak, sembur, benturan, J, rnd, API, P1, keluar, halus, kilat, bidakW, tangan, susur, selubung, lenyap, mataBara, gigitan, kepalaMelahap, get G() { return alatG; }, get A() { return A; }, get B() { return B; }, get dx() { return dx; }, get dz() { return dz; }, get ox() { return ox; }, get oz() { return oz; }, get sisi() { return sisi; } });
   // Rupa ulti ringan. Gerakan dan efek tiap potongannya sudah milik heronya (Sosok.babak), di sini hanya perpindahan antar potongan dan pukulan penutupnya
   const RINGAN = { b: [], tiap(k) { const d = dd(); Efek.gelombang(d[0], d[1], d[2], .35, [dx, 0, dz], .2); if (k % 3 === 0) garis(.25, w1()); }, akhir() { const d = dd(), polos = A.id === 'kr'; su('ledak'); benturan(...d, dx, dz, w2(), polos ? 1.2 : 3.4, .3); if (polos) G.goyang(1); hantam(d[0], d[2], polos ? 1.1 : 2, polos ? tanah() : w1(), tanah()); if (!polos) Q.sayat(...d, 5, w1(), 3, .04); for (let i = 0; i < (polos ? 2 : 5); i++) G.nanti(i * 1.4, () => { const q = ttk((d[0] - ox) * dx + (d[2] - oz) * dz + .6 + i * .8, 0, rnd(-.6, .6)); batu(q[0], 0, q[2], 3, 5, tanah(), .15); debu(q[0], q[2], 1.4, G.debu()); }); } };
 
@@ -152,13 +160,13 @@ const Pamungkas = (() => {
   function usai(v) { if (A === v) bersih(); Kamera.potong(); }
   function bersih() { for (const v of G ? Panggung.V : []) Sosok.lihat(v, true); if (B) B.pudar = 0; if (A) Kamera.adegan(null); A = B = m = H = null; mode = ''; bukaMau = buka = 0; Alam.tutup(); }
   // dipanggil panggung untuk tiap pukulan pamungkas
-  function pukul(e) { if (!A || !m || A.i !== e.i) return; const akhir = e.br > 1; if (akhir) { selesaiT = max(tk, .01); H.akhir(); G.cetak(7, w2()); garis(1, P1); G.goyang(1); Kamera.hentak(.12); bukaMau = 0; const d = dd(); serpih(d[0], d[1] + .4, d[2], 26, w1(), 12); } else H.tiap(X.n++, e.br); }
+  function pukul(e) { if (!A || !m || A.i !== e.i) return; const akhir = e.br > 1; if (akhir) { selesaiT = max(tk, .01); H.akhir(); G.cetak(7, w2()); garis(1, P1); G.goyang(1); Kamera.hentak(.12); bukaMau = 0; const d = dd(); serpih(d[0], d[1] + .4, d[2], 26, w1(), 12); } else if (Babak.dalam(m, G.S.P[A.i].f) >= 0) { if (e.br) { const d = dd(); if (kunci !== 'kr') { benturan(...d, dx, dz, w2(), 2.2, .3); garis(.8, w1()); G.cetak(3, w2()); } G.goyang(.4); Kamera.hentak(.08); G.lambat(7); } else { garis(.25, w1()); G.lambat(1.5); } } else H.tiap(X.n++, e.br); }
   function gambar(S, de, detik, frak) {
     if (!A) return; const f = S.P[A.i]; if (!f.un) { if (S.fs !== 1 || f.st !== Laga.ST.JURUS) bersih(); return; } if (abs(f.ax * .01 - ox) > .02 || abs(f.dx - dx) > .02) { ox = f.ax * .01; oz = f.az * .01; dx = f.dx; dz = f.dz; }
-    const t = f.f + (f.bk > 0 ? 0 : frak); if (mode === 'adu') { benturan2(S, de); tk = t; } else { tk = t; if (t > t0) { for (const [k, g] of H.b) if (k > t0 && k <= t) g(); if (mode === 'ringan') for (const [k] of m.sg) if (k && k > t0 && k <= t) { Q.melesat(w1(), 1)(A); garis(.5, w2()); su('terjang'); } t0 = t; } }
+    const t = f.f + (f.bk > 0 ? 0 : frak); if (mode === 'adu') { benturan2(S, de); tk = t; } else { tk = t; if (t > t0) { const l0 = Babak.lama(m, t0), l1 = Babak.lama(m, t); for (const [k, g] of H.b) if (k > l0 && k <= l1) g(); if (m.bab) { const d = m.bab.di; if (t0 < d && t >= d || t0 < d + m.bab.n && t >= d + m.bab.n) X.kk = -1; if (t > d && t0 < d + m.bab.n) for (const [k, g] of BABAK[kunci].b) if (k + d > t0 && k + d <= t) g(); } if (mode === 'ringan') for (const [k] of m.sg) if (k && k > t0 && k <= t) { Q.melesat(w1(), 1)(A); garis(.5, w2()); su('terjang'); } t0 = t; } }
     if (!m.ringan) { // alamnya: terbuka sejak babak satu, berganti-ganti menurut RIWAYAT di js/alam.js
-      const R = Alam.RIWAYAT[kunci]; if (mode !== 'adu' && t >= R.urut[0][0] && !selesaiT && !X.alam) { X.alam = 1; Alam.mulai(kunci, B, sumbu()); bukaMau = 1; su('duniaA'); G.redup(0, null, 1); garis(1, w2()); G.goyang(.3); kilat(.5, w2()); } if (bukaMau > buka) buka = min(1, buka + de / 11); else if (bukaMau < buka && tk > selesaiT + (R.tahan || 11)) buka = max(0, buka - de / 12);
-      if (X.alam && Alam.gambar(t, buka, sumbu(), mode === 'adu') && t > R.urut[0][0] + 1) { if (selesaiT) kilat(.3, w2()); else { kilat(.75, [1, .97, .9]); garis(1, P1); su(Alam.kini ? 'robek' : 'waktu'); G.goyang(.25); } }
+      const R = Alam.riwayat(kunci); if (mode !== 'adu' && t >= R.urut[0][0] && !selesaiT && !X.alam) { X.alam = 1; Alam.mulai(kunci, B, sumbu()); bukaMau = 1; su('duniaA'); G.redup(0, null, 1); garis(1, w2()); G.goyang(.3); kilat(.5, w2()); } if (bukaMau > buka) buka = min(1, buka + de / 11); else if (bukaMau < buka && tk > selesaiT + (R.tahan || 11)) buka = max(0, buka - de / 12);
+      if (X.alam && Alam.gambar(t, buka, sumbu(), mode === 'adu') && t > R.urut[0][0] + 1) { if (selesaiT) kilat(.3, w2()); else { kilat(Babak.dalam(m, tk) >= 0 ? .3 : .75, [1, .97, .9]); garis(1, P1); su(Alam.kini ? 'robek' : 'waktu'); G.goyang(.25); } }
       for (const [k, , ar] of R.tabrak) if (k > X.tb && k <= t) { const d = dd(); su('ledak'); su('batu'); G.goyang(.55); Kamera.hentak(.06); Efek.gelombang(d[0], d[1], d[2], 1.2, null, .35); for (let i = 0; i < 6; i++) debu(d[0] + rnd(-.8, .8), d[2] + rnd(-.8, .8), 2, G.debu()); kali(14, () => { const a = arahAcak(); butir({ j: J.ASAP, x: d[0] + a[0] * .6, y: d[1] + a[1], z: d[2] + a[2], vx: dx * ar * 5 + a[0] * 3, vy: a[1] * 3 + 1, vz: dz * ar * 5 + a[2] * 3, u: .3, u2: 1.1, w: G.debu(), a: .8, n: rnd(.4, .8), h: 2 }); }); } X.tb = max(X.tb, t);
     }
   }
@@ -168,5 +176,5 @@ const Pamungkas = (() => {
     for (const [p, c, d] of [[a, ca, 1], [b, cb, -1]]) { const s = .23 + .11 * ung * d + .025 * sin(S.t * .9 + d); Benda.taruh('bola', x - dx * d * s * .8, y, z - dz * d * s * .8, s, S.t * .2, c, { ny: 1, larut: .16 }); kali(2.4 * dt, () => { const q = random(); butir({ j: J.PERCIK, x: p[0] + (x - p[0]) * q, y: p[1] + (y - p[1]) * q + rnd(-.12, .12), z: p[2] + (z - p[2]) * q + rnd(-.12, .12), vx: dx * d * 9, vy: 0, vz: dz * d * 9, u: .04, s: 1.4, w: random() < .4 ? P1 : c, n: .14, h: 0, add: 1 }); }); if (random() < .35 * dt) petir({ a: [x, y, z], b: [x + rnd(-1.6, 1.6), y + rnd(-1, 1.6), z + rnd(-1.6, 1.6)], w: c, l: .05, n: .14, k: .3, cabang: 1 }); if (random() < .3 * dt) debuArah(x, z, -dx * d, -dz * d, 1.2, G.debu()); }
     if (random() < .2 * dt) { batu(x + rnd(-1, 1), 0, z + rnd(-1, 1), 1, 4, tanah(), .12); } senter(x, y, z, S.aw > 500 ? ca : cb, 1.6); G.goyang(.035 * dt);
   }
-  return { pasangAlat(g) { G = g; }, tahanan, batal, mulai, masuk, potong, adu, aduMenang, usai, bersih, pukul, gambar, get jalan() { return !!A; }, get mode() { return mode; } };
+  return { BABAK, pasangAlat(g) { G = g; }, tahanan, batal, mulai, masuk, potong, adu, aduMenang, usai, bersih, pukul, gambar, get jalan() { return !!A; }, get mode() { return mode; } };
 })();

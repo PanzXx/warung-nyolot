@@ -698,6 +698,7 @@ const Jurus = (() => {
   for (const m of LIST) if (m.lv === 1 && !m.kaki && m.b.length) m.kaki = 1; // kaki depan dan belakang bergantian di tiap serangan biasa, lihat js/kaki.js
   for (const m of LIST) if (m.lv === 1 && /^(hk|vp)_/.test(m.id)) for (const b of m.b) if (b.k) b.k = [b.k[0], b.k[1], b.k[2] + 18, b.k[3]]; // papan ketik dan hembusan asap menjangkau lebih jauh dari tangannya
   const PL = Object.values(P); PL.forEach((p, i) => { p.no = i; }); for (const w of W) if (w.khodam) w.khodamP = P[w.khodamP || 'khodam'].no; for (const m of LIST) m.pr = m.pr.map(([t, id]) => [t, P[id].no]);
+  { const B = typeof Babak !== 'undefined' ? Babak : require('./babak.js'); for (const m of LIST) if (m.lv === 4 && m.n2 && !m.ringan) B.sisip(m, m.id.slice(0, 2), D); } // babak tengah pamungkas
   return { D, LIST, W, PL };
 })();
 if (typeof module !== 'undefined') module.exports = Jurus;

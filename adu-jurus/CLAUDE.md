@@ -6,9 +6,11 @@ Cara mainnya: kombo dari tombol Serang (arah tongkat mengganti cabangnya), cakra
 
 Raina: tiap 4 pukulan kena mendapat setetes air (`tt`, paling banyak 5) yang membuatnya lebih gesit dan pecah menahan separuh satu pukulan. Ossuary: Bangkit-nya bukan dari darah tipis tapi dari Dread Meter (`dr` 0 sampai 100, diisi pukulan, balasan, tangkisan); selama bangkit semua jurusnya diganti versi `os_x*` di `js/jurus.js`, termasuk pamungkas `os_xul` dengan adegan sendiri.
 
-Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Geraknya meminjam pose `gb` dan `tj` (blok ROCCO di `js/jurus.js` dan `tools/pose-baru.js`); yang memanjangkan tangan, kaki, leher, dan pinggang serta membesarkan tinjunya adalah `js/karet.js`, murni gambar. Tabel `BESAR` di sana = besar tinju tiap jurus; `ULTI`, `MULUR`, dan `LEHER` = tangan, kaki, badan, dan leher di pamungkas (566 langkah, paling panjang). Permintaan pemilik: pamungkasnya memakai seluruh badan, bukan tangan saja, dan bajunya satu setelan dengan topinya.
+Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Geraknya meminjam pose `gb` dan `tj` (blok ROCCO di `js/jurus.js` dan `tools/pose-baru.js`); yang memanjangkan dan memuntir tangan, kaki, leher, serta pinggangnya adalah `js/karet.js` (72 tulang, hero lain 42), murni gambar. Tabel di sana: `GAYA` dan `AKSI` = lentur dan putaran tiap gerakan, `BESAR` = besar tinju, `HUJAN` = tinju beruntun (hanya di ulti), `ULTI`, `MULUR`, `LEHER` = pamungkasnya. Permintaan pemilik: pamungkasnya memakai seluruh badan, bukan tangan saja, dan bajunya satu setelan dengan topinya.
 
-**Pamungkas butuh dua gerakan:** `<id>_ul` = sergapan, `<id>_ulx` = seluruh adegannya, sepanjang `n2`. Kalau `ulx` tidak ada, badannya diam tanpa pesan error (`tools/uji.js` memeriksanya).
+**Pamungkas** = sergapan, adu ketuk, babak tengah, babak penutup. Babak tengah (`js/babak.js`, sekitar 240 langkah) memakai jurus biasa hero itu dan disisipkan otomatis ke `n2`, `pk`, `jl`, `jv` di `js/jurus.js`, jadi angka waktu lama di `pamungkas.js`, `alam.js`, dan `karet.js` tetap memakai waktu tanpa sisipan (`Babak.lama`). Jumlah lukanya tidak berubah.
+
+**Pamungkas butuh dua gerakan:** `<id>_ul` = sergapan, `<id>_ulx` = adegannya tanpa babak tengah, sepanjang `n2` sebelum disisipi. Kalau `ulx` tidak ada, badannya diam tanpa pesan error (`tools/uji.js` memeriksanya).
 
 ## Ubah apa, buka mana
 | Mau ubah | Buka |
@@ -17,7 +19,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 | Aturan duel: cakra, Ganti Badan, Terjang, tangkis, bangkit, tabrakan pamungkas | `js/laga.js` (`K` = semua angka; satuan sentimeter, 60 langkah per detik) |
 | Tingkat bot | `js/bot.js` (`TINGKAT`) |
 | Bentuk dan warna hero | `tools/pahat.js` + `tools/pahat-hero.js` (Raina, Rocco, Ossuary, dan wujud bangkitnya `os2` di `tools/pahat-baru.js`), lalu `node tools/pahat.js`; hasilnya `aset/t-*.bin`. Potret menu: `node tools/potret.js` |
-| Pose dan gerakan | `js/pose-data.js` (disusun `tools/ambil-pose.js` dari Jurus Pamungkas ditambah `tools/pose-baru.js`; jangan diedit tangan), `js/gerak.js` (peralihan), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
+| Pose dan gerakan | `js/pose-data.js` (disusun `tools/ambil-pose.js` dari Jurus Pamungkas ditambah `tools/pose-baru.js`; jangan diedit tangan), `js/gerak.js` (peralihan; `LARI` dan `TAPAK` = gaya lari tiap hero), `js/tulang.js` (pose 2D menjadi tulang 3D), `js/punggung.js` (tulang belakang tujuh ruas dan kepala: membungkuk, memuntir, tersentak) |
 | Langkah kaki, kuda-kuda waktu memukul, ayunan tangan yang menyusul badan | `js/kaki.js` |
 | Badan karet Rocco | `js/karet.js` |
 | Gaun yang mengikuti fisika (Raina dan jubah lain di `HERO`) | `js/kain.js` |
@@ -27,6 +29,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 | Efek pukulan dan tendangan biasa tiap hero | `js/pukulan.js` |
 | Efek tiap jurus | `js/jurus-efek.js` |
 | Adegan pamungkas, ulti ringan, dan kameranya; adu ketuk | `js/pamungkas.js` |
+| Babak tengah pamungkas: urutan pukulan (`js/babak.js`); alam, benda yang ditabrak, kamera, dan efeknya (`js/babak-rupa.js`) | dua berkas itu, `os2` = Ossuary waktu bangkit |
 | Alam yang dikunjungi dan benda yang ditabrak waktu pamungkas | `js/alam.js` (`RIWAYAT` = urutan tiap hero, `os2` = Ossuary waktu bangkit) |
 | Kombo penutup sinematik (potongan gambar, tembus tulang) | `js/sinema.js` |
 | Fatality | `js/tamat.js` (`ADEGAN`) |
@@ -58,7 +61,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 - Mutu 0 hemat, 1 sedang (bawaan HP), 2 tinggi; ketajaman turun sendiri kalau HP keteteran. `?mutu=0..2` untuk mencoba.
 - Jangan memakai `:has()` untuk menyembunyikan isi HUD: Safari iPhone bisa macet. Balon disembunyikan lewat urutan elemen (`#pesan.ada~.balon`).
 - Ledakan tidak boleh berupa cincin atau bola cahaya yang membesar.
-- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v6-`.
+- Kunci simpanan `adu-jurus`, `adu-jurus-tab` (tab). Room `adu-jurus-v7-`.
 
 ## Keputusan pemilik
 - Isinya hero Jurus Pamungkas tanpa petinju (Bruno), ditambah Raina, Ossuary, dan Rocco yang dibuat langsung di sini. Raina harus anggun, airnya mengalir, dan cocok buat pemain perempuan. Ossuary harus seram dan penuh adegan sinematik, tanpa mutilasi.
@@ -67,6 +70,7 @@ Rocco (`kr`): tinju dan tendangan saja, jangkauannya dua kali hero lain. Gerakny
 - Satu lawan satu, bidikan otomatis, efek jurus besar (kecuali Rocco).
 - Badan harus lentur dari pinggang sampai kepala. Efek pukulan mengikuti alatnya: hanya senjata tajam yang meninggalkan bekas tebasan, tinju dan tendangan tidak.
 - Kamera agak jauh, tempo tidak terburu-buru, banyak gerak lambat di saat penting. Postur seperti orang sungguhan: kaki melangkah, lawan terhuyung, badan tidak terlipat dua.
+- Pamungkas harus panjang, sinematik, dan memakai seluruh badan. Lari harus luwes: bahu tidak terangkat, kepala mengikuti arah lari.
 - Ultimate harus membawa lawan pindah alam dan menabrak sesuatu, dan harus bisa dibatalkan lewat adu ketuk yang adil. Fatality wajib ada untuk semua hero.
 
 ## Mengetes
