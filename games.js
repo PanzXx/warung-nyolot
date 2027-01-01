@@ -1,6 +1,7 @@
 // Daftar game di halaman depan. Menambah game: buat foldernya, taruh cover.svg (800x450), cover.webp, dan ikon.svg, lalu tambah satu baris di sini. online = bisa menantang teman dari halaman Teman. santai = tidak ada menang kalah, jadi tidak tampil di rekor Profil.
 // save = nama simpanan game di browser, ikut disimpan ke akun. Game pertama jadi yang ditonjolkan di atas.
 const GAMES = [
+  { dir: 'street-rivals', save: 'street-rivals', name: 'Street Rivals', jenis: 'Gulat jalanan 3D', line: 'Baru: enam belas petarung di arena bawah tanah. Pukul, tangkis, pegang, lalu banting sampai pagarnya bergetar. Penontonnya ikut teriak.', info: 'Bot dan berdua satu laptop', online: false },
   { dir: 'adu-jurus', save: 'adu-jurus', name: 'Adu Jurus', jenis: 'Duel 3D', line: 'Sembilan belas hero, satu lawan satu di arena 3D. Baru: Rocco, petarung bertopi yang badannya melar. Rangkai kombo, berganti badan, lalu adu jurus pamungkasmu.', info: 'Bot dan online', online: true },
   { dir: 'wildernest', save: 'wildernest', name: 'Wildernest', jenis: 'Jelajah 3D', line: 'Jelajahi hutan sebagai roh kecil, berubah menjadi Phoenix, lalu terbang melintasi danau, gunung, dan pulau melayang. Sendiri atau berempat.', info: 'Sendiri dan online', online: true, santai: true },
   { dir: 'stickman-nyolot', save: 'stickman-nyolot', name: 'Jurus Pamungkas', jenis: 'Duel aksi', line: 'Tujuh belas hero, masing-masing dengan senjata dan jurusnya sendiri. Patahkan jurus lawan di detik yang tepat, lalu balas dengan milikmu.', info: 'Bot dan online', online: true },
