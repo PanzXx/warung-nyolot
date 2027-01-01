@@ -25,7 +25,7 @@
 <script src="../pembuka.js?v=6" data-dir="street-rivals"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -42,12 +42,12 @@
 <canvas id="layar" aria-label="Arena pertarungan"></canvas><div id="tirai" aria-hidden="true"></div>
 
 <div id="hud" hidden>
-  <div class="sisi kiri" id="s0"><i class="muka"></i><div class="d"><div class="nama"><b></b><span class="bola"></span></div><div class="hp"><i class="luka"></i><i class="isi"></i></div><div class="mom"><i></i><u></u></div><div class="sta"><i></i></div></div></div>
+  <div class="sisi kiri" id="s0"><i class="muka"></i><div class="d"><div class="nama"><b></b><span class="bola"></span></div><div class="hp"><i class="luka"></i><i class="isi"></i></div><div class="mom"><i></i><u></u></div><div class="sta"><i></i></div><div class="poin" id="p0"></div></div></div>
   <button type="button" id="jeda" aria-label="Jeda"><svg class="ik"><use href="#i-jeda"/></svg></button>
-  <div class="sisi kanan" id="s1"><i class="muka"></i><div class="d"><div class="nama"><b></b><span class="bola"></span></div><div class="hp"><i class="luka"></i><i class="isi"></i></div><div class="mom"><i></i><u></u></div><div class="sta"><i></i></div></div></div>
+  <div class="sisi kanan" id="s1"><i class="muka"></i><div class="d"><div class="nama"><b></b><span class="bola"></span></div><div class="hp"><i class="luka"></i><i class="isi"></i></div><div class="mom"><i></i><u></u></div><div class="sta"><i></i></div><div class="poin" id="p1"></div></div></div>
   <div class="rangkai" id="r0"></div><div class="rangkai kanan" id="r1"></div>
   <div id="kabar" role="status"></div>
-  <div id="adu" hidden><small></small><div class="bar"><i></i><s></s></div></div>
+  <div id="adu" hidden><svg id="tubuh" viewBox="0 0 24 40" aria-hidden="true"><g data-b="leher"><circle cx="12" cy="4.6" r="3.5"/><path d="M10.7 7.6h2.6v2.3h-2.6z"/></g><path data-b="punggung" d="M7.6 10.4h8.8l-1.2 11H8.8z"/><g data-b="lengan"><path d="M6.7 10.6 3.4 20.6l2 .7 2.9-8.2z"/><path d="m17.3 10.6 3.3 10-2 .7-2.9-8.2z"/></g><g data-b="kaki"><path d="M8.8 22.4h2.9l-.5 15.4H8.6z"/><path d="M12.3 22.4h2.9l.2 15.4h-2.6z"/></g></svg><small></small><div class="bar"><i></i><s></s></div></div>
   <div id="latih" hidden></div><div id="fps" hidden></div>
 </div>
 
@@ -101,21 +101,22 @@
 <script src="../ejek.js?v=3" defer></script>
 <script src="lib/three.min.js?v=1" defer></script>
 <script src="js/data.js?v=1" defer></script>
-<script src="js/rig.js?v=1" defer></script>
-<script src="js/gerak.js?v=1" defer></script>
-<script src="js/pasang.js?v=1" defer></script>
-<script src="js/raga.js?v=1" defer></script>
-<script src="js/laga.js?v=1" defer></script>
-<script src="js/bot.js?v=1" defer></script>
-<script src="js/tampil.js?v=1" defer></script>
-<script src="js/arena.js?v=1" defer></script>
-<script src="js/efek.js?v=1" defer></script>
-<script src="js/kamera.js?v=1" defer></script>
+<script src="js/rig.js?v=2" defer></script>
+<script src="js/rekam.js?v=1" defer></script>
+<script src="js/gerak.js?v=2" defer></script>
+<script src="js/pasang.js?v=2" defer></script>
+<script src="js/raga.js?v=2" defer></script>
+<script src="js/laga.js?v=2" defer></script>
+<script src="js/bot.js?v=2" defer></script>
+<script src="js/tampil.js?v=2" defer></script>
+<script src="js/arena.js?v=2" defer></script>
+<script src="js/efek.js?v=2" defer></script>
+<script src="js/kamera.js?v=2" defer></script>
 <script src="js/sfx.js?v=1" defer></script>
-<script src="js/tanding.js?v=1" defer></script>
+<script src="js/tanding.js?v=2" defer></script>
 <script src="js/kontrol.js?v=1" defer></script>
-<script src="js/hud.js?v=1" defer></script>
-<script src="js/utama.js?v=1" defer></script>
+<script src="js/hud.js?v=2" defer></script>
+<script src="js/utama.js?v=2" defer></script>
 <script src="../layar.js?v=6" data-putar defer></script>
 <script src="../akun.js?v=9" data-game="street-rivals" defer></script>
 <script src="../sosial.js?v=13" data-dir="street-rivals" defer></script>
