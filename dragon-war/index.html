@@ -25,13 +25,15 @@
 <script src="../pembuka.js?v=8" data-dir="dragon-war"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="k"></canvas>
 
 <div id="hud" class="sembunyi">
+  <div id="geser"></div>
   <div id="daerah"></div>
+  <div id="tuju"></div>
   <div id="bidik" data-g="bidik"></div>
   <div id="kunci" style="display:none"><i data-g="kunci"></i><b></b><small></small></div>
   <div id="penunjuk" data-g="penunjuk" style="display:none"></div>
@@ -77,6 +79,7 @@
   <div class="baris"><span>Gambar</span><div class="pilih" id="mutu"><button type="button" data-v="0">Hemat</button><button type="button" data-v="1">Sedang</button><button type="button" data-v="2">Tinggi</button></div></div>
   <label class="baris"><span>Efek suara</span><input type="range" id="v-sfx" min="0" max="1" step=".05"></label>
   <label class="baris"><span>Musik</span><input type="range" id="v-mus" min="0" max="1" step=".05"></label>
+  <label class="baris"><span>Kepekaan kamera</span><input type="range" id="v-peka" min=".3" max="2.2" step=".1"></label>
   <label class="baris"><span>Arah naik turun dibalik</span><input type="checkbox" id="v-balik"></label>
   <label class="baris"><span>Bantuan membidik</span><input type="range" id="v-bantu" min="0" max="1" step=".1"></label>
   <div class="aksi"><button type="button" class="besar" id="lanjut">Lanjut</button><button type="button" class="polos" id="ulang">Ulangi</button><button type="button" class="polos" id="keluar">Ke menu</button></div>
@@ -85,7 +88,7 @@
 <section id="cara" class="jendela" hidden><div class="isi">
   <h2>Cara main</h2>
   <dl>
-    <div><dt>Terbang</dt><dd>Tongkat kiri, WASD, atau tetikus. Menukik menambah laju, menanjak menguranginya.</dd></div>
+    <div><dt>Terbang</dt><dd>Geser layar atau gerakkan tetikus untuk memutar kamera, nagamu berbelok ke arah itu. Bisa juga dengan tongkat kiri atau WASD. Menukik menambah laju.</dd></div>
     <div><dt>Sembur</dt><dd>Tahan tombol besar. Bidikan dibantu ke naga yang dikunci. Ketuk panel naga untuk ganti sasaran.</dd></div>
     <div><dt>Dash</dt><dd>Ketuk untuk berguling menghindar, tahan untuk melesat.</dd></div>
     <div><dt>Block</dt><dd>Lipat sayap menahan serangan. Tepat sebelum kena, serangannya berbalik.</dd></div>
@@ -121,15 +124,15 @@
 <script src="js/alat.js?v=1" defer></script>
 <script src="js/penunggang.js?v=1" defer></script>
 <script src="js/badan.js?v=1" defer></script>
-<script src="js/laga.js?v=1" defer></script>
+<script src="js/laga.js?v=2" defer></script>
 <script src="js/bot.js?v=1" defer></script>
-<script src="js/kamera.js?v=1" defer></script>
+<script src="js/kamera.js?v=2" defer></script>
 <script src="js/sinema.js?v=1" defer></script>
 <script src="js/suara.js?v=1" defer></script>
-<script src="js/kontrol.js?v=1" defer></script>
-<script src="js/hud.js?v=1" defer></script>
+<script src="js/kontrol.js?v=2" defer></script>
+<script src="js/hud.js?v=2" defer></script>
 <script src="../ejek.js?v=3" defer></script>
-<script src="js/utama.js?v=1" defer></script>
+<script src="js/utama.js?v=2" defer></script>
 <script src="../layar.js?v=6" data-putar defer></script>
 <script src="../akun.js?v=9" data-game="dragon-war" defer></script>
 <script src="../sosial.js?v=15" data-dir="dragon-war" defer></script>
