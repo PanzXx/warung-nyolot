@@ -4,7 +4,6 @@ Kumpulan game browser gratis, dimainkan sendirian melawan bot atau bersama teman
 
 | Game | Jenis | Folder |
 | --- | --- | --- |
-| Street Rivals | Gulat jalanan 3D, lawan bot atau berdua di satu laptop | `street-rivals/` |
 | Adu Jurus | Duel hero 3D satu lawan satu, bot dan online | `adu-jurus/` |
 | Wildernest | Jelajah hutan 3D sebagai Phoenix, 1 sampai 4 pemain | `wildernest/` |
 | Jurus Pamungkas | Duel hero, lawan bot | `stickman-nyolot/` |
