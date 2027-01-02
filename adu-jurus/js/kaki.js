@@ -8,7 +8,7 @@ const Kaki = (() => {
 
   // Dipanggil sebelum tulang dihitung: menyiapkan L.pijak untuk js/tulang.js
   function siap(V, v, L, e, reset) {
-    const K = V.kk || (V.kk = { d: [kaki(), kaki()], lagi: 0 }); if (reset) { K.d = [kaki(), kaki()]; } const f = V.f, un = f && f.un; K.on = !V.paksa && !un && BERPIJAK.has(V.st) && L.y < .03 && abs(v[IX.rot]) < 4 && V.an !== 'lari'; K.e = e; K.sd = V.sd; K.cepat = V.st === ST.JURUS || V.st === ST.KENA || V.st === ST.GOYAH; L.pijak = K;
+    const K = V.kk || (V.kk = { d: [kaki(), kaki()], lagi: 0 }); if (reset) { K.d = [kaki(), kaki()]; } const f = V.f, un = f && f.un; K.on = !V.paksa && !un && BERPIJAK.has(V.st) && L.y < .03 && abs(v[IX.rot]) < 4 && abs(V.putar || 0) < .1 && V.an !== 'lari'; K.e = e; K.sd = V.sd; K.cepat = V.st === ST.JURUS || V.st === ST.KENA || V.st === ST.GOYAH; L.pijak = K;
   }
   // m = 1 kaki kanan, -1 kiri. x z = letak telapak di ruang badan (sebelum dikali tg), fy = tinggi telapak pose. Hasil: x, z, tambahan tinggi, tambahan arah telapak
   function letak(L, m, x, z, fy, ox, tg) {

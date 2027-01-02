@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Adu Jurus, PhoenixArcade</title>
-<meta name="description" content="Duel 3D satu lawan satu. Dua puluh hero, kombo panjang, Ganti Badan, dan jurus pamungkas yang bisa saling bertabrakan. Lawan bot atau teman.">
+<meta name="description" content="Duel 3D satu lawan satu. Dua puluh satu hero, kombo panjang, Ganti Badan, dan jurus pamungkas yang bisa saling bertabrakan. Lawan bot atau teman.">
 <!-- pratinjau link, diisi tools/pratinjau.js -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PhoenixArcade">
@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reggae+One&display=swap&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789%20!%3F%2C.%3A-%27%2F%25%E2%88%9E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -49,6 +49,9 @@
   <symbol id="i-rz0" viewBox="0 0 48 48"><path d="M41 15A19 19 0 1 0 43 27M43 5v11H32"/><path class="p" d="M27 12 15 27h7l-3 11 13-15h-8z"/></symbol>
   <symbol id="i-rz1" viewBox="0 0 48 48"><circle class="p" cx="24" cy="25" r="8"/><path d="M8 33C2 19 14 6 28 9M40 17c6 14-6 27-20 24M39 2l-4 6h7l-4 6M10 34l-4 6h7l-4 6"/></symbol>
   <symbol id="i-rz2" viewBox="0 0 48 48"><circle class="p" cx="15" cy="15" r="6"/><path class="p" d="M5 41c0-10 3-16 10-16s10 6 10 16z"/><path d="M34 9a6 6 0 1 1-.1 0M31 27c9-4 13 4 13 14H32"/></symbol>
+  <symbol id="i-ak0" viewBox="0 0 48 48"><circle class="p" cx="8" cy="24" r="5"/><path d="M15 22 43 11M15 27l28 11M30 4v10M30 21v6M30 35v9"/></symbol>
+  <symbol id="i-ak1" viewBox="0 0 48 48"><path d="M7 27C8 10 30 5 38 20M40 8v13H27"/><path class="p" d="M6 36h24v8H6z"/><circle class="p" cx="39" cy="40" r="5"/></symbol>
+  <symbol id="i-ak2" viewBox="0 0 48 48"><path d="M15 28V13a3 3 0 0 1 6 0v10V8a3 3 0 0 1 6 0v14V11a3 3 0 0 1 6 0v13V17a3 3 0 0 1 6 0v13c0 8-5 13-12 13-6 0-10-3-13-8l-6-9a3 3 0 0 1 5-3z"/></symbol>
   <symbol id="i-rn0" viewBox="0 0 48 48"><path d="M5 13c8-9 16-8 20-1s10 8 18-1M5 25c8-9 16-8 20-1s10 8 18-1"/><path class="p" d="M24 31c4 5 5.500 7 5.500 9.500a5.500 5.500 0 0 1-11 0C18.500 38 20 36 24 31z"/></symbol>
   <symbol id="i-rn1" viewBox="0 0 48 48"><path class="p" fill-rule="evenodd" d="M5 21c7-10 18-12 27-4l11-7c-3 7-3 15 0 22l-11-7c-9 8-20 6-27-4zm10-3.500a2.500 2.500 0 1 0 .1 0z"/><path d="M8 41c5-4 10-4 15 0s11 4 17 0"/></symbol>
   <symbol id="i-rn2" viewBox="0 0 48 48"><path class="p" d="M24 6c7 8 8 18 0 29-8-11-7-21 0-29z"/><path d="M12 14c-1 10 2 17 9 22M36 14c1 10-2 17-9 22M4 25c2 10 9 15 20 15s18-5 20-15c-6 0-10 1-13 4M4 25c6 0 10 1 13 4"/></symbol>
@@ -69,9 +72,9 @@
 <canvas id="layar" aria-label="Arena duel"></canvas>
 
 <div id="hud" hidden>
-  <div class="sisi kiri" id="s0"><span class="muka"></span><div class="data"><div class="darah"><i class="luka"></i><i class="hp"></i><u></u></div><div class="cakra"><i></i><u></u><u></u></div><div class="dread" hidden><i></i><b>Dread</b></div><div class="tetes" hidden aria-label="Tetes air"><i></i><i></i><i></i><i></i><i></i></div><div class="paku" hidden aria-label="Tanda Petir"><i></i><i></i><i></i></div><div class="ket"><b class="nama"></b><span class="hero"></span><span class="ronde"><i></i><i></i></span><span class="ganti" aria-label="Ganti Badan"><i></i><i></i><i></i><i></i></span></div></div></div>
+  <div class="sisi kiri" id="s0"><span class="muka"></span><div class="data"><div class="darah"><i class="luka"></i><i class="hp"></i><u></u></div><div class="cakra"><i></i><u></u><u></u></div><div class="dread" hidden><i></i><b>Dread</b></div><div class="tetes" hidden aria-label="Tetes air"><i></i><i></i><i></i><i></i><i></i></div><div class="paku" hidden aria-label="Tanda Petir"><i></i><i></i><i></i></div><div class="naluri" hidden aria-label="Tangkis Naluri"><i></i></div><div class="ket"><b class="nama"></b><span class="hero"></span><span class="ronde"><i></i><i></i></span><span class="ganti" aria-label="Ganti Badan"><i></i><i></i><i></i><i></i></span></div></div></div>
   <button type="button" id="waktu" aria-label="Jeda"><b>99</b><svg class="ik"><use href="#i-jeda"/></svg></button>
-  <div class="sisi kanan" id="s1"><span class="muka"></span><div class="data"><div class="darah"><i class="luka"></i><i class="hp"></i><u></u></div><div class="cakra"><i></i><u></u><u></u></div><div class="dread" hidden><i></i><b>Dread</b></div><div class="tetes" hidden aria-label="Tetes air"><i></i><i></i><i></i><i></i><i></i></div><div class="paku" hidden aria-label="Tanda Petir"><i></i><i></i><i></i></div><div class="ket"><b class="nama"></b><span class="hero"></span><span class="ronde"><i></i><i></i></span><span class="ganti" aria-label="Ganti Badan"><i></i><i></i><i></i><i></i></span></div></div></div>
+  <div class="sisi kanan" id="s1"><span class="muka"></span><div class="data"><div class="darah"><i class="luka"></i><i class="hp"></i><u></u></div><div class="cakra"><i></i><u></u><u></u></div><div class="dread" hidden><i></i><b>Dread</b></div><div class="tetes" hidden aria-label="Tetes air"><i></i><i></i><i></i><i></i><i></i></div><div class="paku" hidden aria-label="Tanda Petir"><i></i><i></i><i></i></div><div class="naluri" hidden aria-label="Tangkis Naluri"><i></i></div><div class="ket"><b class="nama"></b><span class="hero"></span><span class="ronde"><i></i><i></i></span><span class="ganti" aria-label="Ganti Badan"><i></i><i></i><i></i><i></i></span></div></div></div>
   <div id="ping" hidden></div>
   <div class="kombo" id="k0"><b>0</b><span>kena</span><em></em><small></small></div><div class="kombo kanan" id="k1"><b>0</b><span>kena</span><em></em><small></small></div>
   <div class="cap" id="c0"></div><div class="cap" id="c1"></div>
@@ -180,22 +183,22 @@
 <script src="../jaga.js?v=5" data-dir="adu-jurus" defer></script>
 <script src="../ejek.js?v=3" defer></script>
 <script src="lib/three.min.js?v=1" defer></script>
-<script src="js/babak.js?v=2" defer></script>
-<script src="js/jurus.js?v=7" defer></script>
-<script src="js/laga.js?v=5" defer></script>
+<script src="js/babak.js?v=3" defer></script>
+<script src="js/jurus.js?v=8" defer></script>
+<script src="js/laga.js?v=6" defer></script>
 <script src="js/gulung.js?v=2" defer></script>
-<script src="js/bot.js?v=4" defer></script>
-<script src="js/pose-data.js?v=5" defer></script>
-<script src="js/rangka.js?v=6" defer></script>
-<script src="js/gerak.js?v=11" defer></script>
-<script src="js/punggung.js?v=6" defer></script>
-<script src="js/kaki.js?v=2" defer></script>
+<script src="js/bot.js?v=5" defer></script>
+<script src="js/pose-data.js?v=6" defer></script>
+<script src="js/rangka.js?v=7" defer></script>
+<script src="js/gerak.js?v=12" defer></script>
+<script src="js/punggung.js?v=7" defer></script>
+<script src="js/kaki.js?v=3" defer></script>
 <script src="js/karet.js?v=4" defer></script>
 <script src="js/tulang.js?v=14" defer></script>
 <script src="js/pasca.js?v=1" defer></script>
 <script src="js/mesin.js?v=2" defer></script>
 <script src="js/kain.js?v=3" defer></script>
-<script src="js/badan.js?v=8" defer></script>
+<script src="js/badan.js?v=9" defer></script>
 <script src="js/efek.js?v=4" defer></script>
 <script src="js/peta.js?v=1" defer></script>
 <script src="js/arena.js?v=2" defer></script>
@@ -203,26 +206,26 @@
 <script src="js/kilat.js?v=1" defer></script>
 <script src="js/benda-pahat.js?v=1" defer></script>
 <script src="js/benda.js?v=5" defer></script>
-<script src="js/alam.js?v=6" defer></script>
+<script src="js/alam.js?v=7" defer></script>
 <script src="js/alat.js?v=2" defer></script>
-<script src="js/sosok.js?v=12" defer></script>
+<script src="js/sosok.js?v=13" defer></script>
 <script src="js/kamera.js?v=3" defer></script>
 <script src="js/sfx.js?v=3" defer></script>
-<script src="js/jurus-efek.js?v=5" defer></script>
-<script src="js/pukulan.js?v=4" defer></script>
-<script src="js/babak-rupa.js?v=2" defer></script>
-<script src="js/pamungkas.js?v=8" defer></script>
-<script src="js/sinema.js?v=4" defer></script>
-<script src="js/tamat.js?v=5" defer></script>
+<script src="js/jurus-efek.js?v=6" defer></script>
+<script src="js/pukulan.js?v=5" defer></script>
+<script src="js/babak-rupa.js?v=3" defer></script>
+<script src="js/pamungkas.js?v=9" defer></script>
+<script src="js/sinema.js?v=5" defer></script>
+<script src="js/tamat.js?v=6" defer></script>
 <script src="js/perabot.js?v=1" defer></script>
-<script src="js/panggung.js?v=7" defer></script>
-<script src="js/sahut.js?v=4" defer></script>
+<script src="js/panggung.js?v=8" defer></script>
+<script src="js/sahut.js?v=5" defer></script>
 <script src="js/kontrol.js?v=1" defer></script>
-<script src="js/hud.js?v=5" defer></script>
-<script src="js/utama.js?v=6" defer></script>
+<script src="js/hud.js?v=6" defer></script>
+<script src="js/utama.js?v=7" defer></script>
 <script src="../relay.js?v=1" defer></script>
 <script src="../lokal.js?v=1" data-dir="adu-jurus" defer></script>
-<script src="js/net.js?v=8" defer></script>
+<script src="js/net.js?v=9" defer></script>
 <script src="js/online.js?v=2" defer></script>
 <script src="../layar.js?v=6" data-putar defer></script>
 <script src="../akun.js?v=9" data-game="adu-jurus" defer></script>

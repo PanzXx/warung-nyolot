@@ -36,7 +36,7 @@ const Punggung = (() => {
     const hx = L.hx, hz = L.hz, vf = L.vx * hx + L.vz * hz, vs = -L.vx * hz + L.vz * hx, kj = 1 - exp(-7 * c); P.vf += (vf - P.vf) * kj; P.vs += (vs - P.vs) * kj; let pr = V.sd - P.sd; pr -= Math.round(pr / (2 * PI)) * 2 * PI; P.sd = V.sd; P.bl += ((c > 0 ? jepit(pr / c, -9, 9) : 0) - P.bl) * (1 - exp(-10 * c));
     const un = f && f.un; if (!un) tambah(jepit((P.vf - vf) * 2.1, -15, 19), jepit(-P.bl * .035, -.25, .25), jepit((P.vs - vs) * .035, -.24, .24) + jepit(vs * .012, -.10, .10));
     if (st === ST.JURUS && m && m.b && m.b.length) { // pukulan: badan ditarik dulu, lalu dihentakkan
-      const S = Gerak.sifat(V.id, V.an, m), k = (LV[m.lv] || 1) * berat, t = V.t, le = V.an.endsWith('L') ? -1 : 1;
+      const S = Gerak.sifat(V.id, V.an, m), k = (LV[m.lv] || 1) * berat * (V.id === 'ak' ? .68 : 1), t = V.t, le = V.an.endsWith('L') ? -1 : 1;
       for (let i = 0; i < NR; i++) { let l = 0, p = 0, r = 0; for (const h of S) { const q = t - h.a + DULU[i]; if (q < -11 || q > 20) continue; const A = AKSI[h.jenis], si = halus(-10, -3.6, q) * (1 - halus(-2, .6, q)) * (h.a < 8 ? 1.25 : 1), pk = halus(-1.7, 1.1, q) * (1 - halus(3.5, 19, q)), b = 1 + h.br * .16, e = h.m * (h.l[0] === 'K' ? le : 1), t1 = h.jenis === 'tendang' ? A[3] - 15 * h.y : A[3], t2 = h.jenis === 'tendang' ? A[5] - .24 * h.y : A[5]; l += (A[0] * si + t1 * pk) * b; p += (A[1] * si + A[4] * pk) * e * b; r += (A[2] * si + t2 * pk) * e * b; }
         mau[i * 3] += jepit(l, -36, 48) * k * LIPAT[i]; mau[i * 3 + 1] += jepit(r, -.46, .46) * k * MIRING[i]; mau[i * 3 + 2] += jepit(p, -1, 1) * k * PUNTIR[i]; }
       if (m.lv > 1 && !S.length) tambah(-6 * halus(0, 8, t) + 12 * halus(8, 14, t) * (1 - halus(14, 30, t)), 0, 0);

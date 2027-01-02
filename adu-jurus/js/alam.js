@@ -211,6 +211,7 @@ ${khas ? ' c=khas(d);' : ` c=mix(L[0].rgb,L[1].rgb,smoothstep(.0,.34,d.y)); c=mi
     hk: { urut: [[18, 'komputer', 8], [218, 'komputer', 16]], tabrak: [], tiap(t) { dU.hapusD.value = t > 284 ? jepit((t - 284) / 30, 0, .96) : 0; } },
     vp: { urut: [[18, 'asap', 3]], tabrak: [], tiap(t) { raksasa(t, 218, 372, [1, .82, .90], 316); } },
     rn: { urut: [[18, 'telaga', 1.2], [218, 'telagabulan', 0], [318, 'fajar', 0]], tabrak: [], tahan: 44, tiap(t) { if (t > 318) { const u = halus((t - 318) / 22); taruh(ms.pelangi, 1, -3.4, -21, [17 * u, 17 * u, 1]); } } },
+    ak: { urut: [], tabrak: [] }, // pesilat tetap di gelanggang, tidak pindah alam
     rz: { urut: [[14, 'guntur', 0], [241, 'kota', 0], [253, 'salju', 0], [266, 'laut', 0], [284, 'padang', 0]], tabrak: [[250, 'gedung', 1], [263, 'es', -1]], tahan: 46 },
     os: { urut: [[18, 'makam', 1.6], [218, 'katedral', 0]], tabrak: [], tahan: 24, tiap(t) { if (t > 218) { const u = halus((t - 222) / 40), g = halus((t - 300) / 16); hakim(1.2, -5 + 9.4 * u + .12 * sin(t * .05), -11.4 + g * 2.6, 6.2, .10 + .42 * g + (t < 300 ? .03 * sin(t * .4) : 0), -.10 - g * .16, [.92, .80, .68], u); } } },
     // waktu bangkit: bulan merahnya ditelan bulat-bulat, lalu gelap
