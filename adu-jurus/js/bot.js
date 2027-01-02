@@ -10,19 +10,21 @@ const Bot = (() => {
   ];
   const JENIS = [IN.J1, IN.J2, IN.J3];
   // Jangkauan tiap jurus tiap hero: [biasa, kuat]. Jurus yang menembak dihitung sejauh tembakannya
-  const jangkau = m => { let r = 0; for (const b of m.b) r = max(r, b.k[2]); r += max(0, m.sl * min(24, max(m.mj, m.kj ? 14 : 0))) * .7; for (const [, k] of m.pr) { const p = PL[k]; r = max(r, p.sasar ? 760 : p.vx > 4 ? min(900, p.vx * p.n * .8) : p.dx + p.w); } if (m.tp) r = max(r, 440); return r; };
+  const jangkau = m => { let r = 0; for (const b of m.b) r = max(r, b.k[2]); r += max(0, m.sl * min(24, max(m.mj, m.kj ? 14 : 0))) * .7; for (const [, k] of m.pr) { const p = PL[k]; r = max(r, p.sasar ? 760 : p.vx > 4 ? min(900, p.vx * p.n * .8) : p.dx + p.w); } if (m.tp) r = max(r, 440); if (m.kl && m.kl[0][1] !== 2) r = max(r, 320); return r; };
   const JK = W.map(w => w.j.map(q => q.map(n => jangkau(LIST[n])))), JU = W.map(w => jangkau(LIST[w.ul]));
-  const buat = (lv, seed = 7) => ({ lv, r: (seed * 2654435761) | 0 || 9, riw: [], bit: 0, sisa: 0, kosong: 0, t: 24, gerak: null, jad: null, kenal: '', tahan: 0, mau: '', kt: 0, laju: 0, cb: 0, gb: 0, isi: 0, ps: 1, antre: [] });
+  const buat = (lv, seed = 7) => ({ lv, r: (seed * 2654435761) | 0 || 9, riw: [], bit: 0, sisa: 0, kosong: 0, t: 24, gerak: null, jad: null, kenal: '', tahan: 0, mau: '', kt: 0, laju: 0, cb: 0, gb: 0, isi: 0, ps: 1, antre: [], tarik: 0 });
   function acak(b) { let x = b.r; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; b.r = x | 0; return (x >>> 0) / 4294967296; }
   function tekan(b, bit, lama = 3) { b.bit = bit; b.sisa = lama; b.kosong = 2; }
   // Arah (x, z) menjadi salah satu dari 16 arah tongkat, diputar p per enam belas putaran
   function arah(x, z, p = 0) { let i = 0, v = -9; for (let k = 0; k < 16; k++) { const q = ARAH[k][0] * x + ARAH[k][1] * z; if (q > v) { v = q; i = k; } } return IN.GERAK | (i + p & 15); }
+  // Renzo: jumlah tandanya, dan apakah ada tanda yang bisa dipakai mendekati lawan
+  const jumlahTanda = f => (f.mk[2] > 0) + (f.mk[6] > 0) + (f.mk[10] > 0), tanda = (f, d) => d > 200 && jumlahTanda(f) > 0;
   const cakra = f => W[f.w].jam ? 0 : f.ck;
   // Jurus mana yang pantas dipakai dari jarak d. Hasilnya nomor jurus dan 1 kalau versi kuat
-  function pilih(b, f, d, L) { const A = []; for (let c = 0; c < 3; c++) for (let k = 0; k < 2; k++) { if (!T.mampu(f, c, k)) continue; const r = JK[f.w][c][k]; if (d > r + 20) continue; A.push([c, k, (k ? L.kuat : 1 - L.kuat * .6) * (.4 + acak(b))]); } A.sort((x, y) => y[2] - x[2]); return A[0] || null; }
+  function pilih(b, f, d, L) { const A = []; for (let c = 0; c < 3; c++) for (let k = 0; k < 2; k++) { if (!T.mampu(f, c, k)) continue; const r = W[f.w].tanda && !(c === 2 || c === 1 && !k) && tanda(f, d) ? 2600 : JK[f.w][c][k]; if (d > r + 20) continue; A.push([c, k, (k ? L.kuat : 1 - L.kuat * .6) * (.4 + acak(b))]); } A.sort((x, y) => y[2] - x[2]); return A[0] || null; }
   // Ulti: tombol ulti sekali (ringan) atau dua kali (pamungkas), lalu serang. Sama seperti jari pemain, jadi butuh waktu dan bisa digagalkan
   const ulti = (b, f) => { b.antre = f.ck >= K.CAKRA ? [IN.ULTI, IN.ULTI, IN.SERANG] : [IN.ULTI, IN.SERANG]; if (f.sp) b.antre = [IN.SERANG]; tekan(b, b.antre.shift(), 2); };
-  const lepasJurus = (b, [c, k]) => tekan(b, JENIS[c], k ? K.SEGEL + 3 : 3);
+  const lepasJurus = (b, [c, k], tarik = 0) => { b.tarik = tarik; tekan(b, JENIS[c], k ? K.SEGEL + 3 : 3); }; // tarik = tongkat ditahan menjauh selama segel (jurus penggantinya)
 
   function pikir(b, S, i) {
     const f = S.P[i], o = S.P[1 - i], L = TINGKAT[b.lv]; b.riw.push([o.x, o.y, o.z, o.st, o.f, o.j]); if (b.riw.length > L.reaksi + 1) b.riw.shift(); if (S.fs !== 1) { b.jad = null; b.sisa = b.tahan = b.isi = 0; return 0; }
@@ -39,15 +41,16 @@ const Bot = (() => {
     const peluru = S.tb.find(p => { if (p.i === i) return false; const x = f.x - p.x, z = f.z - p.z, d = hypot(x, z); return PL[p.k].vx ? d < 420 && (x * p.hx + z * p.hz) / (d || 1) > .8 : d < PL[p.k].w + 50; }), jo = hypot(o.x - f.x, o.z - f.z), serang = o.st === ST.JURUS && !o.un && LIST[o.j].b.length && jo < 300 && (f.x - o.x) * o.hx + (f.z - o.z) * o.hz > 0, kunci = peluru ? 'p' + peluru.k + '_' + peluru.u : serang ? 'j' + o.nj : '';
     if (kunci && kunci !== b.kenal && (f.st === ST.DIAM || f.st === ST.TAHAN || f.st === ST.ISI)) {
       b.kenal = kunci; let sisa = 99; if (peluru) sisa = peluru.d > 0 || !peluru.v ? peluru.d + 1 : hypot(peluru.x - f.x, peluru.z - f.z) / max(4, peluru.v) - 2; else for (const x of LIST[o.j].b) if (x.a >= o.f) { sisa = x.a - o.f + o.td + o.bk; break; }
+      if (w.tanda && sisa > 5 && sisa < 34 && bebas && f.st !== ST.TAHAN && T.mampu(f, 2, 0) && acak(b) < L.tangkis * .8) { b.tahan = 0; b.jad = null; lepasJurus(b, [2, 0]); return b.bit; }
       const a = acak(b), berat = !peluru && LIST[o.j].lv === 4 ? .5 : 1; if (sisa < 80) { if (a < L.tangkis * berat) { b.tahan = 0; b.jad = { t: S.t + max(1, round(sisa - 1 - acak(b) * 6)), bit: IN.TAHAN, lama: 14 }; } else if (a < L.tangkis * berat + L.jaga) { b.tahan = round(sisa) + 14 + round(acak(b) * 12); b.jad = null; } else if (a < L.tangkis * berat + L.jaga + L.hindar * (berat < 1 ? 3 : 1) && f.np >= 100) { b.tahan = 0; b.jad = { t: S.t + max(0, round(sisa - 3 - acak(b) * 4)), bit: IN.HINDAR | arah(dx, dz, [4, -4, 8][round(acak(b) * 2)]), lama: 3 }; } }
     }
     if (b.jad && S.t >= b.jad.t) { tekan(b, b.jad.bit, b.jad.lama); b.isi = 0; b.jad = null; return b.bit; }
     if (b.tahan > 0) { b.tahan--; if (f.st !== ST.JURUS) return IN.TAHAN; }
-    if (f.st === ST.SEGEL) return n; if (f.st === ST.TERJANG) { if (bebas && f.f > 8 && jo < 150) { tekan(b, IN.SERANG); return b.bit; } return n; }
+    if (f.st === ST.SEGEL) return b.tarik ? n | arah(dx, dz, 8) : n; if (f.st === ST.TERJANG) { if (bebas && f.f > 8 && jo < 150) { tekan(b, IN.SERANG); return b.bit; } return n; }
     if (f.st === ST.HINDAR && b.sisa > 0) return n;
     // menyambung kombo
     if (f.st === ST.JURUS) {
-      const m = LIST[f.j]; if (!bebas || f.bf || m.lv === 4) return n; if (f.ke && f.f >= m.bk - 3 && b.mau !== f.j + '_' + f.kn) {
+      const m = LIST[f.j]; if (w.tanda && bebas && f.f === 11 && w.lempar.includes(f.j) && f.ck >= 20 && acak(b) < L.lanjut * .42) { tekan(b, IN.LEMPAR); return n; } if (!bebas || f.bf || m.lv === 4) return n; if (f.ke && f.f >= m.bk - 3 && b.mau !== f.j + '_' + f.kn) {
         b.mau = f.j + '_' + f.kn; if (acak(b) > L.lanjut) return n; const kena = f.ke === 2;
         if (kena && o.y < 90 && jo < JU[f.w] && (f.ck >= K.CAKRA && acak(b) < L.ulti * .6 || f.ck >= K.SETENGAH && (o.cb > 3 || o.hp < 220) && acak(b) < L.ulti * (f.ck > 78 ? .10 : .22))) { ulti(b, f); return b.bit; }
         if (m.lv < 3 && (kena || acak(b) < .25) && (m.nx < 0 || o.cb > 3) && acak(b) < L.jurus * (m.lv === 1 ? .8 : .4)) { const q = pilih(b, f, jo, L); if (q && (f.ck > 60 || !q[1] || acak(b) < .5)) { lepasJurus(b, q); return n; } }
@@ -67,6 +70,8 @@ const Bot = (() => {
       b.t = round(L.jeda * (.6 + acak(b) * .9)); const a = acak(b); if (acak(b) < .3) b.ps = -b.ps;
       if (jarak > 420) b.gerak = a < .75 ? 0 : 3 * b.ps; else if (jarak > w.jauh + 30) b.gerak = a < .3 + L.serang * .6 ? 0 : a < .8 ? 4 * b.ps : 8; else b.gerak = a < (w.ujung && jarak < w.ujung ? .55 : .22) ? 8 : a < .5 ? 4 * b.ps : null;
       if (bebas) {
+        if (w.tanda && jarak > 190 && jumlahTanda(f) < 2 && acak(b) < .16 + L.serang * .22) { if (jarak > 260 && T.mampu(f, 2, 0) && acak(b) < L.jurus * .35) lepasJurus(b, [2, 0], 1); else tekan(b, IN.LEMPAR); return b.bit; }
+        if (w.tanda && jarak < 170 && f.hp < o.hp - 120 && T.mampu(f, 0, 0) && acak(b) < L.hindar * .5) { lepasJurus(b, [0, 0], 1); return b.bit; }
         const q = acak(b) < L.jurus * (jarak > 200 ? .42 : .24) ? pilih(b, f, jarak * 1.05, L) : null;
         if (jarak < min(330, JU[f.w] * .7) && (f.ck >= K.CAKRA && acak(b) < L.ulti * .22 || f.ck >= K.SETENGAH && acak(b) < L.ulti * .05)) ulti(b, f);
         else if (jarak > 380 && !w.jam && f.ck < 75 && acak(b) < L.isi * .5) { b.isi = 34 + round(acak(b) * 40); return IN.CAKRA; }

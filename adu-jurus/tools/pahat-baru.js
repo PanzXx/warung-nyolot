@@ -128,5 +128,54 @@ module.exports = A => {
     T.cat('pita', Q => max(abs(Q.y - 1.838 - Q.z * miring) - .019, hypot(Q.x, Q.z - .014) - .165)).cat('topi2', Q => .246 - hypot(Q.x, Q.z - .012));
     P.lapis('kepala', { m: 'bulu', kaku: 3, satu: 1 }).t(3, B.elip([.140, 1.905, .055], [.011, .095, .026], [-.55, 0, -.28]), 0, 0, { satu: 1 }).cat('bulu2', Q => Q.y - 1.862);
   }
-  return { HERO: { kr, rn, os: (P, S, b, q) => os(P, S, b, q, 0), os2: (P, S, b, q) => os(P, S, b, q, 1) }, ALAT: { rn: payung, os: sabitTulang, os2: sabitTulang } };
+  // ---------- RENZO: pendekar kilat biru. Mantel biru tua berjahitan putih, kerah tinggi, topeng berlak yang retak menyala, mata menyala, rambut perak kebiruan diikat pendek ----------
+  function rz(P, S, b, q) {
+    warna({ kulit: bh('f3d3bb', 1, .2), rambut: bh('b7c8e8', 3, .5), rambut2: bh('6c83b8', 3, .4), alisZ: bh('7f93c0', 3, .3), gelap: bh('161b2e', 0, .2), gelap2: bh('0e1220', 0, .2), biru: bh('1a2c5e', 0, .16), biru2: bh('111d40', 0, .14), dalam: bh('2f6fe0', 0, .2), jahit: bh('e9f1ff', 0, .2), perak: bh('c3cede', 2, .9), besi: bh('4b5876', 2, .8), lak: bh('10182f', 4, .95), kilatA: bh('8fe2ff', 5, .6, 1), kilatB: bh('3f9cff', 5, .5, .8), mataR: bh('49c4ff', 6, .2, 1), mataInti: bh('f2fdff', 6, .2, 1), kulitH: bh('262b3f', 4, .45) });
+    const zig = (x, y, a, f) => x - a * (abs(modul(y * f, 1) - .5) * 4 - 1), putus = (v, f) => abs(modul(v * f, 1) - .5) - .29; // putus = jahitan putus-putus
+    // baju dalam ketat, garis petir menyala di sisi lengan
+    badan('gelap', { otot: .62 }).cat('gelap2', (Q, t) => KAKI.has(t) || t === 0 ? abs(Q.x - q - .062) - .014 : .1).cat('kilatB', (Q, t) => t === 4 || t === 5 ? max(abs(zig(Q.az, Q.ay, .013, 11)) - .0065, b + .012 - Q.ax, 1.185 - Q.ay) : .1);
+    // mantel: belahannya menyilang, tepinya perak, jahitannya putih
+    const V = Q => Q.z < 0 ? .012 + max(0, Q.y - 1.12) * .42 - Q.x : -1;
+    kulitan('biru', .021, (Q, t) => LENG.has(t) && t !== 24 ? .05 : max(.985 - Q.y, V(Q), Q.y - 1.512, Q.x - .168 * S.dada - max(0, Q.y - 1.38) * .34)).cat('perak', Q => Q.z < 0 ? -V(Q) - .009 : .1).cat('jahit', Q => Q.z < 0 ? max(abs(-V(Q) - .034) - .0058, putus(Q.y, 17)) : .1)
+      .cat('jahit', Q => max(abs(hypot(Q.x - .168 * S.dada - .03, (Q.y - 1.33) * .8) - .088) - .0058, putus(Math.atan2((Q.y - 1.33) * .8, Q.x - .168 * S.dada - .03), 2.6))).cat('jahit', Q => Q.z > 0 ? max(abs(Q.x - .058 - (Q.y - 1.1) * .10) - .0055, putus(Q.y, 17)) : .1).cat('biru2', Q => Q.z > 0 ? abs(Q.x) - .010 : .1);
+    // lengan mantel sampai siku, pelindung lengan berlak dengan urat petir
+    lenganLebar('biru', 1.215, 1.7, .012, .013).cat('perak', Q => Q.ay - 1.229).cat('jahit', Q => max(abs(Q.ay - 1.262) - .0055, putus(Math.atan2(Q.z, Q.ax - b), 2.2)));
+    kulitan('lak', .014, diLengan(.94, 1.155)).cat('perak', Q => min(abs(Q.ay - 1.147), abs(Q.ay - .952)) - .007).cat('kilatA', Q => max(abs(zig(Q.az, Q.ay, .015, 12)) - .0062, b + .012 - Q.ax, abs(Q.ay - 1.05) - .078)).cat('besi', Q => max(abs(modul(Q.ay, .05) - .025) - .0035, Q.ax - b - .012));
+    sabuk('kulitH', 1.005, .030, .030).cat('perak', Q => max(abs(Q.x) - .026, Q.z)).cat('kilatA', Q => max(abs(zig(Q.x, Q.y, .010, 18)) - .0070, Q.z, abs(Q.y - 1.005) - .022));
+    sabuk('biru2', .958, .016, .024, { miring: -.28 }).cat('perak', Q => abs(modul(Q.x + Q.z, .07) - .035) - .005);
+    // pelindung tulang kering dan sepatu ramping
+    kulitan('biru2', .013, diKaki(-.02, .47)).cat('gelap2', Q => Q.y - .03).cat('besi', Q => min(abs(Q.y - .458), abs(Q.y - .13)) - .006); kulitan('lak', .024, (Q, t) => KAKI.has(t) ? max(.155 - Q.y, Q.y - .44 - max(0, .02 - abs(Q.x - q - .005)) * 1.4, Q.z + .012) : .05).cat('perak', Q => min(Q.y - .166, .43 - Q.y) - .003).cat('kilatB', Q => max(abs(zig(Q.x - q - .005, Q.y, .013, 11)) - .0064, abs(Q.y - .3) - .1));
+    tangan('kulitH', 'kulit', .98).cat('perak', (Q) => max(abs(Q.ay - .915) - .004, b + .016 - Q.ax));
+    // pelindung bahu dua lapis dan kerah tinggi
+    zirah({ segi: 1900, kotak: [-.9, -.01, -.42, .9, 1.80, .45] }); const p = P.lapis('zirah', { m: 'lak', kaku: 24 }); p.t(24, B.elip([b + .026, 1.502, 0], [.074, .030, .078], [0, 0, -.5]), 0, 0); p.t(24, B.elip([b + .050, 1.462, 0], [.056, .022, .068], [0, 0, -.92]), 'biru2', .003); p.cat('perak', Q => abs(hypot((Q.x - b - .026) * 1.06, Q.z) - .061) - .0062).cat('kilatB', Q => max(abs(zig(Q.z, Q.x, .012, 17)) - .0062, 1.505 - Q.y));
+    const kr = (r0, r1, y0, y1, x0, m, t = .011) => { const L = P.lapis('zirah', { m, kaku: 23 }); L.t(23, B.tabung([0, y0, .014], [0, y1, .040], r0, r1, t), 0, 0); L.t(23, B.tabung([0, y0 - .03, .012], [0, y1 + .03, .041], r0 - .013, r1 - .012, t), 0, .004, { kurang: 1 }); L.t(23, (x, y, z) => max(abs(x) - x0 - (y - y0) * .34, z), 0, .006, { kurang: 1 }); return L; };
+    kr(.098, .124, 1.468, 1.606, .040, 'biru').cat('perak', Q => 1.592 - Q.y - max(0, -Q.z) * .05).cat('dalam', Q => hypot(Q.x, Q.z - .03) - .092 - (Q.y - 1.468) * .18).cat('jahit', Q => max(abs(Q.y - 1.566 + max(0, -Q.z) * .05) - .0055, putus(Math.atan2(Q.x, Q.z), 2.4)));
+    // wajah: mata menyala, separuh bawahnya topeng berlak dengan satu retakan petir
+    kepala({ kulit: 'kulit', tutup: 1, nyala: 1, putih: 'mataR', alis: .62, sipit: .94, mata: 1.06, miring: .2, mAlis: 'alisZ', segi: 2900, kotak: [-.23, 1.47, -.24, .23, 2.10, .30] });
+    tempel('kepala', (u, v) => { const a = u * 2 * PI; return [.0335 + cos(a) * .0072 * v, 1.7275 + sin(a) * .0078 * v]; }, 10, 1, 'mataInti', .0026);
+    topeng('lak', .0125, Q => max(Q.y - 1.7045 + abs(Q.x) * .10 - max(0, .018 - abs(Q.x)) * .55, 1.575 - Q.y)).cat('perak', Q => abs(Q.y - 1.6985 + abs(Q.x) * .10 - max(0, .018 - abs(Q.x)) * .55) - .0030).cat('kilatA', Q => Q.z < 0 ? max(abs(Q.X - .030 - (1.700 - Q.y) * .42 - .0095 * (abs(modul(Q.y * 21, 1) - .5) * 4 - 1)) - .0042 * max(.35, 1 - (1.700 - Q.y) * 9), Q.y - 1.692, 1.604 - Q.y) : .1).cat('besi', Q => Q.z < -.03 ? max(abs(Q.x) - .0022, Q.y - 1.685) : .1);
+    // rambut: disisir ke belakang, poninya jatuh ke satu sisi, diikat pendek
+    const H = rambut('rambut', [[.088, 1.855, -.03, .110, 1.775, -.062, .024, .010], [.110, 1.775, -.062, .112, 1.685, -.058, .012, .0015],
+      [.02, 1.90, .00, .045, 1.965, .060, .046, .006], [.055, 1.885, .02, .115, 1.930, .100, .040, .004], [.0, 1.90, .05, .0, 1.985, .135, .048, .005], [.085, 1.84, .05, .140, 1.850, .145, .034, .003], [.04, 1.86, .10, .075, 1.895, .215, .040, .004], [.085, 1.78, .06, .128, 1.755, .150, .030, .003], [.045, 1.76, .10, .070, 1.690, .175, .034, .004], [.015, 1.74, .11, .020, 1.655, .165, .032, .005]], { bawah: 1.68, dahi: .016, zc: -.026 });
+    H.cat('rambut2', Q => 1.835 - Q.y - max(0, Q.z - .02) * .35 - max(0, -Q.z) * 1.5); H.t(3, B.cincin([0, 1.868, .150], [.030, .030], .010, .014, [1.15, 0, 0]), 'kilatB', .003);
+    const PO = P.lapis('kepala', { m: 'rambut', kaku: 3, satu: 1 }), helai = L => { for (let i = 0; i < L.length - 1; i++) PO.t(3, B.kaps(L[i].slice(0, 3), L[i + 1].slice(0, 3), L[i][3], L[i + 1][3]), 0, .008, { satu: 1 }); }; for (const L of [[[.040, 1.902, -.040, .026], [-.004, 1.868, -.122, .022], [-.050, 1.800, -.142, .0145], [-.082, 1.728, -.128, .0015]], [[.050, 1.900, -.040, .024], [.022, 1.862, -.126, .019], [-.008, 1.800, -.146, .0115], [-.030, 1.748, -.142, .0015]], [[.058, 1.894, -.040, .026], [.060, 1.852, -.118, .020], [.056, 1.800, -.136, .0105], [.044, 1.756, -.138, .0015]], [[.064, 1.888, -.036, .026], [.086, 1.842, -.100, .018], [.098, 1.782, -.106, .0105], [.096, 1.722, -.104, .0015]], [[-.030, 1.895, -.036, .030], [-.072, 1.850, -.100, .020], [-.104, 1.782, -.092, .0125], [-.114, 1.690, -.080, .0015]]]) helai(L);
+    // ekor mantel terbelah di depan dan di belakang, lapis dalamnya biru terang (fisikanya js/kain.js), dan cawat depan yang ramping
+    for (const [a0, a1] of [[.40, PI - .07], [PI + .07, PI * 2 - .40]]) rok({ y0: 1.0, y1: .37, r0: [.160, .138], r1: [.262, .262], a0, a1, m: 'biru', m2: 'dalam', tepi: 'perak', lebarTepi: .965, gel: .016, ng: 7, nx: 16, ny: 10, z1: .05, ujung: a => .15 * abs(sin(a / 2)) ** 3 - .10 });
+    rok({ y0: .99, y1: .60, r0: [.150, .130], r1: [.140, .190], a0: -.24, a1: .24, m: 'biru2', m2: 'dalam', tepi: 'jahit', lebarTepi: .95, gel: 0, nx: 4, ny: 6, z1: -.01, ujung: a => .09 * (1 - abs(a) * 3.6) });
+    // jubah pendek dari bahu, ujungnya bergerigi seperti kilat
+    jubah({ y0: 1.505, pj: .50, w0: .165, w1: .255, z0: .118, m: 'biru2', m2: 'dalam', tepi: 'perak', jauh: .075, lipat: .018, nx: 14, ny: 10, ujung: u => abs(modul(u * 4, 1) - .5) * .17 });
+    // paku cadangan di paha kanan dan di belakang sabuk
+    const D = keras(); for (let i = 0; i < 3; i++) { const T = [10, 10, 1], z = -.030 + i * .030, x = q + .092 - abs(i - 1) * .004; D.prisma([x, .80, z], [x + .004, .70, z], .0085, .0075, 6, 'besi', T); D.prisma([x - .001, .80, z], [x - .001, .862, z], .0062, .0055, 6, 'kulitH', T); D.cincin([x - .001, .874, z], .0098, .0028, 'perak', T, 10, p => [0, p[0], p[2]], 4); }
+    for (const s2 of [1, -1]) { const T = [0, 0, 1], f = letak(s2 * .062, 1.005, .168, [.12, 0, s2 * 1.05]); D.prisma(f([0, -.085, 0]), f([0, .03, 0]), .0115, .0115, 6, 'lak', T, 0, { gepeng: .6 }); D.prisma(f([0, .03, 0]), f([0, .085, 0]), .0068, .006, 6, 'kulitH', T); D.cincin(f([0, .098, 0]), .0105, .003, 'perak', T, 10, p => f([p[0], p[2], 0]).map((v, i) => v - f([0, 0, 0])[i]), 4); }
+    D.jadi();
+  }
+  // Paku petir: belati bercabang dua, gagangnya dililit, cincin jari di pangkalnya
+  function pakuPetir(D) {
+    warna({ bajaZ: bh('9fb4d6', 2, .95), tajamZ: bh('e8f6ff', 2, 1, .35), inti: bh('7fd8ff', 5, .6, 1), lilitZ: bh('e9f1ff', 0, .2), lilit2: bh('1d3168', 0, .2), perakZ: bh('c3cede', 2, .9) });
+    for (let i = 0; i < 7; i++) D.prisma([0, -.062 + i * .0165, 0], [0, -.0455 + i * .0165, 0], i % 2 ? .0118 : .0128, i % 2 ? .0118 : .0128, 7, i % 2 ? 'lilit2' : 'lilitZ', R38, 0, { gepeng: .8 });
+    D.cincin([0, -.086, 0], .0185, .0045, 'perakZ', R38, 14, p => [0, p[0], p[2]], 5); D.prisma([0, .053, 0], [0, .070, 0], .021, .018, 6, 'perakZ', R38, 0, { gepeng: .7 });
+    D.bilah([[0, .068, .0165], [-.004, .13, .0215], [-.004, .22, .0165], [0, .345, .0008]], .0135, 'bajaZ', R38, zy, 'tajamZ'); D.bilah([[0, .075, .0042], [-.002, .15, .0052], [0, .255, .0008]], .0155, 'inti', R38, zy, 'inti');
+    D.bilah([[.010, .066, .0095], [.050, .092, .0100], [.062, .135, .0085], [.052, .205, .0008]], .010, 'bajaZ', R38, zy, 'tajamZ');
+  }
+  return { HERO: { kr, rz, rn, os: (P, S, b, q) => os(P, S, b, q, 0), os2: (P, S, b, q) => os(P, S, b, q, 1) }, ALAT: { rz: pakuPetir, rn: payung, os: sabitTulang, os2: sabitTulang } };
 };

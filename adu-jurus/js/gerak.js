@@ -44,6 +44,7 @@ const Gerak = (() => {
   const PEDANG = { dt: 1, w: null, wa: [197, 2], miring: .16, R: [-40, 62, 20, -4, 1.2], L: [-20, 60, 16, 20, 1] };
   const LARI = {
     dp: { la: 48, w: [.36, .1] }, tj: { la: 48, tk: 1 }, gb: { la: 40, tk: .8, hd: 6, R: [-60, 12, 25, 2, 1.8], L: [-60, 12, 25, 2, 1.8] }, gr: { la: 47 }, kb: { lk: 284, la: 53, py: 71.5, tk: 1.05, hd: 11, R: [-68, 5, 22, 0, 2.4], L: [-68, 5, 22, 0, 2.4] }, hk: { la: 44 }, vp: { la: 41, hd: 9 }, kr: { lk: 288, la: 48, tk: 1.06, ay: 2.8, R: [-65, 4, 26, 0, 4], L: [-65, 4, 26, 0, 4] }, os: { lk: 296, la: 50, py: 66.5, ay: 2.6, hd: 11, lb: 1.4, R: [-60, 13, 32, 4, 3], L: [-60, 13, 32, 4, 3] },
+    rz: { lk: 280, la: 51, py: 72.5, tk: 1, hd: 10, R: [-67, 5, 23, 0, 1.6], L: [-67, 5, 23, 0, 1.6], w: [.30, .10] },
     // senjata panjang: dua tangan tetap di belakang, gagangnya terselip di sepanjang lengan
     tb: { la: 46 }, kp: { lk: 280, tk: .78, la: 40, py: 73.5, ay: 2.8, lb: 1.5, R: [-58, 12, 26, 0, 2], L: [-60, 12, 28, 0, 2] }, sb: { la: 50, py: 71, hd: 11 }, sk: { la: 40, tk: .78, py: 75.5, hd: 6 }, rn: { lk: 236, tk: .62, la: 34, py: 79, ay: 1.4, hd: 4, R: [-62, 9, 24, 0, 2], L: [-62, 9, 26, -2, 2] },
     // satu pedang: dua tangan di gagangnya

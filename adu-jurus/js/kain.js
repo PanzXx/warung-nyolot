@@ -1,7 +1,7 @@
 // Rok panjang yang dihitung sebagai kain: sangkar 12 jalur x 4 baris di sekeliling pinggul. Tiap titik ditarik gravitasi dan angin, saling terikat, lalu didorong keluar oleh paha dan betis,
 // jadi lututnya mengangkat kain, bukan menembusnya. Shader badan (js/badan.js, KAIN) menggeser titik-titik rok mengikuti sangkar ini. Hanya gambar, tidak pernah dibaca simulasi.
 const Kain = (() => {
-  const KC = 12, KR = 4, Y0 = 1.0, { sin, cos, PI, sqrt, hypot, min, max, abs, exp } = Math, HERO = { rn: 1, kt: 1, kb: 1 }, TJ = [.055, .078, .070, .056], bola = new Float64Array(16 * 4);
+  const KC = 12, KR = 4, Y0 = 1.0, { sin, cos, PI, sqrt, hypot, min, max, abs, exp } = Math, HERO = { rn: 1, kt: 1, kb: 1, rz: 1 }, TJ = [.055, .078, .070, .056], bola = new Float64Array(16 * 4);
   // Jari-jari dan tinggi sangkar dibaca dari jalanya sendiri: rata-rata titik rok di tiap jalur dan baris
   function ukur(g) {
     const P = g.attributes.position.array, B = g.attributes.aB.array, n = P.length / 4, R = new Float64Array(KC * KR), W = new Float64Array(KC * KR); let y1 = 1; const rok = i => { const a = B[i * 4], b = B[i * 4 + 1]; return a > 31 && a < 36 || b > 31 && b < 36; }, q = v => v / 32767 * 2.4; for (let i = 0; i < n; i++) if (rok(i)) y1 = min(y1, q(P[i * 4 + 1])); y1 += .01;
