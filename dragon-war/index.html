@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Dragon War, PhoenixArcade</title>
+<meta name="description" content="Tunggangi naga, adu semburan di antara pulau melayang, lalu lompat dan berduel di punggung naga lawan.">
+<!-- pratinjau link, diisi tools/pratinjau.js -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhoenixArcade">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Dragon War">
+<meta property="og:description" content="Naga sudah dipelanai. Naik, terbang, dan rebut langitnya.">
+<meta property="og:image" content="https://panzxx.github.io/warung-nyolot/dragon-war/pratinjau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /pratinjau -->
+<meta name="theme-color" content="#141a2e">
+<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<link rel="manifest" href="../manifest.webmanifest?v=2"><link rel="apple-touch-icon" href="../logo-180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="ikon.svg?v=1" type="image/svg+xml">
+<script src="../datar.js?v=4"></script>
+<script src="../pembuka.js?v=8" data-dir="dragon-war"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="k"></canvas>
+
+<div id="hud" class="sembunyi">
+  <div id="daerah"></div>
+  <div id="bidik" data-g="bidik"></div>
+  <div id="kunci" style="display:none"><i data-g="kunci"></i><b></b><small></small></div>
+  <div id="penunjuk" data-g="penunjuk" style="display:none"></div>
+  <div id="angka" aria-hidden="true"></div>
+  <div id="panel"></div>
+  <div id="status"></div>
+  <div id="waktu" data-g="waktu"><b>180</b><span>Ronde 1</span><div id="pip"></div></div>
+  <div id="kompas" data-g="kompas"><canvas></canvas></div>
+  <div id="sistem"><button type="button" id="b-jeda" data-g="jeda" aria-label="Jeda"></button><button type="button" id="b-kamera" data-g="kamera" aria-label="Jarak kamera"></button><button type="button" id="b-atur" data-g="atur" aria-label="Pengaturan"></button></div>
+  <div id="misi" data-g="misi"><b></b><p></p><span></span></div>
+  <div id="kombo"><i data-g="hit"></i><b>0</b></div>
+  <div id="cap" role="status"></div>
+  <p id="pesan" role="status"></p>
+  <div id="tengah"><div id="boost"></div><div id="ulti"></div></div>
+  <div id="tongkat" data-g="tongkat"><i class="kepala" data-g="tongkat-kepala"></i></div>
+  <div id="adu"><p class="jd"></p><div class="rel"><i class="dia"></i><i class="susul"></i><i class="aku"></i><i class="tanda"></i></div><div class="nm"><span class="n1"></span><span class="n2"></span></div><p class="kt">Ketuk cepat!</p></div>
+  <div id="tombol">
+    <button type="button" data-t="bangkit" aria-label="Bangkit"><i class="g" data-g="t-naga"></i><em>Bangkit</em><kbd>X</kbd></button>
+    <button type="button" data-t="lompat" aria-label="Lompat ke naga lawan"><i class="g" data-g="t-lompat"></i><em>Lompat</em><kbd>Q</kbd></button>
+    <button type="button" data-t="terjang" aria-label="Terjang"><i class="g" data-g="t-terjang"></i><em>Terjang</em><kbd>E</kbd></button>
+    <button type="button" data-t="jurus" aria-label="Jurus unsur"><i class="g" data-g="t-jurus"></i><em>Jurus</em><kbd>R</kbd></button>
+    <button type="button" data-t="dash" aria-label="Ketuk menghindar, tahan melesat"><i class="g" data-g="t-dash"></i><kbd>Spasi / Shift</kbd></button>
+    <button type="button" data-t="block" aria-label="Tangkis"><i class="g" data-g="t-block"></i><kbd>Klik kanan</kbd></button>
+    <button type="button" data-t="sembur" class="utama" aria-label="Sembur"><i class="c" data-g="cincin-emas"></i><i class="g"></i><kbd>Klik / J</kbd></button>
+    <button type="button" data-t="panggil" aria-label="Panggil naga"><svg id="cincinP" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg><i class="g" data-g="t-panggil"></i><em>Panggil naga</em><kbd>F</kbd></button>
+  </div>
+</div>
+
+<section id="menu" class="lembar">
+  <header><h1>Dragon War</h1><p>Perang naga di atas lautan awan</p></header>
+  <div id="naga4" role="radiogroup" aria-label="Pilih naga"></div>
+  <div class="kanan">
+    <div id="info"><h2></h2><p></p><ul></ul></div>
+    <div class="pilih" id="mode" role="radiogroup" aria-label="Mode"><button type="button" data-v="perang">Perang 4 naga</button><button type="button" data-v="duel">Duel</button><button type="button" data-v="latihan">Latihan</button></div>
+    <div class="pilih" id="tingkat" role="radiogroup" aria-label="Tingkat lawan"><button type="button" data-v="santai">Santai</button><button type="button" data-v="ksatria">Ksatria</button><button type="button" data-v="naga">Raja Naga</button></div>
+    <button type="button" id="main" class="besar">Terbang</button>
+    <div class="bawah"><button type="button" class="polos" data-buka="atur">Pengaturan</button><button type="button" class="polos" data-buka="cara">Cara main</button><a class="more" href="../">Semua game</a></div>
+  </div>
+</section>
+
+<section id="atur" class="jendela" hidden><div class="isi">
+  <h2 id="aturJ">Pengaturan</h2>
+  <div class="baris"><span>Gambar</span><div class="pilih" id="mutu"><button type="button" data-v="0">Hemat</button><button type="button" data-v="1">Sedang</button><button type="button" data-v="2">Tinggi</button></div></div>
+  <label class="baris"><span>Efek suara</span><input type="range" id="v-sfx" min="0" max="1" step=".05"></label>
+  <label class="baris"><span>Musik</span><input type="range" id="v-mus" min="0" max="1" step=".05"></label>
+  <label class="baris"><span>Arah naik turun dibalik</span><input type="checkbox" id="v-balik"></label>
+  <label class="baris"><span>Bantuan membidik</span><input type="range" id="v-bantu" min="0" max="1" step=".1"></label>
+  <div class="aksi"><button type="button" class="besar" id="lanjut">Lanjut</button><button type="button" class="polos" id="ulang">Ulangi</button><button type="button" class="polos" id="keluar">Ke menu</button></div>
+</div></section>
+
+<section id="cara" class="jendela" hidden><div class="isi">
+  <h2>Cara main</h2>
+  <dl>
+    <div><dt>Terbang</dt><dd>Tongkat kiri, WASD, atau tetikus. Menukik menambah laju, menanjak menguranginya.</dd></div>
+    <div><dt>Sembur</dt><dd>Tahan tombol besar. Bidikan dibantu ke naga yang dikunci. Ketuk panel naga untuk ganti sasaran.</dd></div>
+    <div><dt>Dash</dt><dd>Ketuk untuk berguling menghindar, tahan untuk melesat.</dd></div>
+    <div><dt>Block</dt><dd>Lipat sayap menahan serangan. Tepat sebelum kena, serangannya berbalik.</dd></div>
+    <div><dt>Terjang</dt><dd>Tabrak lawan sampai goyah. Kalau berhadapan, cakar saling mengunci: ketuk cepat.</dd></div>
+    <div><dt>Lompat</dt><dd>Menyala waktu lawan goyah atau sangat dekat. Kamu melompat ke punggung naganya.</dd></div>
+    <div><dt>Duel</dt><dd>Serang memotong terjangan berat, block menahan serangan ringan, berat mendobrak block. Tahan block waktu naganya berguling.</dd></div>
+    <div><dt>Panggil</dt><dd>Waktu jatuh, tekan saat lingkarannya pas supaya nagamu menangkapmu dengan sempurna.</dd></div>
+  </dl>
+  <div class="aksi"><button type="button" class="besar" data-tutup>Mengerti</button></div>
+</div></section>
+
+<section id="hasil" class="jendela" hidden><div class="isi">
+  <h2></h2><p class="sub"></p><table><tbody></tbody></table>
+  <div class="aksi"><button type="button" class="besar" id="lagi">Main lagi</button><button type="button" class="polos" id="kemenu">Ke menu</button></div>
+</div></section>
+<div id="tirai"></div>
+<div id="muat"><b>Dragon War</b><span><i></i></span><p></p></div>
+
+<script src="../jaga.js?v=5" data-dir="dragon-war" defer></script>
+<script src="lib/three.min.js?v=1" defer></script>
+<script src="js/pasca.js?v=1" defer></script>
+<script src="js/mesin.js?v=1" defer></script>
+<script src="js/dunia.js?v=1" defer></script>
+<script src="js/rangka-naga.js?v=1" defer></script>
+<script src="js/naga.js?v=1" defer></script>
+<script src="js/pose-data.js?v=1" defer></script>
+<script src="js/gerak.js?v=1" defer></script>
+<script src="js/rangka.js?v=1" defer></script>
+<script src="js/punggung.js?v=1" defer></script>
+<script src="js/efek.js?v=1" defer></script>
+<script src="js/kain.js?v=1" defer></script>
+<script src="js/tulang.js?v=1" defer></script>
+<script src="js/alat.js?v=1" defer></script>
+<script src="js/penunggang.js?v=1" defer></script>
+<script src="js/badan.js?v=1" defer></script>
+<script src="js/laga.js?v=1" defer></script>
+<script src="js/bot.js?v=1" defer></script>
+<script src="js/kamera.js?v=1" defer></script>
+<script src="js/sinema.js?v=1" defer></script>
+<script src="js/suara.js?v=1" defer></script>
+<script src="js/kontrol.js?v=1" defer></script>
+<script src="js/hud.js?v=1" defer></script>
+<script src="../ejek.js?v=3" defer></script>
+<script src="js/utama.js?v=1" defer></script>
+<script src="../layar.js?v=6" data-putar defer></script>
+<script src="../akun.js?v=9" data-game="dragon-war" defer></script>
+<script src="../sosial.js?v=15" data-dir="dragon-war" defer></script>
+</body>
+</html>

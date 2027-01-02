@@ -1,0 +1,4 @@
+// Membuka tools/langit.html di Chrome uji lalu menyimpan panorama langitnya.
+//   node tools/panggang-langit.js <alamat folder dragon-war di server lokal> <berkas cdp.js> siang|senja|malam LEBAR TINGGI KELUAR.webp [mutu]
+const fs = require('fs'), path = require('path'), { launch } = require(path.resolve(process.argv[3])), U = process.argv[2].replace(/\/$/, ''), [n, W = '2048', H = '800', out, q = '.86'] = process.argv.slice(4);
+(async () => { const B = await launch({ w: 1200, h: 600, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] }); await B.go(U + '/tools/langit.html'); await B.until('window.siap', 20000); await B.ev(`buat('${n}',${W},${H})`); while (!await B.ev('petak(6)')); await B.ev(`kuas(${W > 3000 ? 5 : 3})`); const d = await B.ev(`ambil(${q},${W},${H})`); fs.writeFileSync(out, Buffer.from(d.split(',')[1], 'base64')); console.log(out, fs.statSync(out).size / 1024 | 0, 'KB'); await B.close(); process.exit(); })();
