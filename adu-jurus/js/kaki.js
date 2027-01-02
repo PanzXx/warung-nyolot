@@ -31,6 +31,11 @@ const Kaki = (() => {
     if (V.y < 4 && abs(v[c.rot]) < 4) { let sp = 0; if (v[c.fy] < 10) sp = max(sp, abs(v[c.fx] - v[c.px])); if (v[c.by] < 10) sp = max(sp, abs(v[c.bx] - v[c.px])); sp = min(sp * .01, .74); const mx = (sqrt(PJ * PJ - sp * sp) + .165) / .0109; if (v[c.py] > mx) v[c.py] = mx; }
   }
 
+  // Kaki tidak pernah melar: kalau tendangannya lebih jauh dari panjang kaki, pinggulnya yang ikut maju dan naik
+  function jangkau(V, v) {
+    if (V.id === 'kr') return; const c = IX, R = .832; for (let n = 0; n < 5; n++) for (const [x, y] of v[c.fy] > v[c.by] ? [['fx', 'fy'], ['bx', 'by']] : [['bx', 'by'], ['fx', 'fy']]) { const dx = (v[c[x]] - v[c.px]) * .01, dy = (v[c[y]] - v[c.py]) * .0109 + .135, d = hypot(dx, dy, .05); if (d > R) { const k = (d - R) / d; v[c.px] += dx * k * 100; v[c.py] += dy * k / .0109; } }
+  }
+
   // Pegas tangan dan senjata. [kolom, laju, redam]; makin ke ujung makin terlambat
   const KOL = [['ra', 1, 1], ['rr', 1.1, 1.1], ['wa', .86, .92], ['sa', .94, 1], ['sr', 1.05, 1.1], ['wb', .84, .92], ['px', .95, 1.3], ['py', .95, 1.3]].map(([n, w, z]) => [IX[n], w, z, SUDUT.includes(IX[n])]);
   function bobot(V, v, e, reset) {
@@ -40,5 +45,7 @@ const Kaki = (() => {
   }
   // Tersentak: dua tangan terlempar waktu badannya kena pukul. n = sekeras apa (1 biasa)
   function kejut(V, n) { const P = V.bb; if (!P) return; const s = (Math.random() - .5) * 2; P.k[0] += (520 + 240 * s) * n; P.k[2] += (620 - 300 * s) * n; P.k[3] += (560 - 260 * s) * n; P.k[5] += (640 + 300 * s) * n; P.k[1] += 3.2 * n; P.k[4] += 3.2 * n; P.k[7] -= 70 * n; }
-  return { siap, letak, kuda, bobot, kejut, PJ };
+  // Mendarat: dua tangan jatuh mengikuti berat badan, lalu naik lagi
+  function jatuh(V, n) { const P = V.bb; if (!P) return; P.k[0] -= 400 * n; P.k[2] -= 300 * n; P.k[3] -= 380 * n; P.k[5] -= 320 * n; }
+  return { siap, letak, kuda, jangkau, bobot, kejut, jatuh, PJ };
 })();

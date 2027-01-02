@@ -15,6 +15,8 @@ const Punggung = (() => {
   }
   // Ancang-ancang dan hentakan tiap jenis pukulan: [lipat derajat, puntir radian, miring radian] sebelum kena, lalu sesudah kena. m = sisi anggota yang memukul (1 kanan)
   const AKSI = { lurus: [-9, .46, .06, 14, -.66, -.11], sapu: [-6, .64, .13, 11, -.84, -.20], hantam: [-27, .18, .05, 37, -.22, -.07], angkat: [25, .26, .15, -25, -.32, -.13], tendang: [14, .30, .09, -13, -.36, -.18] };
+  // tenaganya merambat dari bawah: pinggul mendahului dada, kepala menyusul (langkah)
+  const DULU = [2.2, 1.9, 1.4, .8, .2, -.2, -1, -1.8];
   const mau = new Float64Array(NR * 3), LV = [0, .86, 1, 1.14, 1.2];
   const tambah = (l, p, m) => { for (let i = 0; i < NR; i++) { mau[i * 3] += l * LIPAT[i]; mau[i * 3 + 1] += m * MIRING[i]; mau[i * 3 + 2] += p * PUNTIR[i]; } };
   const buat = () => ({ q: new Float64Array(NR * 3), k: new Float64Array(NR * 3), baru: true, vf: 0, vs: 0, sd: 0, bl: 0, acak: Math.random() * 99 });
@@ -34,9 +36,9 @@ const Punggung = (() => {
     const hx = L.hx, hz = L.hz, vf = L.vx * hx + L.vz * hz, vs = -L.vx * hz + L.vz * hx, kj = 1 - exp(-7 * c); P.vf += (vf - P.vf) * kj; P.vs += (vs - P.vs) * kj; let pr = V.sd - P.sd; pr -= Math.round(pr / (2 * PI)) * 2 * PI; P.sd = V.sd; P.bl += ((c > 0 ? jepit(pr / c, -9, 9) : 0) - P.bl) * (1 - exp(-10 * c));
     const un = f && f.un; if (!un) tambah(jepit((P.vf - vf) * 2.1, -15, 19), jepit(-P.bl * .035, -.25, .25), jepit((P.vs - vs) * .035, -.24, .24) + jepit(vs * .012, -.10, .10));
     if (st === ST.JURUS && m && m.b && m.b.length) { // pukulan: badan ditarik dulu, lalu dihentakkan
-      const S = Gerak.sifat(V.id, V.an, m), k = (LV[m.lv] || 1) * berat, t = V.t, le = V.an.endsWith('L') ? -1 : 1; let l = 0, p = 0, r = 0;
-      for (const h of S) { const q = t - h.a; if (q < -11 || q > 20) continue; const A = AKSI[h.jenis], si = halus(-10, -3.6, q) * (1 - halus(-2, .6, q)), pk = halus(-1.7, 1.1, q) * (1 - halus(3.5, 19, q)), b = 1 + h.br * .16, e = h.m * (h.l[0] === 'K' ? le : 1), t1 = h.jenis === 'tendang' ? A[3] - 15 * h.y : A[3], t2 = h.jenis === 'tendang' ? A[5] - .24 * h.y : A[5]; l += (A[0] * si + t1 * pk) * b; p += (A[1] * si + A[4] * pk) * e * b; r += (A[2] * si + t2 * pk) * e * b; }
-      tambah(jepit(l, -36, 48) * k, jepit(p, -1, 1) * k, jepit(r, -.46, .46) * k);
+      const S = Gerak.sifat(V.id, V.an, m), k = (LV[m.lv] || 1) * berat, t = V.t, le = V.an.endsWith('L') ? -1 : 1;
+      for (let i = 0; i < NR; i++) { let l = 0, p = 0, r = 0; for (const h of S) { const q = t - h.a + DULU[i]; if (q < -11 || q > 20) continue; const A = AKSI[h.jenis], si = halus(-10, -3.6, q) * (1 - halus(-2, .6, q)) * (h.a < 8 ? 1.25 : 1), pk = halus(-1.7, 1.1, q) * (1 - halus(3.5, 19, q)), b = 1 + h.br * .16, e = h.m * (h.l[0] === 'K' ? le : 1), t1 = h.jenis === 'tendang' ? A[3] - 15 * h.y : A[3], t2 = h.jenis === 'tendang' ? A[5] - .24 * h.y : A[5]; l += (A[0] * si + t1 * pk) * b; p += (A[1] * si + A[4] * pk) * e * b; r += (A[2] * si + t2 * pk) * e * b; }
+        mau[i * 3] += jepit(l, -36, 48) * k * LIPAT[i]; mau[i * 3 + 1] += jepit(r, -.46, .46) * k * MIRING[i]; mau[i * 3 + 2] += jepit(p, -1, 1) * k * PUNTIR[i]; }
       if (m.lv > 1 && !S.length) tambah(-6 * halus(0, 8, t) + 12 * halus(8, 14, t) * (1 - halus(14, 30, t)), 0, 0);
     } else if (st === ST.DIAM && V.an !== 'lari') { // diam: bernapas, menimbang berat badan dari kaki ke kaki
       const n = u * .052, g = sin(u * .021 + P.acak), a = sin(n * 2.1); mau[12] -= 1.5 * sin(n) + .4 * a; mau[15] -= 2.6 * sin(n - .3); mau[18] += 1.2 * sin(n - .8); mau[21] += 1.6 * sin(n - 1.3) + 1.1 * sin(u * .033 + P.acak); tambah(0, g * .035, 0); mau[1] += g * .055; mau[4] += g * .03; mau[10] -= g * .02; mau[13] -= g * .045; mau[16] -= g * .06; mau[22] += sin(u * .017 + P.acak * 2) * .055;
